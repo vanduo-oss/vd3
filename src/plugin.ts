@@ -1,5 +1,6 @@
 import type { App, Plugin } from "vue";
 import {
+  getThemePersistence,
   setFontOptions,
   setStoragePrefix,
   setThemeDefaults,
@@ -8,6 +9,7 @@ import {
   type ThemeDefaults,
 } from "./composables/useTheme";
 import {
+  hasStoredMotion,
   initMotion,
   setMotion,
   type MotionMode,
@@ -66,10 +68,12 @@ export const VanduoVue: Plugin<VanduoVueOptions> = {
     if (options.themeDefaults) {
       setThemeDefaults(options.themeDefaults);
     }
-    if (options.motion !== undefined) {
-      setMotion(options.motion);
-    } else {
-      initMotion();
+    initMotion();
+    if (
+      options.motion !== undefined &&
+      (!getThemePersistence() || !hasStoredMotion())
+    ) {
+      setMotion(options.motion, { persist: false });
     }
   },
 };

@@ -3,6 +3,19 @@
 All notable changes to `@vanduo-oss/vd3` are documented here. This file
 tracks the package only — never docs-site content.
 
+## 1.9.3 — Unreleased
+
+### Added
+
+- **Backward-compatible `VdTabs` named panel slots (`#panel-<id>`) and `stable` prop** — enables CSS Grid tallest-pane height stacking (`.vd-tabs-stable` and inside `.vd-modal`) for SFC `VdTabs` consumers while keeping default `<slot />` behavior unchanged.
+
+### Fixed
+
+- **Plugin `motion` option persistence** — `VanduoVue` now initializes stored motion preferences before applying `options.motion` (with `{ persist: false }`), so stored user choices are no longer overwritten on install, and `initMotion(true)` deduplicates `matchMedia` listeners.
+- **Overlay scroll-lock, focus trap & lifecycle** — added reference-counted body scroll locking across `VdSidenav`, `VdOffcanvas`, and `useSidenav`; added focus trapping and Escape handling to `VdSidenav`; guarded async `nextTick()` paths in `VdModal` and `VdOffcanvas` against unmount races; deferred focus restoration to `after-leave`; and cleaned up detached roving-tab DOM refs.
+- **Accessibility & copy feedback** — eliminated nested interactive `<button>` inside `role="button"` when `VdChip` is both `clickable` and `dismissible`; added `aria-live="polite"` copy status, failure handling, and unmount timer cleanup in `VdCodeSnippet`.
+- **Multi-line motion token guard** — updated `scripts/check-motion-tokens.mjs` to inspect full multi-line CSS declarations and tokenized remaining raw durations/delays in `dock.css` and `theme-customizer.css`.
+
 ## 1.9.2 — 2026-11-19
 
 ### Added

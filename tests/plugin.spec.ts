@@ -115,6 +115,25 @@ describe("VanduoVue plugin", () => {
     );
   });
 
+  it("preserves stored motion preference when options.motion is provided", () => {
+    localStorage.setItem("vanduo-motion", "reduce");
+    const app = createApp({ render: () => null });
+    app.use(VanduoVue, { motion: "full" });
+
+    expect(document.documentElement.getAttribute("data-motion")).toBe("reduce");
+    expect(localStorage.getItem("vanduo-motion")).toBe("reduce");
+    document.documentElement.removeAttribute("data-motion");
+  });
+
+  it("applies options.motion without persisting when storage is empty", () => {
+    const app = createApp({ render: () => null });
+    app.use(VanduoVue, { motion: "reduce" });
+
+    expect(document.documentElement.getAttribute("data-motion")).toBe("reduce");
+    expect(localStorage.getItem("vanduo-motion")).toBeNull();
+    document.documentElement.removeAttribute("data-motion");
+  });
+
   it("exposes VanduoVue as both the named and default export", () => {
     expect(pluginModule.VanduoVue).toBe(VanduoVue);
     expect(pluginModule.default).toBe(VanduoVue);

@@ -8,6 +8,7 @@ import {
   watch,
 } from "vue";
 import { useFocusTrap } from "../composables/useFocusTrap";
+import { lockBodyScroll, unlockBodyScroll } from "../utils/scrollLock";
 import VdTransition, { type TransitionPreset } from "./VdTransition.vue";
 
 interface Props {
@@ -55,6 +56,26 @@ const slidePreset = computed<TransitionPreset>(() => {
 // The element focused before the panel opened, restored on close.
 let previouslyFocused: HTMLElement | null = null;
 let bodyLocked = false;
+let disposed = false;
+
+const restoreFocus = (): void => {
+  previouslyFocused?.focus();
+  previouslyFocused = null;
+};
+
+const acquireScrollLock = (): void => {
+  if (!bodyLocked) {
+    lockBodyScroll();
+    bodyLocked = true;
+  }
+};
+
+const releaseScrollLock = (): void => {
+  if (bodyLocked) {
+    unlockBodyScroll();
+    bodyLocked = false;
+  }
+};
 
 const close = (): void => {
   emit("update:modelValue", false);
@@ -73,48 +94,66 @@ const onKeydown = (event: KeyboardEvent): void => {
   }
 };
 
-onMounted(() => {
+const onAfterLeave = (): void => {
+  restoreFocus();
+};
+
+onMounted(async () => {
   if (typeof window === "undefined") return;
   window.addEventListener("keydown", onKeydown);
-  if (props.modelValue && typeof document !== "undefined") {
-    document.body.style.overflow = "hidden";
-    bodyLocked = true;
+  if (props.modelValue) {
+    acquireScrollLock();
+    previouslyFocused = document.activeElement as HTMLElement | null;
+    await nextTick();
+    if (disposed || !props.modelValue) return;
+    activate();
+    if (panel.value && !panel.value.contains(document.activeElement)) {
+      panel.value.focus();
+    }
   }
 });
 
 onBeforeUnmount(() => {
+  disposed = true;
   if (typeof window !== "undefined") {
     window.removeEventListener("keydown", onKeydown);
   }
-  // Release the body scroll lock only when this panel acquired it — unmounting
-  // a closed panel must not release a lock held by another open drawer.
-  if (bodyLocked && typeof document !== "undefined") {
-    document.body.style.overflow = "";
-    bodyLocked = false;
-  }
+  deactivate();
+  releaseScrollLock();
+  restoreFocus();
 });
 
 watch(
   () => props.modelValue,
   async (open) => {
-    if (typeof document !== "undefined") {
-      document.body.style.overflow = open ? "hidden" : "";
-      bodyLocked = open;
+    if (open) {
+      acquireScrollLock();
+    } else {
+      releaseScrollLock();
     }
     if (typeof window === "undefined") return;
     if (open) {
       previouslyFocused = document.activeElement as HTMLElement | null;
       await nextTick();
+      if (disposed || !props.modelValue) return;
       activate();
       if (panel.value && !panel.value.contains(document.activeElement)) {
         panel.value.focus();
       }
     } else {
       deactivate();
-      previouslyFocused?.focus();
-      previouslyFocused = null;
     }
   },
+);
+
+watch(
+  panel,
+  (el) => {
+    if (!el && !disposed && !props.modelValue) {
+      restoreFocus();
+    }
+  },
+  { flush: "sync" },
 );
 </script>
 
@@ -127,7 +166,12 @@ watch(
         @click="onBackdrop"
       />
     </VdTransition>
-    <VdTransition :name="slidePreset" :animated="animated" :duration="duration">
+    <VdTransition
+      :name="slidePreset"
+      :animated="animated"
+      :duration="duration"
+      @after-leave="onAfterLeave"
+    >
       <aside
         v-if="modelValue"
         ref="panel"

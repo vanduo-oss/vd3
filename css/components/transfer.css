@@ -142,10 +142,10 @@
   padding: 0;
   box-shadow: var(--vd-shadow);
   transition:
-    background 0.15s ease,
-    box-shadow 0.15s ease,
-    color 0.15s ease,
-    border-color 0.15s ease;
+    background var(--vd-duration-144) ease,
+    box-shadow var(--vd-duration-144) ease,
+    color var(--vd-duration-144) ease,
+    border-color var(--vd-duration-144) ease;
 }
 
 .vd-transfer-btn .ph,

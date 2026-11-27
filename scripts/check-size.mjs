@@ -2,11 +2,11 @@ import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 
 // Library artifacts, not a prediction of a consumer's tree-shaken application.
-// Baseline after adding full 17-hue Fibonacci scales & customizer sync (v1.9.1).
+// Baseline after v1.9.3 hygiene fixes (VdTabs named slots, VdSidenav focus trap, scrollLock).
 const budgets = [
   ["vd3.min.css", 670000, 104000],
   ["vd3-core.min.css", 535000, 79000],
-  ["index.js", 355000, 88000],
+  ["index.js", 365000, 89000],
 ];
 for (const [name, rawLimit, gzipLimit] of budgets) {
   const bytes = readFileSync(new URL(`../dist/${name}`, import.meta.url));

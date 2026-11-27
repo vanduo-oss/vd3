@@ -134,5 +134,5 @@
               0 0 0 9999px var(--vd-spotlight-overlay-bg);
   /* Animate geometry between steps so focus tracks the current target. */
   transition: top var(--vd-duration-233) var(--vd-ease-out), left var(--vd-duration-233) var(--vd-ease-out), width var(--vd-duration-233) var(--vd-ease-out), height var(--vd-duration-233) var(--vd-ease-out),
-    border-radius 0.25s ease;
+    border-radius var(--vd-duration-233) ease;
 }

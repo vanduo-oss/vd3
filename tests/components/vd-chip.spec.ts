@@ -175,4 +175,23 @@ describe("VdChip", () => {
     await wrapper.get("button.vd-chip-close").trigger("click");
     expect(wrapper.emitted("dismiss")).toHaveLength(1);
   });
+
+  it("avoids nesting a button inside role=button when both clickable and dismissible", async () => {
+    const wrapper = mount(VdChip, {
+      props: { clickable: true, dismissible: true, animated: false },
+      slots: { default: "Filter" },
+    });
+
+    const root = wrapper.get("span.vd-chip");
+    expect(root.attributes("role")).toBeUndefined();
+    const actionBtn = wrapper.get("button.vd-chip-action");
+    const closeBtn = wrapper.get("button.vd-chip-close");
+    expect(actionBtn.element.contains(closeBtn.element)).toBe(false);
+
+    await actionBtn.trigger("click");
+    expect(wrapper.emitted("click")).toHaveLength(1);
+
+    await closeBtn.trigger("click");
+    expect(wrapper.emitted("dismiss")).toHaveLength(1);
+  });
 });

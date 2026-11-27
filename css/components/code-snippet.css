@@ -120,8 +120,8 @@
   font-weight: var(--vd-font-weight-medium, 500);
   cursor: pointer;
   transition:
-    color 0.15s ease,
-    background-color 0.15s ease;
+    color var(--vd-duration-144) ease,
+    background-color var(--vd-duration-144) ease;
   text-align: left;
 }
 
@@ -220,8 +220,8 @@
   border-radius: var(--vd-code-border-radius);
   cursor: pointer;
   transition:
-    color 0.15s ease,
-    background-color 0.15s ease;
+    color var(--vd-duration-144) ease,
+    background-color var(--vd-duration-144) ease;
   white-space: nowrap;
 }
 
@@ -268,9 +268,9 @@
   border-radius: var(--vd-code-border-radius);
   cursor: pointer;
   transition:
-    color 0.15s ease,
-    background-color 0.15s ease,
-    border-color 0.15s ease;
+    color var(--vd-duration-144) ease,
+    background-color var(--vd-duration-144) ease,
+    border-color var(--vd-duration-144) ease;
 }
 
 .vd-code-snippet-copy:hover {

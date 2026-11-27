@@ -1,4 +1,8 @@
 import { onMounted, onUnmounted, type Ref } from "vue";
+import {
+  lockBodySidenavClass,
+  unlockBodySidenavClass,
+} from "../utils/scrollLock";
 
 /**
  * Reproduces the open/close behavior of
@@ -17,6 +21,7 @@ export function useSidenav(root: Ref<HTMLElement | null>): void {
   const cleanups: Array<() => void> = [];
   const overlays: HTMLElement[] = [];
   const triggersFor = new Map<HTMLElement, HTMLElement[]>();
+  const openDrawers = new Set<HTMLElement>();
 
   const syncTriggers = (el: HTMLElement, expanded: boolean): void => {
     triggersFor
@@ -34,7 +39,10 @@ export function useSidenav(root: Ref<HTMLElement | null>): void {
     el.classList.add("is-open");
     el.setAttribute("aria-hidden", "false");
     syncTriggers(el, true);
-    document.body.classList.add("body-sidenav-open");
+    if (!openDrawers.has(el)) {
+      openDrawers.add(el);
+      lockBodySidenavClass();
+    }
     el.dispatchEvent(new CustomEvent("sidenav:open", { bubbles: true }));
   };
 
@@ -43,7 +51,9 @@ export function useSidenav(root: Ref<HTMLElement | null>): void {
     el.classList.remove("is-open");
     el.setAttribute("aria-hidden", "true");
     syncTriggers(el, false);
-    document.body.classList.remove("body-sidenav-open");
+    if (openDrawers.delete(el)) {
+      unlockBodySidenavClass();
+    }
     el.dispatchEvent(new CustomEvent("sidenav:close", { bubbles: true }));
   };
 
@@ -75,7 +85,12 @@ export function useSidenav(root: Ref<HTMLElement | null>): void {
         overlays.push(overlay);
         overlayFor.set(el, overlay);
 
-        el.setAttribute("role", "navigation");
+        if (!el.hasAttribute("role")) {
+          el.setAttribute(
+            "role",
+            el.classList.contains("vd-offcanvas") ? "dialog" : "navigation",
+          );
+        }
         el.setAttribute("aria-hidden", "true");
 
         const closeBtn = el.querySelector<HTMLElement>(
@@ -145,6 +160,9 @@ export function useSidenav(root: Ref<HTMLElement | null>): void {
     overlays.forEach((o) => o.remove());
     overlays.length = 0;
     triggersFor.clear();
-    document.body.classList.remove("body-sidenav-open");
+    for (const _drawer of openDrawers) {
+      unlockBodySidenavClass();
+    }
+    openDrawers.clear();
   });
 }

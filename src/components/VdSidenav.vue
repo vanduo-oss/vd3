@@ -1,5 +1,14 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, watch } from "vue";
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+} from "vue";
+import { useFocusTrap } from "../composables/useFocusTrap";
+import { lockBodyScroll, unlockBodyScroll } from "../utils/scrollLock";
 import VdTransition, { type TransitionPreset } from "./VdTransition.vue";
 
 interface Props {
@@ -27,6 +36,9 @@ const emit = defineEmits<{
   close: [];
 }>();
 
+const panel = ref<HTMLElement | null>(null);
+const { activate, deactivate } = useFocusTrap(panel);
+
 const slidePreset = computed<TransitionPreset>(() => {
   switch (props.placement) {
     case "left":
@@ -40,6 +52,29 @@ const slidePreset = computed<TransitionPreset>(() => {
       return "slide-right";
   }
 });
+
+let previouslyFocused: HTMLElement | null = null;
+let bodyLocked = false;
+let disposed = false;
+
+const restoreFocus = (): void => {
+  previouslyFocused?.focus();
+  previouslyFocused = null;
+};
+
+const acquireScrollLock = (): void => {
+  if (!bodyLocked) {
+    lockBodyScroll();
+    bodyLocked = true;
+  }
+};
+
+const releaseScrollLock = (): void => {
+  if (bodyLocked) {
+    unlockBodyScroll();
+    bodyLocked = false;
+  }
+};
 
 const close = (): void => {
   emit("update:modelValue", false);
@@ -58,36 +93,66 @@ const onKeydown = (event: KeyboardEvent): void => {
   }
 };
 
-// Track whether THIS instance locked body scroll so unmounting a closed
-// drawer never releases a lock held by another open drawer/offcanvas.
-let bodyLocked = false;
+const onAfterLeave = (): void => {
+  restoreFocus();
+};
 
-onMounted(() => {
+onMounted(async () => {
   if (typeof window === "undefined") return;
   window.addEventListener("keydown", onKeydown);
-  if (props.modelValue && typeof document !== "undefined") {
-    document.body.style.overflow = "hidden";
-    bodyLocked = true;
+  if (props.modelValue) {
+    acquireScrollLock();
+    previouslyFocused = document.activeElement as HTMLElement | null;
+    await nextTick();
+    if (disposed || !props.modelValue) return;
+    activate();
+    if (panel.value && !panel.value.contains(document.activeElement)) {
+      panel.value.focus();
+    }
   }
 });
 
 onBeforeUnmount(() => {
+  disposed = true;
   if (typeof window !== "undefined") {
     window.removeEventListener("keydown", onKeydown);
   }
-  if (bodyLocked && typeof document !== "undefined") {
-    document.body.style.overflow = "";
-    bodyLocked = false;
-  }
+  deactivate();
+  releaseScrollLock();
+  restoreFocus();
 });
 
 watch(
   () => props.modelValue,
-  (open) => {
-    if (typeof document === "undefined") return;
-    document.body.style.overflow = open ? "hidden" : "";
-    bodyLocked = open;
+  async (open) => {
+    if (open) {
+      acquireScrollLock();
+    } else {
+      releaseScrollLock();
+    }
+    if (typeof window === "undefined") return;
+    if (open) {
+      previouslyFocused = document.activeElement as HTMLElement | null;
+      await nextTick();
+      if (disposed || !props.modelValue) return;
+      activate();
+      if (panel.value && !panel.value.contains(document.activeElement)) {
+        panel.value.focus();
+      }
+    } else {
+      deactivate();
+    }
   },
+);
+
+watch(
+  panel,
+  (el) => {
+    if (!el && !disposed && !props.modelValue) {
+      restoreFocus();
+    }
+  },
+  { flush: "sync" },
 );
 </script>
 
@@ -100,12 +165,21 @@ watch(
         @click="onBackdrop"
       />
     </VdTransition>
-    <VdTransition :name="slidePreset" :animated="animated" :duration="duration">
+    <VdTransition
+      :name="slidePreset"
+      :animated="animated"
+      :duration="duration"
+      @after-leave="onAfterLeave"
+    >
       <aside
         v-if="modelValue"
+        ref="panel"
         class="vd-sidenav"
         :class="[`vd-sidenav-${placement}`, 'is-open']"
+        role="dialog"
+        aria-modal="true"
         :aria-label="title || 'Side navigation'"
+        tabindex="-1"
       >
         <header v-if="title || $slots.header" class="vd-sidenav-header">
           <h3 v-if="title" class="vd-sidenav-title">

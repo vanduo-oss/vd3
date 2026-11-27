@@ -393,4 +393,21 @@ describe("VdCodeSnippet chrome mode", () => {
     await flushPromises();
     expect(writeText).toHaveBeenCalledWith("const a = 1;");
   });
+
+  it("reports copy failure via aria-invalid and polite status without marking copied", async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error("denied"));
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+    const wrapper = mount(VdCodeSnippet, { props: { code: "const x = 1;" } });
+    const btn = wrapper.get("button.vd-code-snippet-copy");
+    await btn.trigger("click");
+    await flushPromises();
+
+    expect(btn.classes()).not.toContain("is-copied");
+    expect(btn.attributes("aria-invalid")).toBe("true");
+    expect(btn.text()).toContain("Copy failed");
+    expect(wrapper.get("[role='status']").text()).toBe("Copy failed");
+  });
 });

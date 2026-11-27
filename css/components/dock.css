@@ -358,8 +358,8 @@
 .vd-dock-nav,
 .vd-dock-actions {
   transition:
-    opacity var(--vd-dock-content-in) var(--vd-ease-out, cubic-bezier(0, 0, 0.2, 1)) 144ms,
-    transform var(--vd-dock-content-in) var(--vd-ease-out, cubic-bezier(0, 0, 0.2, 1)) 144ms;
+    opacity var(--vd-dock-content-in) var(--vd-ease-out, cubic-bezier(0, 0, 0.2, 1)) var(--vd-duration-144, 144ms),
+    transform var(--vd-dock-content-in) var(--vd-ease-out, cubic-bezier(0, 0, 0.2, 1)) var(--vd-duration-144, 144ms);
 }
 
 .vd-dock.is-square .vd-dock-nav,

@@ -340,12 +340,6 @@
   transform: scale(1);
 }
 
-/* Body Scroll Lock */
-.body-modal-open {
-  overflow: hidden;
-  padding-right: 0;
-}
-
 /* ==========================================================================
    @vanduo-oss/vue panel-based modal markup (additive; added in 1.6.1)
    VdModal renders `.vd-modal.vd-modal-open > .vd-modal-backdrop +
