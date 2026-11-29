@@ -1102,5 +1102,179 @@ describe("VdThemeCustomizer studio variant (Full & Compact + Unified/Split)", ()
     expect(emittedSnippet).toContain('THEME: "dark"');
     expect(writeText).toHaveBeenCalledWith(emittedSnippet);
     expect(copyBtn.classList.contains("is-copied")).toBe(true);
+
+    await new Promise((r) => setTimeout(r, 1600));
+    expect(copyBtn.classList.contains("is-copied")).toBe(false);
+  });
+
+  it("follows studioSize and favicon prop changes, and drives keyboard, slider, and neutral hover", async () => {
+    const fonts = FONT_OPTIONS.map((font, index) =>
+      index === 0 ? { ...font, name: `${font.name} Alt` } : { ...font },
+    );
+    const w = mountCustomizer({
+      variant: "studio",
+      fonts,
+      studioSize: "full",
+    });
+    await w.setProps({
+      fonts: fonts.map((font) => ({ ...font })),
+    });
+    await openViaTrigger(w);
+
+    await w.setProps({ studioSize: "compact" });
+    await nextTick();
+    expect(studio()!.classList.contains("size-compact")).toBe(true);
+
+    await w.setProps({ studioSize: "full" });
+    await nextTick();
+    expect(studio()!.classList.contains("size-full")).toBe(true);
+
+    await w.setProps({ favicon: true });
+    await nextTick();
+    expect(
+      document.head.querySelector('link[rel="icon"]')?.getAttribute("href"),
+    ).toMatch(/^data:image\/svg\+xml/);
+    await w.setProps({ favicon: false });
+    await nextTick();
+
+    const scheme = q('[aria-label="Color scheme"]')!;
+    scheme.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
+    );
+    await nextTick();
+    expect(w.emitted("select:theme")?.length).toBeGreaterThan(0);
+
+    const fontsGroup = q('[aria-label="Font family"]')!;
+    fontsGroup.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "End", bubbles: true }),
+    );
+    await nextTick();
+    expect(w.emitted("select:font")?.length).toBeGreaterThan(0);
+
+    const radius = q('[aria-label="Border radius"]')!;
+    radius.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Home", bubbles: true }),
+    );
+    await nextTick();
+    expect(document.documentElement.getAttribute("data-radius")).toBe("0");
+
+    const motion = q('[aria-label="Motion"]')!;
+    motion.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }),
+    );
+    await nextTick();
+    expect(w.emitted("select:motion")?.length).toBeGreaterThan(0);
+
+    q('.tc-studio-section-colors [data-primary-mode="unified"]')!.click();
+    await nextTick();
+    expect(window.localStorage.getItem("vanduo-primary-mode")).toBe("unified");
+
+    const neutral = rosetteNeutralBlades()[0]!;
+    neutral.dispatchEvent(new MouseEvent("mouseenter"));
+    await nextTick();
+    const neutralWheel = q('[aria-label="Neutral color"]')!;
+    neutralWheel.dispatchEvent(new MouseEvent("mouseleave"));
+    await nextTick();
+
+    const track = q(".vd-tc-studio-slider")!;
+    vi.spyOn(track, "getBoundingClientRect").mockReturnValue({
+      x: 0,
+      y: 0,
+      left: 0,
+      top: 0,
+      right: 300,
+      bottom: 24,
+      width: 300,
+      height: 24,
+      toJSON: () => ({}),
+    } as DOMRect);
+    track.dispatchEvent(
+      new PointerEvent("pointerdown", { clientX: 300, bubbles: true }),
+    );
+    window.dispatchEvent(new PointerEvent("pointermove", { clientX: 0 }));
+    window.dispatchEvent(new PointerEvent("pointerup"));
+    await nextTick();
+    expect(document.documentElement.getAttribute("data-motion")).toBe("off");
+
+    q('[data-studio-size="compact"]')!.click();
+    await nextTick();
+    const compactNeutral = document.querySelector<HTMLElement>(
+      '.vd-color-rosette.is-dot[aria-label="Neutral color"] .vd-color-rosette-item',
+    )!;
+    compactNeutral.dispatchEvent(new MouseEvent("mouseenter"));
+    document
+      .querySelector('[aria-label="Neutral color"]')!
+      .dispatchEvent(new MouseEvent("mouseleave"));
+    await nextTick();
+  });
+
+  it("folds the studio surface through the closing ease", async () => {
+    let now = 0;
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
+      frames.push(cb);
+      return frames.length;
+    });
+    vi.stubGlobal("cancelAnimationFrame", () => undefined);
+    const flush = (ms: number): void => {
+      now += ms;
+      const pending = frames.splice(0);
+      pending.forEach((cb) => cb(now));
+    };
+
+    try {
+      const w = mountCustomizer({ variant: "studio", direction: "down" });
+      await openViaTrigger(w);
+      flush(16);
+      flush(1500);
+      await nextTick();
+      expect(studio()!.classList.contains("phase-morphed")).toBe(true);
+
+      q("[data-studio-close]")!.click();
+      flush(16);
+      flush(500);
+      await nextTick();
+      expect(studio()!.classList.contains("phase-closed")).toBe(true);
+      w.unmount();
+      wrapper = null;
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
+
+describe("VdThemeCustomizer panel primary scope and narrow layout", () => {
+  it("toggles Unified and Split from the panel and clears pinned panel geometry on a narrow viewport", async () => {
+    const origInnerW = window.innerWidth;
+    Object.defineProperty(window, "innerWidth", {
+      configurable: true,
+      value: 500,
+    });
+    try {
+      const w = mountCustomizer();
+      await openViaTrigger(w);
+      window.dispatchEvent(new Event("resize"));
+      await nextTick();
+      const p = panel()!;
+      expect(p.style.top).toBe("");
+      expect(p.style.right).toBe("");
+
+      q('.vd-theme-customizer-panel [data-primary-mode="split"]')!.click();
+      await nextTick();
+      expect(window.localStorage.getItem("vanduo-primary-mode")).toBe("split");
+      expect(w.emitted("select:primaryMode")?.at(-1)).toEqual(["split"]);
+
+      q('.vd-theme-customizer-panel [data-primary-mode="unified"]')!.click();
+      await nextTick();
+      expect(window.localStorage.getItem("vanduo-primary-mode")).toBe(
+        "unified",
+      );
+      expect(w.emitted("select:primaryMode")?.at(-1)).toEqual(["unified"]);
+    } finally {
+      Object.defineProperty(window, "innerWidth", {
+        configurable: true,
+        value: origInnerW,
+      });
+    }
   });
 });

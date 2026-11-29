@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, nextTick } from "vue";
 import { mount } from "@vue/test-utils";
 import {
@@ -74,5 +74,33 @@ describe("useThemeFavicon", () => {
     expect(link).not.toBeNull();
     expect(link?.getAttribute("href")).toMatch(/^data:image\/svg\+xml/);
     wrapper.unmount();
+  });
+
+  it("resyncs the icon when the color-scheme media query changes", () => {
+    const listeners: Array<() => void> = [];
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn().mockReturnValue({
+        matches: false,
+        media: "(prefers-color-scheme: dark)",
+        addEventListener: (_type: string, cb: () => void) => {
+          listeners.push(cb);
+        },
+        removeEventListener: (_type: string, cb: () => void) => {
+          const index = listeners.indexOf(cb);
+          if (index >= 0) listeners.splice(index, 1);
+        },
+      }),
+    );
+
+    const stop = installThemeFavicon();
+    const link = document.head.querySelector('link[rel="icon"]');
+    expect(listeners).toHaveLength(1);
+    document.documentElement.setAttribute("data-primary", "gold");
+    listeners[0]?.();
+    expect(link?.getAttribute("href")).toMatch(/^data:image\/svg\+xml/);
+    stop();
+    expect(listeners).toHaveLength(0);
+    vi.unstubAllGlobals();
   });
 });

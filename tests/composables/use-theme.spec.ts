@@ -10,6 +10,7 @@ import {
   defaultPrimary,
   defaultPrimaryScope,
   getDefaultPrimaryMode,
+  setDefaultPrimaryMode,
   getFontOptions,
   getStoragePrefix,
   getThemeDefaults,
@@ -632,5 +633,30 @@ describe("useTheme split vs unified defaults (setThemeDefaults / getThemeDefault
     expect(Object.keys(getThemeDefaults()).sort()).toEqual(
       Object.keys(DEFAULTS).sort(),
     );
+  });
+
+  it("setDefaultPrimaryMode ignores unknown modes and setSchemePrimaries updates the active split hue", () => {
+    expect(setDefaultPrimaryMode("nope" as "unified")).toBe("unified");
+    expect(setDefaultPrimaryMode("split")).toBe("split");
+    expect(getDefaultPrimaryMode()).toBe("split");
+
+    const api = useThemePreference();
+    api.setTheme("light");
+    api.setPrimary("blue");
+    api.setPrimaryMode("split");
+    api.setSchemePrimaries({ light: "crimson", dark: "not-a-color" });
+    expect(api.primaryScope.light).toBe("crimson");
+    expect(api.primaryScope.dark).not.toBe("not-a-color");
+    expect(api.state.primary).toBe("crimson");
+
+    api.setSchemePrimaries({ dark: "cobalt" });
+    api.setTheme("dark");
+    expect(api.state.primary).toBe("cobalt");
+
+    api.setPrimaryMode("unified");
+    api.setSchemePrimaries({ light: "gold" });
+    expect(api.primaryScope.light).toBe("gold");
+    expect(api.primaryScope.dark).toBe("cobalt");
+    expect(api.state.primary).toBe("cobalt");
   });
 });
