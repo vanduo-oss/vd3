@@ -358,8 +358,8 @@
 .vd-dock-nav,
 .vd-dock-actions {
   transition:
-    opacity var(--vd-dock-content-in) var(--vd-ease-out, cubic-bezier(0, 0, 0.2, 1)) 144ms,
-    transform var(--vd-dock-content-in) var(--vd-ease-out, cubic-bezier(0, 0, 0.2, 1)) 144ms;
+    opacity var(--vd-dock-content-in) var(--vd-ease-out, cubic-bezier(0, 0, 0.2, 1)) var(--vd-duration-144, 144ms),
+    transform var(--vd-dock-content-in) var(--vd-ease-out, cubic-bezier(0, 0, 0.2, 1)) var(--vd-duration-144, 144ms);
 }
 
 .vd-dock.is-square .vd-dock-nav,
@@ -621,12 +621,24 @@
   opacity: 0;
 }
 
+.vd-dock-tint-crimson {
+  --vd-dock-tint: var(--vd-oc-crimson-6);
+}
+
 .vd-dock-tint-red {
   --vd-dock-tint: var(--vd-oc-red-6);
 }
 
+.vd-dock-tint-vermilion {
+  --vd-dock-tint: var(--vd-oc-vermilion-6);
+}
+
 .vd-dock-tint-orange {
   --vd-dock-tint: var(--vd-oc-orange-6);
+}
+
+.vd-dock-tint-gold {
+  --vd-dock-tint: var(--vd-oc-gold-6);
 }
 
 .vd-dock-tint-yellow {
@@ -637,6 +649,10 @@
   --vd-dock-tint: var(--vd-oc-green-6);
 }
 
+.vd-dock-tint-forest {
+  --vd-dock-tint: var(--vd-oc-forest-6);
+}
+
 .vd-dock-tint-teal {
   --vd-dock-tint: var(--vd-oc-teal-6);
 }
@@ -645,8 +661,16 @@
   --vd-dock-tint: var(--vd-oc-blue-6);
 }
 
+.vd-dock-tint-cobalt {
+  --vd-dock-tint: var(--vd-oc-cobalt-6);
+}
+
 .vd-dock-tint-violet {
   --vd-dock-tint: var(--vd-oc-violet-6);
+}
+
+.vd-dock-tint-deep-purple {
+  --vd-dock-tint: var(--vd-oc-deep-purple-6);
 }
 
 .vd-dock-tint-pink {

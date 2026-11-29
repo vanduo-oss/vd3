@@ -10,7 +10,7 @@
 
 Vanduo UI for Vue 3: design tokens, CSS, and typed `Vd*` components. Sole peer: `vue >=3.3`. No Pinia.
 
-**Status: 1.9.0.** Long guides live at [vd3.vanduo.dev](https://vd3.vanduo.dev/). Agents use [SKILL.md](./SKILL.md). Release notes are in [CHANGELOG.md](./CHANGELOG.md).
+**Status: 1.9.3.** Long guides live at [vd3.vanduo.dev](https://vd3.vanduo.dev/). Agents use [SKILL.md](./SKILL.md). Release notes are in [CHANGELOG.md](./CHANGELOG.md).
 
 ## Install
 
@@ -31,7 +31,7 @@ import App from "./App.vue";
 createApp(App).use(VanduoVue).mount("#app");
 ```
 
-`app.use(VanduoVue, { themeDefaults, storagePrefix })` overrides the baseline before the theme model reads it, and remaps the six `localStorage` keys (default prefix `vanduo-`).
+`app.use(VanduoVue, { themeDefaults, storagePrefix })` overrides the baseline before the theme model reads it, and remaps the seven `localStorage` keys (default prefix `vanduo-`).
 
 ```vue
 <script setup lang="ts">
@@ -49,7 +49,7 @@ import { VdButton, VdCard } from "@vanduo-oss/vd3";
 
 Named exports only.
 
-- **66 components** — 59 `Vd*` components plus 7 layout primitives (`VdBox`, `VdCenter`, `VdCover`, `VdFrame`, `VdInline`, `VdStack`, `VdSwitcher`).
+- **67 components** — 60 `Vd*` components plus 7 layout primitives (`VdBox`, `VdCenter`, `VdCover`, `VdFrame`, `VdInline`, `VdStack`, `VdSwitcher`).
 - **41 composable modules** — the theme API (`setThemeDefaults`, `useThemeBridge`, and the `useThemePreference` singleton), motion system (`useMotion`), plus form, overlay, and layout helpers. `sanitizeHtml` is exported too.
 
 Per-component props are in [SKILL.md](./SKILL.md) and the [docs](https://vd3.vanduo.dev/).

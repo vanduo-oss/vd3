@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { computed, ref, useId, type ComponentPublicInstance } from "vue";
+import {
+  computed,
+  onBeforeUnmount,
+  ref,
+  useId,
+  type ComponentPublicInstance,
+} from "vue";
 import VdIcon from "./VdIcon.vue";
 import VdExpandTransition from "./VdExpandTransition.vue";
 
@@ -82,6 +88,29 @@ const simpleHtml = computed(() =>
 const expanded = ref(props.defaultOpen);
 const selected = ref<TabKey | null>(null);
 const copied = ref(false);
+const copyFailed = ref(false);
+let copyResetTimer: ReturnType<typeof setTimeout> | null = null;
+
+const copyLabel = computed(() => {
+  if (copied.value) return "Copied";
+  if (copyFailed.value) return "Copy failed";
+  return "Copy";
+});
+
+const copyAnnouncement = computed(() => {
+  if (copied.value) return "Copied to clipboard";
+  if (copyFailed.value) return "Copy failed";
+  return "";
+});
+
+const clearCopyTimer = (): void => {
+  if (copyResetTimer !== null) {
+    clearTimeout(copyResetTimer);
+    copyResetTimer = null;
+  }
+};
+
+onBeforeUnmount(clearCopyTimer);
 
 const groupId = useId();
 const tabId = (key: TabKey): string => `${groupId}-tab-${key}`;
@@ -104,12 +133,16 @@ const activeCode = computed(
   () => langs.value.find((l) => l.key === active.value)?.code ?? props.code,
 );
 
-const tabButtons: HTMLButtonElement[] = [];
+const tabButtons: Array<HTMLButtonElement | undefined> = [];
 const setTabBtn = (
   el: Element | ComponentPublicInstance | null,
   index: number,
 ): void => {
-  if (el instanceof HTMLElement) tabButtons[index] = el as HTMLButtonElement;
+  if (el instanceof HTMLElement) {
+    tabButtons[index] = el as HTMLButtonElement;
+  } else {
+    tabButtons[index] = undefined;
+  }
 };
 
 const onTabKeydown = (event: KeyboardEvent, index: number): void => {
@@ -144,15 +177,23 @@ const toggle = (): void => {
 };
 
 const onCopy = async (code: string): Promise<void> => {
+  clearCopyTimer();
   if (typeof navigator === "undefined" || !navigator.clipboard) return;
   try {
     await navigator.clipboard.writeText(code);
+    copyFailed.value = false;
     copied.value = true;
-    setTimeout(() => {
+    copyResetTimer = setTimeout(() => {
       copied.value = false;
+      copyResetTimer = null;
     }, 1500);
   } catch {
-    /* clipboard may be blocked */
+    copied.value = false;
+    copyFailed.value = true;
+    copyResetTimer = setTimeout(() => {
+      copyFailed.value = false;
+      copyResetTimer = null;
+    }, 1500);
   }
 };
 </script>
@@ -210,14 +251,22 @@ const onCopy = async (code: string): Promise<void> => {
             type="button"
             class="vd-code-snippet-copy"
             :class="{ 'is-copied': copied }"
-            :aria-label="copied ? 'Copied' : 'Copy code'"
+            :aria-label="
+              copied ? 'Copied' : copyFailed ? 'Copy failed' : 'Copy code'
+            "
+            :aria-invalid="copyFailed ? 'true' : undefined"
             @click="onCopy(activeCode)"
           >
             <span class="vd-code-snippet-copy-icon"></span>
-            <span class="vd-code-snippet-copy-text">{{
-              copied ? "Copied" : "Copy"
-            }}</span>
+            <span class="vd-code-snippet-copy-text">{{ copyLabel }}</span>
           </button>
+          <span
+            v-if="copyable"
+            class="vd-visually-hidden"
+            role="status"
+            aria-live="polite"
+            >{{ copyAnnouncement }}</span
+          >
         </div>
         <div class="vd-code-snippet-body">
           <!-- highlight() MUST return escaped HTML; default path interpolates. -->
@@ -245,12 +294,18 @@ const onCopy = async (code: string): Promise<void> => {
         type="button"
         class="vd-btn vd-btn-ghost vd-btn-sm vd-code-snippet-copy"
         :class="{ 'is-copied': copied }"
-        :aria-label="copied ? 'Copied' : 'Copy code'"
+        :aria-label="
+          copied ? 'Copied' : copyFailed ? 'Copy failed' : 'Copy code'
+        "
+        :aria-invalid="copyFailed ? 'true' : undefined"
         @click="onCopy(code)"
       >
         <VdIcon :name="copied ? 'check' : 'copy'" />
-        <span>{{ copied ? "Copied" : "Copy" }}</span>
+        <span>{{ copyLabel }}</span>
       </button>
+      <span class="vd-visually-hidden" role="status" aria-live="polite">{{
+        copyAnnouncement
+      }}</span>
     </div>
     <pre
       :class="['vd-code-snippet-pre', `language-${language}`]"

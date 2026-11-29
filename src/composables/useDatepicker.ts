@@ -742,6 +742,9 @@ function initInstance(
   window.addEventListener("resize", repositionHandler);
   window.addEventListener("scroll", repositionHandler, true);
 
+  if (!input.hasAttribute("role")) {
+    input.setAttribute("role", "combobox");
+  }
   input.setAttribute("aria-haspopup", "dialog");
   input.setAttribute("aria-expanded", "false");
   input.setAttribute("autocomplete", "off");

@@ -1,0 +1,545 @@
+/* Fibonacci-proportion color wheel. Size tokens inherit from Studio when
+   present and fall back to the same numbers when the rosette stands alone. */
+.vd-color-rosette {
+  --vd-rosette-size: var(--tc-studio-rosette-size, 23.75rem);
+  --vd-rosette-hub: var(--tc-studio-rosette-hub, 6.1rem);
+  --vd-rosette-blade-offset: var(--tc-studio-blade-offset, 3.38rem);
+  --vd-rosette-blade-h: var(--tc-studio-blade-h, 2.62rem);
+  --vd-rosette-blade-len: calc(var(--vd-rosette-blade-h) * 136 / 42);
+  --vd-rosette-swatch: calc(var(--vd-rosette-blade-h) * 30.5 / 42);
+
+  position: relative;
+  width: var(--vd-rosette-size);
+  height: var(--vd-rosette-size);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--vd-bg-secondary) 78%, transparent) 0%,
+    color-mix(in srgb, var(--vd-bg-secondary) 32%, transparent) 64%,
+    transparent 72%
+  );
+}
+
+/* Paddle metrics are cqi of this box so they stay on the circle when Studio
+   shrinks the wheel. Standalone wheels keep the preferred rem size. */
+.vd-color-rosette.is-blade {
+  container-type: inline-size;
+  --vd-rosette-hub: calc(100cqi * 6.1 / 23.75);
+  --vd-rosette-blade-offset: calc(100cqi * 3.38 / 23.75);
+  --vd-rosette-blade-h: calc(100cqi * 2.62 / 23.75);
+  --vd-rosette-blade-lift: calc(100cqi * 0.1 / 23.75);
+  --vd-rosette-blade-hover: calc(100cqi * 0.34 / 23.75);
+}
+
+.vd-color-rosette.is-dot {
+  --vd-rosette-size: var(--tc-studio-wheel-size, 10.75rem);
+
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--vd-bg-secondary) 92%, transparent) 0%,
+    color-mix(in srgb, var(--vd-bg-secondary) 42%, transparent) 66%,
+    transparent 72%
+  );
+}
+
+.vd-color-rosette-guide {
+  position: absolute;
+  inset: 7%;
+  border-radius: 50%;
+  border: 1px dashed color-mix(in srgb, var(--vd-text-primary) 11%, transparent);
+  pointer-events: none;
+}
+
+.vd-color-rosette-guide.is-dot {
+  inset: 10.5%;
+  border-color: color-mix(in srgb, var(--vd-text-primary) 14%, transparent);
+}
+
+.vd-color-rosette-item {
+  position: absolute;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--vd-text-primary);
+  cursor: pointer;
+}
+
+.vd-color-rosette.is-blade .vd-color-rosette-item {
+  left: 50%;
+  top: 50%;
+  translate: 0 -50%;
+  transform-origin: left center;
+  width: var(--vd-rosette-blade-len);
+  height: var(--vd-rosette-blade-h);
+  border-radius: 999px;
+  box-shadow: none;
+  transform: rotate(var(--blade-angle, 0deg))
+    translateX(var(--vd-rosette-blade-offset));
+  transition: transform var(--vd-duration-233) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vd-color-rosette-shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 9px rgba(0, 0, 0, 0.14));
+  transition: filter var(--vd-duration-144) var(--vd-ease-out);
+}
+
+.vd-color-rosette-path {
+  fill: color-mix(in srgb, var(--vd-bg-secondary) 92%, var(--vd-bg-primary));
+  stroke: color-mix(in srgb, var(--vd-text-primary) 16%, transparent);
+  stroke-width: 1px;
+  transition:
+    fill var(--vd-duration-144) var(--vd-ease-out),
+    stroke var(--vd-duration-144) var(--vd-ease-out);
+}
+
+[data-theme="dark"] .vd-color-rosette-path {
+  fill: color-mix(in srgb, #181d29 88%, transparent);
+  stroke: rgba(255, 255, 255, 0.14);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .vd-color-rosette-path {
+    fill: color-mix(in srgb, #181d29 88%, transparent);
+    stroke: rgba(255, 255, 255, 0.14);
+  }
+}
+
+.vd-color-rosette-label {
+  position: absolute;
+  left: 0.48rem;
+  right: 34%;
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 2;
+  font-size: 0.56rem;
+  font-weight: 650;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+  line-height: 1;
+  color: var(--vd-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+  pointer-events: none;
+}
+
+.vd-color-rosette-item.is-left .vd-color-rosette-label {
+  transform: rotate(180deg);
+  text-align: right;
+}
+
+.vd-color-rosette.is-blade .vd-color-rosette-item .vd-color-rosette-swatch {
+  position: absolute;
+  left: 84.56%;
+  top: 50%;
+  translate: -50% -50%;
+  z-index: 2;
+  width: var(--vd-rosette-swatch);
+  height: var(--vd-rosette-swatch);
+  border-radius: 50%;
+  background-color: var(--vd-swatch-color);
+  border: 1.5px solid
+    color-mix(in srgb, var(--vd-text-primary) 22%, rgba(255, 255, 255, 0.24));
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.2),
+    inset 0 1px 1px rgba(255, 255, 255, 0.22);
+  pointer-events: none;
+  transition:
+    transform var(--vd-duration-233) cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow var(--vd-duration-144) var(--vd-ease-out),
+    border-color var(--vd-duration-144) var(--vd-ease-out);
+}
+
+.vd-color-rosette.is-blade .vd-color-rosette-item.is-active {
+  z-index: 12;
+  transform: rotate(var(--blade-angle, 0deg))
+    translateX(
+      calc(var(--vd-rosette-blade-offset) + var(--vd-rosette-blade-lift, 0.1rem))
+    )
+    scale(1.04);
+}
+
+.vd-color-rosette.is-blade
+  .vd-color-rosette-item.is-active
+  .vd-color-rosette-shape {
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.22));
+}
+
+.vd-color-rosette.is-blade
+  .vd-color-rosette-item.is-active
+  .vd-color-rosette-path {
+  fill: color-mix(in srgb, var(--vd-color-primary) 16%, var(--vd-bg-secondary));
+  stroke: var(--vd-color-primary);
+  stroke-width: 1.6px;
+}
+
+.vd-color-rosette.is-blade .vd-color-rosette-item:hover,
+.vd-color-rosette.is-blade .vd-color-rosette-item:focus-visible,
+.vd-color-rosette.is-blade .vd-color-rosette-item.is-hovered {
+  z-index: 18;
+  outline: none;
+  transform: rotate(var(--blade-angle, 0deg))
+    translateX(
+      calc(
+        var(--vd-rosette-blade-offset) + var(--vd-rosette-blade-hover, 0.34rem)
+      )
+    )
+    scale(1.14);
+}
+
+.vd-color-rosette.is-blade .vd-color-rosette-item:hover .vd-color-rosette-shape,
+.vd-color-rosette.is-blade
+  .vd-color-rosette-item:focus-visible
+  .vd-color-rosette-shape,
+.vd-color-rosette.is-blade
+  .vd-color-rosette-item.is-hovered
+  .vd-color-rosette-shape {
+  filter: drop-shadow(
+    0 10px 22px
+      color-mix(
+        in srgb,
+        var(--vd-swatch-color, var(--vd-color-primary)) 34%,
+        rgba(0, 0, 0, 0.26)
+      )
+  );
+}
+
+.vd-color-rosette.is-blade .vd-color-rosette-item:hover .vd-color-rosette-path,
+.vd-color-rosette.is-blade
+  .vd-color-rosette-item:focus-visible
+  .vd-color-rosette-path,
+.vd-color-rosette.is-blade
+  .vd-color-rosette-item.is-hovered
+  .vd-color-rosette-path {
+  fill: color-mix(in srgb, var(--vd-bg-secondary) 98%, var(--vd-bg-primary));
+  stroke: var(--vd-color-primary);
+  stroke-width: 1.6px;
+}
+
+[data-theme="dark"]
+  .vd-color-rosette.is-blade
+  .vd-color-rosette-item:hover
+  .vd-color-rosette-path,
+[data-theme="dark"]
+  .vd-color-rosette.is-blade
+  .vd-color-rosette-item:focus-visible
+  .vd-color-rosette-path,
+[data-theme="dark"]
+  .vd-color-rosette.is-blade
+  .vd-color-rosette-item.is-hovered
+  .vd-color-rosette-path {
+  fill: color-mix(in srgb, #202738 96%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"])
+    .vd-color-rosette.is-blade
+    .vd-color-rosette-item:hover
+    .vd-color-rosette-path,
+  :root:not([data-theme="light"])
+    .vd-color-rosette.is-blade
+    .vd-color-rosette-item:focus-visible
+    .vd-color-rosette-path,
+  :root:not([data-theme="light"])
+    .vd-color-rosette.is-blade
+    .vd-color-rosette-item.is-hovered
+    .vd-color-rosette-path {
+    fill: color-mix(in srgb, #202738 96%, transparent);
+  }
+}
+
+.vd-color-rosette.is-blade
+  .vd-color-rosette-item.is-active:hover
+  .vd-color-rosette-path,
+.vd-color-rosette.is-blade
+  .vd-color-rosette-item.is-active:focus-visible
+  .vd-color-rosette-path,
+.vd-color-rosette.is-blade
+  .vd-color-rosette-item.is-active.is-hovered
+  .vd-color-rosette-path {
+  fill: color-mix(in srgb, var(--vd-color-primary) 22%, var(--vd-bg-secondary));
+}
+
+.vd-color-rosette.is-blade
+  .vd-color-rosette-item:hover
+  .vd-color-rosette-swatch,
+.vd-color-rosette.is-blade
+  .vd-color-rosette-item:focus-visible
+  .vd-color-rosette-swatch,
+.vd-color-rosette.is-blade
+  .vd-color-rosette-item.is-hovered
+  .vd-color-rosette-swatch {
+  transform: scale(1.22);
+  border-color: color-mix(
+    in srgb,
+    #fff 72%,
+    var(--vd-swatch-color, var(--vd-color-primary))
+  );
+  box-shadow:
+    0 0 0 3px
+      color-mix(
+        in srgb,
+        var(--vd-swatch-color, var(--vd-color-primary)) 34%,
+        transparent
+      ),
+    0 0 12px
+      color-mix(
+        in srgb,
+        var(--vd-swatch-color, var(--vd-color-primary)) 58%,
+        transparent
+      );
+}
+
+/* Compact ring: the item is the circle; the inner swatch fills it. */
+.vd-color-rosette.is-dot .vd-color-rosette-item {
+  translate: -50% -50%;
+  width: 1.08rem;
+  height: 1.08rem;
+  border-radius: 50%;
+  transition:
+    transform var(--vd-duration-233) cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow var(--vd-duration-144) var(--vd-ease-out);
+}
+
+.vd-color-rosette.is-dot .vd-color-rosette-swatch {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background-color: var(--vd-swatch-color);
+  border: 1.5px solid
+    color-mix(in srgb, var(--vd-text-primary) 24%, rgba(255, 255, 255, 0.24));
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+}
+
+.vd-color-rosette.is-dot .vd-color-rosette-item.is-active {
+  z-index: 4;
+  transform: scale(1.24);
+}
+
+.vd-color-rosette.is-dot
+  .vd-color-rosette-item.is-active
+  .vd-color-rosette-swatch {
+  border-color: var(--vd-text-primary);
+  box-shadow:
+    0 0 0 2px var(--vd-bg-primary),
+    0 0 0 4px var(--vd-color-primary);
+}
+
+.vd-color-rosette.is-dot .vd-color-rosette-item:hover,
+.vd-color-rosette.is-dot .vd-color-rosette-item:focus-visible,
+.vd-color-rosette.is-dot .vd-color-rosette-item.is-hovered {
+  z-index: 8;
+  transform: scale(1.46);
+  outline: none;
+}
+
+.vd-color-rosette.is-dot .vd-color-rosette-item:hover .vd-color-rosette-swatch,
+.vd-color-rosette.is-dot
+  .vd-color-rosette-item:focus-visible
+  .vd-color-rosette-swatch,
+.vd-color-rosette.is-dot
+  .vd-color-rosette-item.is-hovered
+  .vd-color-rosette-swatch {
+  border-color: var(--vd-text-primary);
+  box-shadow:
+    0 0 0 2px var(--vd-bg-primary),
+    0 0 0 4px
+      color-mix(
+        in srgb,
+        var(--vd-swatch-color, var(--vd-color-primary)) 55%,
+        transparent
+      ),
+    0 6px 16px
+      color-mix(
+        in srgb,
+        var(--vd-swatch-color, var(--vd-color-primary)) 44%,
+        rgba(0, 0, 0, 0.34)
+      );
+}
+
+.vd-color-rosette.is-dot .vd-color-rosette-item.is-active:hover,
+.vd-color-rosette.is-dot .vd-color-rosette-item.is-active:focus-visible,
+.vd-color-rosette.is-dot .vd-color-rosette-item.is-active.is-hovered {
+  z-index: 9;
+  transform: scale(1.48);
+}
+
+.vd-color-rosette.is-dot
+  .vd-color-rosette-item.is-active:hover
+  .vd-color-rosette-swatch,
+.vd-color-rosette.is-dot
+  .vd-color-rosette-item.is-active:focus-visible
+  .vd-color-rosette-swatch,
+.vd-color-rosette.is-dot
+  .vd-color-rosette-item.is-active.is-hovered
+  .vd-color-rosette-swatch {
+  box-shadow:
+    0 0 0 2px var(--vd-bg-primary),
+    0 0 0 4px var(--vd-color-primary),
+    0 6px 18px
+      color-mix(
+        in srgb,
+        var(--vd-swatch-color, var(--vd-color-primary)) 48%,
+        rgba(0, 0, 0, 0.36)
+      );
+}
+
+/* Hub. The blade rule is more specific and comes later so `inset: 25%` cannot
+   pull the Full hub off the ring centre. */
+.vd-color-rosette-hub {
+  position: absolute;
+  inset: 25%;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.16rem;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--vd-text-primary) 13%, transparent);
+  background: color-mix(in srgb, var(--vd-bg-primary) 86%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  text-align: center;
+  padding: 0.25rem;
+  pointer-events: none;
+}
+
+.vd-color-rosette.is-blade .vd-color-rosette-hub {
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  z-index: 25;
+  width: var(--vd-rosette-hub);
+  height: var(--vd-rosette-hub);
+}
+
+.vd-color-rosette-orb {
+  display: inline-flex;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.vd-color-rosette-orb .vd-color-rosette-swatch {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background-color: var(--vd-swatch-color);
+  border: 1.5px solid
+    color-mix(in srgb, var(--vd-text-primary) 24%, rgba(255, 255, 255, 0.24));
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+}
+
+.vd-color-rosette-name {
+  max-width: 5rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--vd-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vd-color-rosette-legend {
+  font-size: 0.56rem;
+  font-weight: 650;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--vd-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .vd-color-rosette-item,
+  :root:not([data-motion="full"]) .vd-color-rosette-shape,
+  :root:not([data-motion="full"]) .vd-color-rosette-path,
+  :root:not([data-motion="full"]) .vd-color-rosette-swatch {
+    transition: none;
+  }
+
+  :root:not([data-motion="full"])
+    .vd-color-rosette.is-blade
+    .vd-color-rosette-item:hover,
+  :root:not([data-motion="full"])
+    .vd-color-rosette.is-blade
+    .vd-color-rosette-item:focus-visible,
+  :root:not([data-motion="full"])
+    .vd-color-rosette.is-blade
+    .vd-color-rosette-item.is-hovered {
+    transform: rotate(var(--blade-angle, 0deg))
+      translateX(var(--vd-rosette-blade-offset));
+  }
+
+  :root:not([data-motion="full"])
+    .vd-color-rosette.is-blade
+    .vd-color-rosette-item:hover
+    .vd-color-rosette-swatch,
+  :root:not([data-motion="full"])
+    .vd-color-rosette.is-blade
+    .vd-color-rosette-item:focus-visible
+    .vd-color-rosette-swatch,
+  :root:not([data-motion="full"])
+    .vd-color-rosette.is-blade
+    .vd-color-rosette-item.is-hovered
+    .vd-color-rosette-swatch,
+  :root:not([data-motion="full"])
+    .vd-color-rosette.is-dot
+    .vd-color-rosette-item:hover,
+  :root:not([data-motion="full"])
+    .vd-color-rosette.is-dot
+    .vd-color-rosette-item:focus-visible,
+  :root:not([data-motion="full"])
+    .vd-color-rosette.is-dot
+    .vd-color-rosette-item.is-hovered {
+    transform: none;
+  }
+}
+
+[data-motion="reduce"] .vd-color-rosette.is-blade .vd-color-rosette-item:hover,
+[data-motion="reduce"]
+  .vd-color-rosette.is-blade
+  .vd-color-rosette-item:focus-visible,
+[data-motion="reduce"]
+  .vd-color-rosette.is-blade
+  .vd-color-rosette-item.is-hovered {
+  transform: rotate(var(--blade-angle, 0deg))
+    translateX(var(--vd-rosette-blade-offset));
+}
+
+[data-motion="reduce"]
+  .vd-color-rosette.is-blade
+  .vd-color-rosette-item:hover
+  .vd-color-rosette-swatch,
+[data-motion="reduce"]
+  .vd-color-rosette.is-blade
+  .vd-color-rosette-item:focus-visible
+  .vd-color-rosette-swatch,
+[data-motion="reduce"]
+  .vd-color-rosette.is-blade
+  .vd-color-rosette-item.is-hovered
+  .vd-color-rosette-swatch,
+[data-motion="reduce"] .vd-color-rosette.is-dot .vd-color-rosette-item:hover,
+[data-motion="reduce"]
+  .vd-color-rosette.is-dot
+  .vd-color-rosette-item:focus-visible,
+[data-motion="reduce"]
+  .vd-color-rosette.is-dot
+  .vd-color-rosette-item.is-hovered {
+  transform: none;
+}
+
+[data-motion="off"] .vd-color-rosette-item,
+[data-motion="off"] .vd-color-rosette-shape,
+[data-motion="off"] .vd-color-rosette-path,
+[data-motion="off"] .vd-color-rosette-swatch {
+  transition: none;
+}

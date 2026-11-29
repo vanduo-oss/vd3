@@ -79,6 +79,13 @@
   --vd-color-accent-light: var(--vd-color-primary-light);
   --vd-color-accent-dark: var(--vd-color-primary-dark);
 
+  /* Brand Mark Lobes & Ring (consumed by SVG logos and favicons) */
+  --vd-brand-lobe-light: var(--vd-primary-2);
+  --vd-brand-lobe-mid: var(--vd-primary-5);
+  --vd-brand-lobe-dark: var(--vd-primary-8);
+  --vd-brand-ring: var(--vd-primary-3);
+  --vd-brand-stroke: var(--vd-primary-0);
+
   /* Semantic Colors */
   --vd-color-success: var(--vd-success-6);
   --vd-color-success-light: var(--vd-success-4);
@@ -326,13 +333,18 @@
 
 /* On-fill ink: default indigo rest fails 4.5:1 against white. Light hover
  * (step 7) is dark enough for white except the bright mid-tones below. */
-html[data-primary="black"] {
+html[data-primary="black"],
+html[data-primary="crimson"],
+html[data-primary="forest"],
+html[data-primary="cobalt"],
+html[data-primary="deep-purple"] {
   --vd-text-on-primary: var(--vd-color-white);
   --vd-text-on-primary-hover: var(--vd-color-white);
 }
 
 html[data-primary="red"],
 html[data-primary="orange"],
+html[data-primary="gold"],
 html[data-primary="yellow"],
 html[data-primary="lime"],
 html[data-primary="green"],
@@ -342,8 +354,16 @@ html[data-primary="blue"] {
   --vd-text-on-primary-hover: var(--vd-color-black);
 }
 
-/* Fibonacci step-7 fills are darker than Open Color; their hover ink is white,
- * except bright yellow-green cusp hues (amber, yellow, lime) which need dark ink. */
+/* Fibonacci step-5 fills for jewel hues are brighter than Open Color, using dark rest ink;
+ * step-7 hover fills are dark enough for white ink except bright yellow-green cusp hues. */
+html[data-palette="fibonacci"][data-primary="crimson"],
+html[data-palette="fibonacci"][data-primary="forest"],
+html[data-palette="fibonacci"][data-primary="cobalt"],
+html[data-palette="fibonacci"][data-primary="deep-purple"] {
+  --vd-text-on-primary: var(--vd-color-black);
+  --vd-text-on-primary-hover: var(--vd-color-white);
+}
+
 html[data-palette="fibonacci"][data-primary="red"],
 html[data-palette="fibonacci"][data-primary="orange"],
 html[data-palette="fibonacci"][data-primary="green"],
@@ -389,6 +409,11 @@ html[data-theme="dark"][data-palette="fibonacci"] {
   --vd-color-primary-active: var(--vd-primary-6);
   --vd-color-primary-alpha-10: color-mix(in srgb, var(--vd-color-primary) 15%, transparent);
   --vd-color-primary-alpha-20: color-mix(in srgb, var(--vd-color-primary) 25%, transparent);
+  --vd-brand-lobe-light: var(--vd-primary-2);
+  --vd-brand-lobe-mid: var(--vd-primary-4);
+  --vd-brand-lobe-dark: var(--vd-primary-7);
+  --vd-brand-ring: var(--vd-primary-3);
+  --vd-brand-stroke: var(--vd-primary-0);
 
   --vd-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
   --vd-shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4);
@@ -400,10 +425,22 @@ html[data-theme="dark"][data-palette="fibonacci"] {
   --vd-glass-highlight-alpha: 0.16;
 }
 
-/* Dark + black primary: rest fill (#a3a3a3) fails with white; hover (#525252) passes. */
-html[data-theme="dark"][data-primary="black"] {
+/* Dark + black/jewel primaries: rest fill (step 4) passes with black; Open Color hover (step 5) needs white, while Fibonacci hover (step 5) passes with black. */
+html[data-theme="dark"][data-primary="black"],
+html[data-theme="dark"][data-primary="crimson"],
+html[data-theme="dark"][data-primary="forest"],
+html[data-theme="dark"][data-primary="cobalt"],
+html[data-theme="dark"][data-primary="deep-purple"] {
   --vd-text-on-primary: var(--vd-color-black);
   --vd-text-on-primary-hover: var(--vd-color-white);
+}
+
+html[data-theme="dark"][data-palette="fibonacci"][data-primary="crimson"],
+html[data-theme="dark"][data-palette="fibonacci"][data-primary="forest"],
+html[data-theme="dark"][data-palette="fibonacci"][data-primary="cobalt"],
+html[data-theme="dark"][data-palette="fibonacci"][data-primary="deep-purple"] {
+  --vd-text-on-primary: var(--vd-color-black);
+  --vd-text-on-primary-hover: var(--vd-color-black);
 }
 
 /* Dark mode via prefers-color-scheme */
@@ -437,6 +474,11 @@ html[data-theme="dark"][data-primary="black"] {
     --vd-color-primary-active: var(--vd-primary-6);
     --vd-color-primary-alpha-10: color-mix(in srgb, var(--vd-color-primary) 15%, transparent);
     --vd-color-primary-alpha-20: color-mix(in srgb, var(--vd-color-primary) 25%, transparent);
+    --vd-brand-lobe-light: var(--vd-primary-2);
+    --vd-brand-lobe-mid: var(--vd-primary-4);
+    --vd-brand-lobe-dark: var(--vd-primary-7);
+    --vd-brand-ring: var(--vd-primary-3);
+    --vd-brand-stroke: var(--vd-primary-0);
 
     --vd-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
     --vd-shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4);
@@ -448,9 +490,21 @@ html[data-theme="dark"][data-primary="black"] {
     --vd-glass-highlight-alpha: 0.16;
   }
 
-  :root:not([data-theme])[data-primary="black"] {
+  :root:not([data-theme])[data-primary="black"],
+  :root:not([data-theme])[data-primary="crimson"],
+  :root:not([data-theme])[data-primary="forest"],
+  :root:not([data-theme])[data-primary="cobalt"],
+  :root:not([data-theme])[data-primary="deep-purple"] {
     --vd-text-on-primary: var(--vd-color-black);
     --vd-text-on-primary-hover: var(--vd-color-white);
+  }
+
+  :root:not([data-theme])[data-palette="fibonacci"][data-primary="crimson"],
+  :root:not([data-theme])[data-palette="fibonacci"][data-primary="forest"],
+  :root:not([data-theme])[data-palette="fibonacci"][data-primary="cobalt"],
+  :root:not([data-theme])[data-palette="fibonacci"][data-primary="deep-purple"] {
+    --vd-text-on-primary: var(--vd-color-black);
+    --vd-text-on-primary-hover: var(--vd-color-black);
   }
 }
 

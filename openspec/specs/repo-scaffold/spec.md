@@ -201,8 +201,8 @@ and `src/index.ts`.
 
 - **GIVEN** the README component/composable overview and `src/index.ts`
 - **WHEN** the documented names and counts are compared against the exports
-- **THEN** the 64 components (57 `Vd*` + 7 layout primitives) and the theme
-  layer / `useThemePreference` are all real exports, and no documented symbol
+- **THEN** the 66 components (59 `Vd*` + 7 layout primitives) and the theme
+  layer / `useThemePreference` / `useMotion` are all real exports, and no documented symbol
   is absent from `src/index.ts`
 
 #### Scenario: theming, SSR, and security posture are stated
@@ -232,13 +232,13 @@ It SHALL contain an install step (`pnpm add @vanduo-oss/vd3`),
 a usage step showing the three real integration points — importing the
 stylesheet with `import "@vanduo-oss/vd3/css"`, registering the plugin with
 `app.use(VanduoVue)` (optionally `app.use(VanduoVue, { themeDefaults })`), and
-rendering a `Vd*` component — and an overview of the shipped inventory (the 64
-exported components: 57 `Vd*` components plus the 7 layout primitives `VdBox`,
+rendering a `Vd*` component — and an overview of the shipped inventory (the 66
+exported components: 59 `Vd*` components plus the 7 layout primitives `VdBox`,
 `VdCenter`, `VdCover`, `VdFrame`, `VdInline`, `VdStack`, `VdSwitcher`; and the
-40 composable modules including the theme layer and the `useThemePreference`
+41 composable modules including the theme layer, `useMotion`, and the `useThemePreference`
 singleton). It MUST document the theming contract (the `data-palette` /
-`-primary` / `-neutral` / `-radius` / `-theme` / `-font` attributes, `--vd-*`
-custom properties, `vanduo-*` localStorage keys, and the `./css` / `./css/core`
+`-primary` / `-neutral` / `-radius` / `-theme` / `-font` / `-motion` attributes, `--vd-*`
+custom properties, the seven `vanduo-*` localStorage keys, and the `./css` / `./css/core`
 / `./tokens.json` subpath exports), an SSR note distinguishing client-guarded static rendering from shared module
 state (theme, toast and defaults are not isolated between requests/apps), and a security
 note stating zero runtime dependencies beyond the `vue >=3.3` peer (no pinia),

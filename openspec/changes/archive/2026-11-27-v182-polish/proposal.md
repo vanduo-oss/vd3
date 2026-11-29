@@ -19,7 +19,7 @@ and sidenav triggers never exposed their expanded state.
   `prefers-reduced-motion`; bordered waypoint links follow the global radius.
 - `VdSidenav` releases the body scroll lock when unmounted while open;
   `useSidenav` triggers get `aria-controls` and a synced `aria-expanded`.
-- Adds `mise.toml` pinning Node 24 for local tooling (`.nvmrc` already pins 24).
+- Adds `mise.toml` pinning Node 26 for local tooling (`.nvmrc` also pins 26).
 
 Semver: patch. Public imports, props, and class names are unchanged; the
 sidenav link restyle and body padding are visual.

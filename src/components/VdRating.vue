@@ -43,12 +43,16 @@ const focusStar = computed(() => {
 });
 
 // Live references to the star buttons so arrow keys can move DOM focus.
-const starButtons: HTMLButtonElement[] = [];
+const starButtons: Array<HTMLButtonElement | undefined> = [];
 const setStar = (
   el: Element | ComponentPublicInstance | null,
   index: number,
 ): void => {
-  if (el instanceof HTMLElement) starButtons[index] = el as HTMLButtonElement;
+  if (el instanceof HTMLElement) {
+    starButtons[index] = el as HTMLButtonElement;
+  } else {
+    starButtons[index] = undefined;
+  }
 };
 
 // Mirrors rating.js updateStars: empty buttons styled via CSS ::before; the

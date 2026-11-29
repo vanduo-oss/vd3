@@ -207,9 +207,9 @@
   filter: blur(0);
   z-index: 2;
   transition:
-    opacity 0.22s var(--vd-morph-easing),
-    transform 0.22s var(--vd-morph-easing),
-    filter 0.22s ease;
+    opacity var(--vd-duration-233) var(--vd-morph-easing),
+    transform var(--vd-duration-233) var(--vd-morph-easing),
+    filter var(--vd-duration-233) ease;
 }
 
 .vd-morph-next {
@@ -218,9 +218,9 @@
   filter: blur(2px);
   z-index: 1;
   transition:
-    opacity 0.24s var(--vd-morph-easing),
-    transform 0.24s var(--vd-morph-easing),
-    filter 0.24s ease;
+    opacity var(--vd-duration-233) var(--vd-morph-easing),
+    transform var(--vd-duration-233) var(--vd-morph-easing),
+    filter var(--vd-duration-233) ease;
 }
 
 .vd-morph.is-morphing .vd-morph-current {

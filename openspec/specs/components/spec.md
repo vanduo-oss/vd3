@@ -1,7 +1,7 @@
 # components Specification
 
 ## Purpose
-The 64 exported Vue components: carryover SFCs, layout primitives, and later additions (dock, auth, snippet chrome, global search, image galleries).
+The 66 exported Vue components: carryover SFCs, layout primitives, motion transitions (`VdTransition`, `VdExpandTransition`), and later additions (dock, auth, snippet chrome, global search, image galleries).
 
 ## Requirements
 
@@ -778,16 +778,51 @@ active star as they change the value.
 
 `VdModal` SHALL render its dialog panel with a base `vd-modal-panel` class plus a
 size modifier `vd-modal-panel-<size>` derived from a `size` prop whose type is
-`"sm" | "md" | "lg" | "xl"` (default `"md"`). Each size modifier SHALL resolve the
-panel's max width from the corresponding `--vd-modal-width-*` token, and every
+`"sm" | "md" | "lg" | "xl" | "2xl"` (default `"md"`). Each size modifier SHALL resolve the
+panel's max width from the corresponding `--vd-modal-width-*` token (`sm: 377px`,
+`md: 610px`, `lg: 987px`, `xl: 1280px`, `2xl: min(95dvw, 95dvh * 1.618)`), and every
 size modifier the component can render MUST have a matching selector in the
-shipped CSS (enforced by the class-coverage gate).
+shipped CSS (enforced by the class-coverage gate). `VdModal` SHALL default
+`golden` and `stableHeight` to `true` (opt out via `:golden="false"` /
+`:stable-height="false"`).
 
 #### Scenario: size maps to a panel width class
 
-- **GIVEN** a `VdModal` rendered with `size="xl"`
+- **GIVEN** a `VdModal` rendered with `size="xl"` or `size="2xl"`
 - **WHEN** the panel element is inspected
-- **THEN** it carries `vd-modal-panel vd-modal-panel-xl`, and `.vd-modal-panel-xl` resolves `--vd-modal-dialog-max-width` to `var(--vd-modal-width-xl)` (987px)
+- **THEN** it carries `vd-modal-panel vd-modal-panel-xl` (resolving `--vd-modal-width-xl` = 1280px) or `vd-modal-panel vd-modal-panel-2xl` (resolving `--vd-modal-width-2xl`), while `size="lg"` resolves `--vd-modal-width-lg` (987px)
+
+### Requirement: v182-component-polish
+
+Datepicker, sidenav, offcanvas, and waypoint behavior SHALL match their documented layout and accessibility contract.
+
+#### Scenario: Datepicker on a wide input
+
+- **GIVEN** a `[data-vd-datepicker]` input wider than the calendar
+- **WHEN** the popup opens
+- **THEN** the popup MUST NOT receive an inline min-width from the input and each weekday header MUST be horizontally centered over its day column
+
+#### Scenario: Waypoint click inside an overflow container
+
+- **GIVEN** a nav whose `data-vd-waypoint-nav` resolves to a scroll container
+- **WHEN** a link is clicked
+- **THEN** only that container MUST scroll, the document scroll position MUST NOT change, the clicked link MUST become active, and scrolling MUST be instant under `prefers-reduced-motion: reduce`
+
+#### Scenario: Sidenav trigger state and unmount scroll-lock
+
+- **GIVEN** a `[data-sidenav-toggle]` trigger wired by `useSidenav` or an open `VdSidenav`
+- **WHEN** its drawer opens, closes, or unmounts
+- **THEN** the trigger MUST carry `aria-controls` and synced `aria-expanded`, and unmounting the last open drawer MUST release body scroll lock
+
+### Requirement: vd-tabs-named-panels
+
+`VdTabs` SHALL support optional named `#panel-<id>` slots alongside the default `<slot />`, rendering `.vd-tab-content` + `.vd-tab-pane` elements (with `.vd-tabs-stable` when `stable` is true) so CSS Grid tallest-pane height stacking works in SFC templates and inside `VdModal`.
+
+#### Scenario: Named panel slots render grid-stackable panes
+
+- **GIVEN** a `VdTabs` with `#panel-<id>` slots and `stable` enabled
+- **WHEN** it renders
+- **THEN** the root carries `vd-tabs-stable`, `.vd-tab-content` contains one `.vd-tab-pane` per tab, only the active pane has `is-active`, and inactive panes carry `inert`
 
 #### Scenario: default size is md
 

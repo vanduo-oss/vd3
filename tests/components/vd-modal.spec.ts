@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import VdModal from "../../src/components/VdModal.vue";
 
@@ -277,5 +277,22 @@ describe("VdModal", () => {
 
     wrapper.unmount();
     opener.remove();
+  });
+
+  it("does not leak a window resize listener when unmounted before nextTick flushes", async () => {
+    const addSpy = vi.spyOn(window, "addEventListener");
+    const removeSpy = vi.spyOn(window, "removeEventListener");
+
+    const wrapper = mount(VdModal, {
+      props: { open: true, stableHeight: true },
+      global: { stubs: { teleport: true } },
+    });
+    wrapper.unmount();
+    await Promise.resolve();
+
+    const resizeAdds = addSpy.mock.calls.filter(([ev]) => ev === "resize");
+    expect(resizeAdds).toHaveLength(0);
+    addSpy.mockRestore();
+    removeSpy.mockRestore();
   });
 });

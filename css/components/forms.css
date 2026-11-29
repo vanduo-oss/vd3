@@ -44,7 +44,8 @@
 
   /* Input Transitions */
   --vd-input-transition:
-    border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    border-color var(--vd-duration-144) ease-in-out,
+    box-shadow var(--vd-duration-144) ease-in-out;
 }
 
 /* Dark Theme Overrides */

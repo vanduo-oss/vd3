@@ -179,4 +179,25 @@ describe("VdSidenav", () => {
     wrapper = undefined;
     expect(document.body.style.overflow).toBe("hidden");
   });
+
+  it("keeps body scroll locked when one of two open drawers closes", async () => {
+    const a = mount(VdSidenav, {
+      props: { modelValue: true },
+      global: { stubs: { teleport: true } },
+    });
+    const b = mount(VdSidenav, {
+      props: { modelValue: true },
+      global: { stubs: { teleport: true } },
+    });
+    expect(document.body.style.overflow).toBe("hidden");
+
+    await a.setProps({ modelValue: false });
+    expect(document.body.style.overflow).toBe("hidden");
+
+    await b.setProps({ modelValue: false });
+    expect(document.body.style.overflow).toBe("");
+
+    a.unmount();
+    b.unmount();
+  });
 });

@@ -111,13 +111,24 @@ const onKeydown = (event: KeyboardEvent): void => {
         'is-dismissing': dismissing,
       },
     ]"
-    :role="clickable ? 'button' : undefined"
-    :tabindex="clickable ? '0' : undefined"
-    @click="clickable && onClick($event)"
-    @keydown="clickable && onKeydown($event)"
+    :role="clickable && !dismissible ? 'button' : undefined"
+    :tabindex="clickable && !dismissible ? '0' : undefined"
+    @click="clickable && !dismissible && onClick($event)"
+    @keydown="clickable && !dismissible && onKeydown($event)"
   >
-    <img v-if="avatar" :src="avatar" class="vd-chip-avatar" alt="" />
-    <slot />
+    <button
+      v-if="clickable && dismissible"
+      type="button"
+      class="vd-chip-action"
+      @click="onClick"
+    >
+      <img v-if="avatar" :src="avatar" class="vd-chip-avatar" alt="" />
+      <slot />
+    </button>
+    <template v-else>
+      <img v-if="avatar" :src="avatar" class="vd-chip-avatar" alt="" />
+      <slot />
+    </template>
     <button
       v-if="dismissible"
       type="button"

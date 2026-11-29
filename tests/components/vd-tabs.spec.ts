@@ -110,4 +110,28 @@ describe("VdTabs", () => {
     const wrapper = factory({ animated: false });
     expect(wrapper.get(".vd-tab-panels .panel").text()).toBe("Panel body");
   });
+
+  it("renders grid-stackable .vd-tab-pane elements when named #panel-<id> slots are provided", async () => {
+    const wrapper = mount(VdTabs, {
+      props: { tabs, modelValue: "one", stable: true },
+      slots: {
+        "panel-one": "<p class='p1'>First</p>",
+        "panel-two": "<p class='p2'>Second</p>",
+        "panel-three": "<p class='p3'>Third</p>",
+      },
+    });
+
+    expect(wrapper.classes()).toContain("vd-tabs-stable");
+    const panes = wrapper.findAll(".vd-tab-content > .vd-tab-pane");
+    expect(panes).toHaveLength(3);
+    expect(panes[0].classes()).toContain("is-active");
+    expect(panes[0].attributes("inert")).toBeUndefined();
+    expect(panes[1].classes()).not.toContain("is-active");
+    expect(panes[1].attributes("inert")).toBeDefined();
+
+    await wrapper.setProps({ modelValue: "two" });
+    expect(panes[0].classes()).not.toContain("is-active");
+    expect(panes[1].classes()).toContain("is-active");
+    expect(panes[1].attributes("inert")).toBeUndefined();
+  });
 });

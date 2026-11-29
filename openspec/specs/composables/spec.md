@@ -1,7 +1,7 @@
 # composables Specification
 
 ## Purpose
-The 40 exported Vue composables: carryover surface, pure rewrites, and later additions (dock, table state, glass, liquid gradient, global search).
+The 41 exported Vue composables: carryover surface, pure rewrites, motion (`useMotion`), and later additions (dock, table state, glass, liquid gradient, global search).
 
 ## Requirements
 

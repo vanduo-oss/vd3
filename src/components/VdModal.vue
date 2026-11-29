@@ -142,9 +142,14 @@ const removeKeydown = (): void => {
   }
 };
 
+let disposed = false;
+
 const cleanup = (): void => {
+  disposed = true;
   removeKeydown();
+  deactivate();
   stopStableObserver(true);
+  restoreFocus();
 };
 
 watch(
@@ -155,7 +160,7 @@ watch(
       previouslyFocused = document.activeElement as HTMLElement | null;
       window.addEventListener("keydown", onKeydown);
       await nextTick();
-      if (!props.open) return;
+      if (disposed || !props.open) return;
       activate();
       if (panel.value && !panel.value.contains(document.activeElement)) {
         panel.value.focus();
@@ -165,10 +170,19 @@ watch(
       removeKeydown();
       deactivate();
       stopStableObserver(false);
-      restoreFocus();
     }
   },
   { immediate: true },
+);
+
+watch(
+  panel,
+  (el) => {
+    if (!el && !disposed && !props.open) {
+      restoreFocus();
+    }
+  },
+  { flush: "sync" },
 );
 
 watch(
@@ -179,7 +193,7 @@ watch(
       stopStableObserver(true);
     } else if (props.open) {
       await nextTick();
-      if (props.open && props.stableHeight) {
+      if (!disposed && props.open && props.stableHeight) {
         startStableObserver();
       }
     }
@@ -193,7 +207,9 @@ watch(
     if (props.open && props.stableHeight) {
       clearStableHeight();
       await nextTick();
-      syncStableHeight();
+      if (!disposed && props.open && props.stableHeight) {
+        syncStableHeight();
+      }
     }
   },
 );

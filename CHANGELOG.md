@@ -3,6 +3,24 @@
 All notable changes to `@vanduo-oss/vd3` are documented here. This file
 tracks the package only — never docs-site content.
 
+## 1.9.3 — 2026-11-29
+
+### Added
+
+- **`VdColorRosette` color wheel** — controlled radiogroup (`options`, `modelValue`, `shape="blade" | "dot"`) with the golden-ratio flared paddle or a compact dot ring. Studio Full and Compact wheels are this component. It does not read or write the theme; hover and selection are emitted for the caller.
+- **`VdThemeCustomizer` Studio Unfold (`variant="studio"`) with `Full` & `Compact` modes** — glides a single Seemore-glass surface (`.vd-tc-studio-surface`) directly out from the host `.vd-dock` / `.vd-navbar` edge (`610ms` open / `377ms` fold, no intermediate pause stop or ghost element), aligned via `studioAlign` (`"dock-end"` default, `"center"`, or `"trigger"`). Defaults to `studioSize="full"` (XL modal with side-by-side twin 360-degree golden-ratio flared-bulb SVG swatch rosettes that share the studio width and scale to their columns, stacking only in a narrow studio container, and ~2× larger homogenous color circles across all 24 primaries and 12 neutrals, plus Typography, Border Radius, and live animated Motion specimen stages), alongside built-in header `Light | Dark | System` scheme switching (`showScheme`), one-click `setThemeDefaults(...)` snippet copy (`copyable`), and `Compact` twin-ring card toggle.
+- **`Unified | Split` primary color scope (`PrimaryColorMode` & `ThemeDefaultsInput`)** — `useThemePreference()` and `setThemeDefaults()` (`VanduoVue` `themeDefaults`) support `PRIMARY_MODE` (`"unified" | "split"`, default `"unified"`), `PRIMARY_LIGHT`, and `PRIMARY_DARK`, persisting `{prefix}primary-mode`, `{prefix}primary-color-light`, and `{prefix}primary-color-dark` so consumers and users can choose between one shared brand hue across Light/Dark or independent Light and Dark primaries (with a live Sun/Moon dual-swatch readout in `studio` and `panel`).
+- **Dynamic SVG favicon sync (`useThemeFavicon`) & `--vd-brand-*` tokens** — added `useThemeFavicon()`, `sanitizeFaviconColor()`, `:favicon` on `VdThemeCustomizer`, and `--vd-brand-lobe-light` / `--vd-brand-lobe-mid` / `--vd-brand-lobe-dark` / `--vd-brand-ring` / `--vd-brand-stroke` CSS tokens so tab favicons and SVG brand marks update live with primary selection and hover previews.
+- **Expanded 24-primary & 12-neutral color system** — added 6 high-chroma primary scales (`crimson`, `vermilion`, `gold`, `forest`, `cobalt`, `deep-purple`) and 6 temperature-graded neutral scales (`obsidian`, `graphite`, `mist`, `ash`, `taupe`, `sand`) across Open Color, Fibonacci, WCAG >= 4.5:1 `--vd-text-on-primary` rules, and `DOCK_TINTS`.
+- **Backward-compatible `VdTabs` named panel slots (`#panel-<id>`) and `stable` prop** — enables CSS Grid tallest-pane height stacking (`.vd-tabs-stable` and inside `.vd-modal`) for SFC `VdTabs` consumers while keeping default `<slot />` behavior unchanged.
+
+### Fixed
+
+- **Plugin `motion` option persistence** — `VanduoVue` now initializes stored motion preferences before applying `options.motion` (with `{ persist: false }`), so stored user choices are no longer overwritten on install, and `initMotion(true)` deduplicates `matchMedia` listeners.
+- **Overlay scroll-lock, focus trap & lifecycle** — added reference-counted body scroll locking across `VdSidenav`, `VdOffcanvas`, and `useSidenav`; added focus trapping and Escape handling to `VdSidenav`; guarded async `nextTick()` paths in `VdModal` and `VdOffcanvas` against unmount races; deferred focus restoration to `after-leave`; and cleaned up detached roving-tab DOM refs.
+- **Accessibility & copy feedback** — eliminated nested interactive `<button>` inside `role="button"` when `VdChip` is both `clickable` and `dismissible`; added `aria-live="polite"` copy status, failure handling, and unmount timer cleanup in `VdCodeSnippet`.
+- **Multi-line motion token guard** — updated `scripts/check-motion-tokens.mjs` to inspect full multi-line CSS declarations and tokenized remaining raw durations/delays in `dock.css` and `theme-customizer.css`.
+
 ## 1.9.2 — 2026-11-19
 
 ### Added

@@ -151,8 +151,8 @@
 .vd-expanding-card-info > div {
   position: relative;
   transition:
-    0.5s cubic-bezier(0.05, 0.61, 0.41, 0.95),
-    opacity 0.5s ease-out;
+    var(--vd-duration-610) cubic-bezier(0.05, 0.61, 0.41, 0.95),
+    opacity var(--vd-duration-610) ease-out;
 }
 
 .vd-expanding-card-title {
@@ -194,10 +194,10 @@
     flex: 1 1 var(--vd-expanding-card-mobile-stripe);
     min-height: var(--vd-expanding-card-mobile-stripe);
     transition:
-      flex 0.5s cubic-bezier(0.05, 0.61, 0.41, 0.95),
-      min-height 0.5s cubic-bezier(0.05, 0.61, 0.41, 0.95),
-      border-radius 0.5s cubic-bezier(0.05, 0.61, 0.41, 0.95),
-      margin 0.5s cubic-bezier(0.05, 0.61, 0.41, 0.95);
+      flex var(--vd-duration-610) cubic-bezier(0.05, 0.61, 0.41, 0.95),
+      min-height var(--vd-duration-610) cubic-bezier(0.05, 0.61, 0.41, 0.95),
+      border-radius var(--vd-duration-610) cubic-bezier(0.05, 0.61, 0.41, 0.95),
+      margin var(--vd-duration-610) cubic-bezier(0.05, 0.61, 0.41, 0.95);
   }
 
   .vd-expanding-card.is-active {

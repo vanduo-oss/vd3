@@ -18,8 +18,8 @@ const isClient = (): boolean =>
 
 const getMotionStorageKey = (): string => `${getStoragePrefix()}motion`;
 
-const readStoredMotion = (): MotionMode => {
-  if (!isClient() || !getThemePersistence()) return "auto";
+const readStoredMotion = (): MotionMode | null => {
+  if (!isClient() || !getThemePersistence()) return null;
   try {
     const val = window.localStorage.getItem(getMotionStorageKey());
     if (val && (VALID_MODES as readonly string[]).includes(val)) {
@@ -28,8 +28,12 @@ const readStoredMotion = (): MotionMode => {
   } catch {
     /* storage unavailable */
   }
-  return "auto";
+  return null;
 };
+
+export function hasStoredMotion(): boolean {
+  return readStoredMotion() !== null;
+}
 
 const _motionMode = ref<MotionMode>("auto");
 export const motionMode: Readonly<Ref<MotionMode>> = _motionMode;
@@ -76,17 +80,24 @@ export function setMotion(
 
 const osReduced = ref(false);
 let mqlListenerInitialized = false;
+let activeMql: MediaQueryList | null = null;
+const onMqlChange = (e: MediaQueryListEvent): void => {
+  osReduced.value = e.matches;
+};
 
 function initMql(force = false): void {
   if (!isClient() || (mqlListenerInitialized && !force)) return;
+  if (activeMql && typeof activeMql.removeEventListener === "function") {
+    activeMql.removeEventListener("change", onMqlChange);
+    activeMql = null;
+  }
   mqlListenerInitialized = true;
   try {
     const mql = window.matchMedia("(prefers-reduced-motion: reduce)");
     osReduced.value = mql.matches;
     if (typeof mql.addEventListener === "function") {
-      mql.addEventListener("change", (e: MediaQueryListEvent) => {
-        osReduced.value = e.matches;
-      });
+      mql.addEventListener("change", onMqlChange);
+      activeMql = mql;
     }
   } catch {
     /* matchMedia unavailable */
@@ -96,7 +107,7 @@ function initMql(force = false): void {
 export function initMotion(force = false): void {
   if (!isClient()) return;
   initMql(force);
-  const initial = readStoredMotion();
+  const initial = readStoredMotion() ?? "auto";
   setMotion(initial, { persist: false });
 }
 

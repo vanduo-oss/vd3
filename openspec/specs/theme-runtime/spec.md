@@ -111,11 +111,12 @@ same `data-theme` contract.
 ### Requirement: vanduo-vue-plugin
 
 The package MUST export a Vue plugin named `VanduoVue` whose `install`
-applies `options.storagePrefix` (when provided) via `setStoragePrefix` and
-`options.themeDefaults` via `setThemeDefaults` synchronously — storage
-prefix first — and does nothing else. The old `loadVanduoRuntime` export and
-all IIFE-loading machinery MUST NOT exist; installing the plugin SHALL NOT
-touch `window.Vanduo*` or import `@vanduo-oss/framework`.
+applies `options.themePersistence`, `options.storagePrefix` (via `setStoragePrefix`),
+`options.fontOptions` (via `setFontOptions`), `options.themeDefaults` (via `setThemeDefaults`),
+and initializes motion (`initMotion()`, applying `options.motion` with `{ persist: false }`
+only when `themePersistence` is false or no stored user motion preference exists) synchronously.
+The old `loadVanduoRuntime` export and all IIFE-loading machinery MUST NOT exist; installing
+the plugin SHALL NOT touch `window.Vanduo*` or import `@vanduo-oss/framework`.
 
 #### Scenario: install applies theme defaults
 
