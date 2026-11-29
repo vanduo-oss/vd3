@@ -122,12 +122,18 @@ describe("Fibonacci palette generator", () => {
   it("neutral dark-mode surfaces stay obsidian dark while preserving AA text contrast", () => {
     const fib = families(readJson(fibPath));
     for (const family of [
+      "obsidian",
       "gray",
+      "graphite",
       "slate",
+      "mist",
       "charcoal",
       "zinc",
       "neutral",
+      "ash",
       "stone",
+      "taupe",
+      "sand",
     ]) {
       const darkBg = fib[family]["9"].$value;
       const darkTextPrimary = fib[family]["2"].$value;

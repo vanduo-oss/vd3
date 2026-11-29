@@ -10,6 +10,7 @@ import type {
   DockVisualPhase,
 } from "../../src/composables/useDockOrientation";
 import type {
+  StudioCustomizerSize,
   SwatchFanDirection,
   SwatchFanDirectionOption,
   ThemeCustomizerVariant,
@@ -29,13 +30,19 @@ describe("dock public API (type lock)", () => {
 
   it("locks tint, glass, and dock-own radius", () => {
     expectTypeOf<DockTint>().toEqualTypeOf<
+      | "crimson"
       | "red"
+      | "vermilion"
       | "orange"
+      | "gold"
       | "yellow"
       | "green"
+      | "forest"
       | "teal"
       | "blue"
+      | "cobalt"
       | "violet"
+      | "deep-purple"
       | "pink"
     >();
     expectTypeOf<DockGlass>().toEqualTypeOf<1 | 2 | 3 | 5 | 8 | 13 | 21 | 34>();
@@ -45,10 +52,11 @@ describe("dock public API (type lock)", () => {
     expectTypeOf<DockTintMode>().toEqualTypeOf<"surface" | "accent">();
   });
 
-  it("locks the theme customizer variant and swatch fan direction", () => {
+  it("locks the theme customizer variant, studio size, and swatch fan direction", () => {
     expectTypeOf<ThemeCustomizerVariant>().toEqualTypeOf<
-      "panel" | "swatches"
+      "panel" | "swatches" | "studio"
     >();
+    expectTypeOf<StudioCustomizerSize>().toEqualTypeOf<"full" | "compact">();
     expectTypeOf<SwatchFanDirection>().toEqualTypeOf<
       "up" | "down" | "left" | "right"
     >();

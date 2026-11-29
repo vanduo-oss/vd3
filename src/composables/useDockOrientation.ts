@@ -52,13 +52,19 @@ export const DOCK_NARROW_QUERY = "(max-width: 520px)";
 export const DOCK_ORIENT_SUFFIX = "dock-orient";
 
 export const DOCK_TINTS = [
+  "crimson",
   "red",
+  "vermilion",
   "orange",
+  "gold",
   "yellow",
   "green",
+  "forest",
   "teal",
   "blue",
+  "cobalt",
   "violet",
+  "deep-purple",
   "pink",
 ] as const;
 export type DockTint = (typeof DOCK_TINTS)[number];

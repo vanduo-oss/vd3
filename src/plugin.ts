@@ -6,7 +6,7 @@ import {
   setThemeDefaults,
   setThemePersistence,
   type FontDef,
-  type ThemeDefaults,
+  type ThemeDefaultsInput,
 } from "./composables/useTheme";
 import {
   hasStoredMotion,
@@ -26,7 +26,7 @@ export interface VanduoVueOptions {
    * generated baseline (e.g. `{ PRIMARY_DARK: "blue" }`). Applied
    * synchronously on install, before the theme model first reads defaults.
    */
-  themeDefaults?: Partial<ThemeDefaults>;
+  themeDefaults?: ThemeDefaultsInput;
   /**
    * Fonts the theme layer and customizer offer. Replaces the generated
    * catalog. Each entry needs `key` and `name`; optional `family` / `mono`

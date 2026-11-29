@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { defineComponent, nextTick } from "vue";
+import { mount } from "@vue/test-utils";
 import {
   DEFAULTS,
   DEFAULT_STORAGE_PREFIX,
@@ -6,6 +8,8 @@ import {
   applyPreference,
   defaultPreference,
   defaultPrimary,
+  defaultPrimaryScope,
+  getDefaultPrimaryMode,
   getFontOptions,
   getStoragePrefix,
   getThemeDefaults,
@@ -15,6 +19,7 @@ import {
   setFontOptions,
   setStoragePrefix,
   setThemeDefaults,
+  useThemePreference,
   type ThemePreference,
 } from "../../src/composables/useTheme";
 
@@ -75,9 +80,10 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  // Restore the defaults singleton to the generated baseline for the next test.
+  // Restore the defaults singleton and shared preference state for the next test.
   setThemeDefaults({ ...DEFAULTS });
   setStoragePrefix(DEFAULT_STORAGE_PREFIX);
+  useThemePreference().reset();
   window.localStorage.clear();
   cleanRoot();
   vi.unstubAllGlobals();
@@ -415,5 +421,216 @@ describe("useTheme font catalog", () => {
       ]),
     ).toThrow(/mono must be a string/);
     expect(getFontOptions()).toBe(FONT_OPTIONS);
+  });
+});
+
+describe("useTheme split vs unified defaults (setThemeDefaults / getThemeDefaults)", () => {
+  it("keeps default unified behavior unchanged when PRIMARY_MODE is not overridden", () => {
+    expect(DEFAULTS.PRIMARY_MODE).toBe("unified");
+    expect(getThemeDefaults().PRIMARY_MODE).toBe("unified");
+    expect(getDefaultPrimaryMode()).toBe("unified");
+    expect(defaultPrimaryScope()).toEqual({
+      mode: "unified",
+      light: DEFAULTS.PRIMARY_LIGHT,
+      dark: DEFAULTS.PRIMARY_DARK,
+    });
+
+    const api = useThemePreference();
+    expect(api.primaryScope.mode).toBe("unified");
+    expect(api.primaryScope.light).toBe(DEFAULTS.PRIMARY_LIGHT);
+    expect(api.primaryScope.dark).toBe(DEFAULTS.PRIMARY_DARK);
+
+    // Explicit primary locks across light/dark in unified mode.
+    api.setTheme("light");
+    api.setPrimary("crimson");
+    api.setTheme("dark");
+    expect(api.state.primary).toBe("crimson");
+    expect(document.documentElement.getAttribute("data-primary")).toBe(
+      "crimson",
+    );
+
+    // Switching to split and resetting restores default unified mode.
+    api.setPrimaryMode("split");
+    expect(api.primaryScope.mode).toBe("split");
+    api.reset();
+    expect(api.primaryScope).toEqual({
+      mode: "unified",
+      light: DEFAULTS.PRIMARY_LIGHT,
+      dark: DEFAULTS.PRIMARY_DARK,
+    });
+    expect(window.localStorage.getItem("vanduo-primary-mode")).toBe("unified");
+  });
+
+  it("initializes split mode with PRIMARY_LIGHT ('black') in light and PRIMARY_DARK ('cyan') in dark when storage is empty", () => {
+    stubMatchMedia(false);
+    const updated = setThemeDefaults({
+      PRIMARY_MODE: "split",
+      PRIMARY_LIGHT: "black",
+      PRIMARY_DARK: "cyan",
+    });
+
+    expect(updated.PRIMARY_MODE).toBe("split");
+    expect(updated.PRIMARY_LIGHT).toBe("black");
+    expect(updated.PRIMARY_DARK).toBe("cyan");
+    expect(getThemeDefaults().PRIMARY_MODE).toBe("split");
+    expect(getDefaultPrimaryMode()).toBe("split");
+    expect(defaultPrimaryScope()).toEqual({
+      mode: "split",
+      light: "black",
+      dark: "cyan",
+    });
+
+    const api = useThemePreference();
+    expect(api.primaryScope).toEqual({
+      mode: "split",
+      light: "black",
+      dark: "cyan",
+    });
+    expect(api.state.primary).toBe("black");
+    expect(document.documentElement.getAttribute("data-primary")).toBe("black");
+
+    // Empty storage on dark OS scheme resolves immediately to PRIMARY_DARK ("cyan").
+    window.localStorage.clear();
+    cleanRoot();
+    stubMatchMedia(true);
+    const darkApi = useThemePreference();
+    expect(darkApi.primaryScope).toEqual({
+      mode: "split",
+      light: "black",
+      dark: "cyan",
+    });
+    expect(darkApi.state.primary).toBe("cyan");
+    expect(document.documentElement.getAttribute("data-primary")).toBe("cyan");
+  });
+
+  it("switches data-primary automatically when scheme toggles in split default mode and restores split defaults on reset()", () => {
+    stubMatchMedia(false);
+    setThemeDefaults({
+      PRIMARY_MODE: "split",
+      PRIMARY_LIGHT: "black",
+      PRIMARY_DARK: "cyan",
+    });
+
+    const api = useThemePreference();
+    expect(api.primaryScope.mode).toBe("split");
+    expect(api.state.primary).toBe("black");
+    expect(document.documentElement.getAttribute("data-primary")).toBe("black");
+
+    // Toggling scheme switches automatically between black and cyan.
+    api.setTheme("dark");
+    expect(api.state.primary).toBe("cyan");
+    expect(document.documentElement.getAttribute("data-primary")).toBe("cyan");
+
+    api.setTheme("light");
+    expect(api.state.primary).toBe("black");
+    expect(document.documentElement.getAttribute("data-primary")).toBe("black");
+
+    // Customize per-scheme primaries and switch to unified, then reset().
+    api.setPrimary("violet");
+    api.setTheme("dark");
+    api.setPrimary("emerald");
+    api.setPrimaryMode("unified");
+    expect(api.primaryScope.mode).toBe("unified");
+    expect(api.state.primary).toBe("emerald");
+
+    // Reset while OS prefers dark: restores split + black/cyan and applies active dark default ("cyan").
+    stubMatchMedia(true);
+    api.reset();
+    expect(api.primaryScope).toEqual({
+      mode: "split",
+      light: "black",
+      dark: "cyan",
+    });
+    expect(api.state.primary).toBe("cyan");
+    expect(document.documentElement.getAttribute("data-primary")).toBe("cyan");
+    expect(window.localStorage.getItem("vanduo-primary-mode")).toBe("split");
+    expect(window.localStorage.getItem("vanduo-primary-color-light")).toBe(
+      "black",
+    );
+    expect(window.localStorage.getItem("vanduo-primary-color-dark")).toBe(
+      "cyan",
+    );
+
+    // Reset while OS prefers light: applies active light default ("black").
+    stubMatchMedia(false);
+    api.reset();
+    expect(api.primaryScope).toEqual({
+      mode: "split",
+      light: "black",
+      dark: "cyan",
+    });
+    expect(api.state.primary).toBe("black");
+    expect(document.documentElement.getAttribute("data-primary")).toBe("black");
+  });
+
+  it("reacts to OS prefers-color-scheme changes while theme is 'system' under split defaults", async () => {
+    let isDark = false;
+    const listeners = new Set<() => void>();
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn().mockImplementation(() => ({
+        get matches() {
+          return isDark;
+        },
+        media: "(prefers-color-scheme: dark)",
+        addEventListener: (_event: string, cb: () => void) => listeners.add(cb),
+        removeEventListener: (_event: string, cb: () => void) =>
+          listeners.delete(cb),
+      })),
+    );
+
+    setThemeDefaults({
+      PRIMARY_MODE: "split",
+      PRIMARY_LIGHT: "black",
+      PRIMARY_DARK: "cyan",
+    });
+
+    const Host = defineComponent({
+      setup() {
+        const pref = useThemePreference();
+        return { pref };
+      },
+      render: () => null,
+    });
+
+    const wrapper = mount(Host);
+    await nextTick();
+
+    expect(wrapper.vm.pref.state.theme).toBe("system");
+    expect(wrapper.vm.pref.state.primary).toBe("black");
+    expect(document.documentElement.getAttribute("data-primary")).toBe("black");
+
+    isDark = true;
+    listeners.forEach((cb) => cb());
+    expect(wrapper.vm.pref.state.primary).toBe("cyan");
+    expect(document.documentElement.getAttribute("data-primary")).toBe("cyan");
+
+    isDark = false;
+    listeners.forEach((cb) => cb());
+    expect(wrapper.vm.pref.state.primary).toBe("black");
+    expect(document.documentElement.getAttribute("data-primary")).toBe("black");
+
+    wrapper.unmount();
+  });
+
+  it("normalizes PRIMARY shorthand and camelCase aliases cleanly into ThemeDefaults", () => {
+    const fromPrimary = setThemeDefaults({ PRIMARY: "indigo" });
+    expect(fromPrimary.PRIMARY_LIGHT).toBe("indigo");
+    expect(fromPrimary.PRIMARY_DARK).toBe("indigo");
+
+    const fromCamel = setThemeDefaults({
+      primaryMode: "split",
+      primaryLight: "black",
+      primaryDark: "cyan",
+    });
+    expect(fromCamel).toEqual({
+      ...DEFAULTS,
+      PRIMARY_MODE: "split",
+      PRIMARY_LIGHT: "black",
+      PRIMARY_DARK: "cyan",
+    });
+    expect(Object.keys(getThemeDefaults()).sort()).toEqual(
+      Object.keys(DEFAULTS).sort(),
+    );
   });
 });

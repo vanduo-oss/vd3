@@ -20,12 +20,21 @@ const rootBody = tokensCss.match(/:root\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
 const BRIGHT_HOVER_HUES = [
   "red",
   "orange",
+  "gold",
   "yellow",
   "lime",
   "green",
   "teal",
   "cyan",
   "blue",
+] as const;
+
+const JEWEL_LIGHT_WHITE_INK_HUES = [
+  "black",
+  "crimson",
+  "forest",
+  "cobalt",
+  "deep-purple",
 ] as const;
 
 describe("on-fill token defaults", () => {
@@ -46,9 +55,12 @@ describe("on-fill token defaults", () => {
     );
   });
 
-  it("keeps light black-primary on white ink", () => {
+  it("keeps light black and deep jewel primaries on white ink", () => {
+    for (const hue of JEWEL_LIGHT_WHITE_INK_HUES) {
+      expect(tokensCss).toContain(`html[data-primary="${hue}"]`);
+    }
     expect(tokensCss).toMatch(
-      /html\[data-primary="black"\]\s*\{[^}]*--vd-text-on-primary:\s*var\(--vd-color-white\)/,
+      /html\[data-primary="black"\][\s\S]*?--vd-text-on-primary:\s*var\(--vd-color-white\)/,
     );
   });
 

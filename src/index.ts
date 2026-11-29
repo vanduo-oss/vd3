@@ -20,6 +20,8 @@ export { default as VdCheckbox } from "./components/VdCheckbox.vue";
 export { default as VdCheckboxGroup } from "./components/VdCheckboxGroup.vue";
 export { default as VdChip } from "./components/VdChip.vue";
 export { default as VdCodeSnippet } from "./components/VdCodeSnippet.vue";
+export { default as VdColorRosette } from "./components/VdColorRosette.vue";
+export type { ColorRosetteOption } from "./components/VdColorRosette.vue";
 export { default as VdCollection } from "./components/VdCollection.vue";
 export { default as VdCustomSelect } from "./components/VdCustomSelect.vue";
 export { default as VdDataTable } from "./components/VdDataTable.vue";
@@ -114,6 +116,7 @@ export * from "./composables/useTableState";
 export * from "./composables/useTabs";
 export * from "./composables/useTheme";
 export * from "./composables/useThemeBridge";
+export * from "./composables/useThemeFavicon";
 export * from "./composables/useTimeline";
 export * from "./composables/useTimepicker";
 export * from "./composables/useToast";
@@ -134,6 +137,8 @@ export * from "./utils/sanitizeHtml";
 // ── Shared types ──────────────────────────────────────────────
 export type {
   StatusVariant,
+  StudioAlign,
+  StudioCustomizerSize,
   SwatchFanDirection,
   SwatchFanDirectionOption,
   ThemeCustomizerVariant,

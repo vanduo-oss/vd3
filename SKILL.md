@@ -11,7 +11,7 @@ The plugin does not register components; keep named imports in each component.
 Import **one** base stylesheet once in the app entry:
 
 ```ts
-import '@vanduo-oss/vd3/css';
+import "@vanduo-oss/vd3/css";
 ```
 
 Use `@vanduo-oss/vd3/css/core` instead when bundled icon fonts are unnecessary.
@@ -64,9 +64,22 @@ personalized multi-app/request isolation requires an app-owned state boundary.
 before theme consumers exist) stops automatic localStorage reads and writes.
 Controls still share reactive state. Call `loadPreference()` and
 `persistPreference()` when the app owns saved choices. The flag is module-global.
-Controlled customizer fans emit `update:primary` for hover previews and
-`select:primary` when a swatch is chosen; persist only `select:primary` when
-previews must stay temporary.
+`VdThemeCustomizer` supports three `variant` modes: `"panel"` (320px slide-in
+editor, default), `"swatches"` (hinged primary-only fan), and `"studio"`
+("Studio Unfold" — single-curve smooth glide from the host dock/navbar edge into
+Theme Studio with `studioSize` `"full"` XL 360-degree golden-ratio flared-bulb
+swatch rosettes + rich Typography/Radius/Motion mini-demos or `"compact"`
+twin-ring card, `studioAlign` `"dock-end" | "center" | "trigger"`, `showScheme`
+`Light | Dark | System` switcher, `copyable` `setThemeDefaults(...)` snippet
+action, and optional `:favicon` sync). Both `"studio"` and `"panel"` offer a
+`Unified | Split` primary color scope switch (`PrimaryColorMode = "unified" | "split"`,
+also configurable via `setThemeDefaults({ PRIMARY_MODE, PRIMARY_LIGHT, PRIMARY_DARK })`
+typed as `ThemeDefaultsInput`). Controlled primary instances emit
+`update:primary` for hover previews and `select:primary` when a swatch is
+chosen; `select:primaryMode`, `select:theme`, `select:neutral`, `select:font`,
+`select:radius`, `select:motion`, `select:palette`, `copy`, and `reset` report
+explicit commits across controls so app-owned stores can persist only committed
+selections.
 
 Keep browser behavior in mounted components. Use sanitized text for untrusted
 content; enabling `allowStyle` in `sanitizeHtml` is for trusted input only.
@@ -82,18 +95,18 @@ Components are named imports; the plugin does not register them. See the
 
 **Layout primitives:** `VdBox`, `VdCenter`, `VdCover`, `VdFrame`, `VdInline`, `VdStack`, `VdSwitcher`.
 
-**Components A–F:** `VdAccordion`, `VdAlert`, `VdAuthCard`, `VdAvatar`, `VdBadge`, `VdBreadcrumb`, `VdButton`, `VdButtonGroup`, `VdCard`, `VdCheckbox`, `VdCheckboxGroup`, `VdChip`, `VdCodeSnippet`, `VdCollection`, `VdCustomSelect`, `VdDataTable`, `VdDocSearch`, `VdDock`, `VdDockItem`, `VdEmptyState`, `VdExpandTransition`, `VdFab`, `VdFlow`, `VdFooter`, `VdForgotPassword`.
+**Components A–F:** `VdAccordion`, `VdAlert`, `VdAuthCard`, `VdAvatar`, `VdBadge`, `VdBreadcrumb`, `VdButton`, `VdButtonGroup`, `VdCard`, `VdCheckbox`, `VdCheckboxGroup`, `VdChip`, `VdCodeSnippet`, `VdColorRosette` (with type `ColorRosetteOption`), `VdCollection`, `VdCustomSelect`, `VdDataTable`, `VdDocSearch`, `VdDock`, `VdDockItem`, `VdEmptyState`, `VdExpandTransition`, `VdFab`, `VdFlow`, `VdFooter`, `VdForgotPassword`.
 
 **Components G–P:** `VdGlobalSearch`, `VdIcon`, `VdImageBox` (with type `VdImageItem`), `VdInput`, `VdLogin`, `VdMenu`, `VdModal`, `VdNavbar`, `VdOffcanvas`, `VdOtpInput`, `VdPagination`, `VdPreloader`, `VdProgress`.
 
 **Components R–T:** `VdRadioGroup`, `VdRating`, `VdSelect`, `VdSeparator`, `VdSidenav`, `VdSignUp`, `VdSkeleton`, `VdSlider`, `VdSpinner`, `VdSwitch`, `VdTable`, `VdTabs`, `VdThemeCustomizer`, `VdThemeSwitcher`, `VdToast`, `VdToastContainer`, `VdTransition`, `VdTooltip`, `VdTransfer`, `VdTree`, `VdTreeNode`.
 
-**41 composable modules** (module names, not a claim that each exports a same-named function):
+**42 composable modules** (module names, not a claim that each exports a same-named function):
 
-`useAffix.ts`, `useClickOutside.ts`, `useDatepicker.ts`, `useDocSearch.ts`, `useGlobalSearch.ts`, `useDockBrandSpin.ts`, `useDockOrientation.ts`, `useDraggable.ts`, `useDropdown.ts`, `useExpandingCards.ts`, `useFlow.ts`, `useFocusTrap.ts`, `useGlass.ts`, `useGrid.ts`, `useImageBox.ts`, `useKeyboardNav.ts`, `useLazyLoad.ts`, `useLiquidGradient.ts`, `useMorph.ts`, `useMorphBadges.ts`, `useMotion.ts`, `useNavbarGlassScroll.ts`, `useParallax.ts`, `usePopover.ts`, `useRipple.ts`, `useScrollspy.ts`, `useSearch.ts`, `useSidenav.ts`, `useSpotlight.ts`, `useStepper.ts`, `useSuggest.ts`, `useTableState.ts`, `useTabs.ts`, `useTheme.ts`, `useThemeBridge.ts`, `useTimeline.ts`, `useTimepicker.ts`, `useToast.ts`, `useTooltips.ts`, `useValidate.ts`, `useWaypoint.ts`.
+`useAffix.ts`, `useClickOutside.ts`, `useDatepicker.ts`, `useDocSearch.ts`, `useGlobalSearch.ts`, `useDockBrandSpin.ts`, `useDockOrientation.ts`, `useDraggable.ts`, `useDropdown.ts`, `useExpandingCards.ts`, `useFlow.ts`, `useFocusTrap.ts`, `useGlass.ts`, `useGrid.ts`, `useImageBox.ts`, `useKeyboardNav.ts`, `useLazyLoad.ts`, `useLiquidGradient.ts`, `useMorph.ts`, `useMorphBadges.ts`, `useMotion.ts`, `useNavbarGlassScroll.ts`, `useParallax.ts`, `usePopover.ts`, `useRipple.ts`, `useScrollspy.ts`, `useSearch.ts`, `useSidenav.ts`, `useSpotlight.ts`, `useStepper.ts`, `useSuggest.ts`, `useTableState.ts`, `useTabs.ts`, `useTheme.ts`, `useThemeBridge.ts`, `useThemeFavicon.ts`, `useTimeline.ts`, `useTimepicker.ts`, `useToast.ts`, `useTooltips.ts`, `useValidate.ts`, `useWaypoint.ts`.
 
-**Theme functions:** `useThemePreference()`, `useThemeBridge()`, `setThemeDefaults`,
-`getThemeDefaults`, `setFontOptions`, `getFontOptions`, `setStoragePrefix`,
+**Theme functions:** `useThemePreference()`, `useThemeBridge()`, `useThemeFavicon()`, `setThemeDefaults`,
+`getThemeDefaults`, `setDefaultPrimaryMode`, `getDefaultPrimaryMode`, `setFontOptions`, `getFontOptions`, `setStoragePrefix`,
 `getStoragePrefix`, `loadPreference`, `applyPreference`, `persistPreference`.
 The module named useTheme does not export a same-named callable.
 

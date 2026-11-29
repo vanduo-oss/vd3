@@ -44,13 +44,19 @@ const goldenHue = (k) => (((PRIMARY_HUE + k * GOLDEN_ANGLE) % 360) + 360) % 360;
  * neutrals carry only a faint tint.
  */
 const FAMILIES = {
-  // neutrals (near-achromatic)
+  // neutrals (near-achromatic, 12 temperature-graded scales)
+  obsidian: { hue: 268, chroma: 0.013, neutral: true },
   gray: { hue: 250, chroma: 0.006, neutral: true },
+  graphite: { hue: 235, chroma: 0.01, neutral: true },
   slate: { hue: 245, chroma: 0.014, neutral: true },
+  mist: { hue: 212, chroma: 0.013, neutral: true },
   charcoal: { hue: 250, chroma: 0.011, neutral: true },
   zinc: { hue: 286, chroma: 0.005, neutral: true },
   neutral: { hue: 0, chroma: 0.0, neutral: true },
+  ash: { hue: 142, chroma: 0.009, neutral: true },
   stone: { hue: 70, chroma: 0.008, neutral: true },
+  taupe: { hue: 22, chroma: 0.01, neutral: true },
+  sand: { hue: 82, chroma: 0.011, neutral: true },
   // brand (golden-angle placed)
   primary: { hue: goldenHue(0), chroma: 0.16 * PHI },
   secondary: { hue: goldenHue(1), chroma: 0.16 * PHI },
@@ -60,21 +66,27 @@ const FAMILIES = {
   success: { hue: 148, chroma: 0.16 * PHI },
   warning: { hue: 72, chroma: 0.16 * PHI },
   info: { hue: 255, chroma: 0.16 * PHI },
-  // named hues (all 17 chromatic customizer hues + grape alias)
+  // named hues (all 23 chromatic customizer hues + grape alias)
+  crimson: { hue: 14, chroma: 0.2 * PHI },
   red: { hue: 20, chroma: 0.16 * PHI },
   rose: { hue: 12, chroma: 0.16 * PHI },
+  vermilion: { hue: 34, chroma: 0.19 * PHI },
   orange: { hue: 48, chroma: 0.16 * PHI },
   amber: { hue: 72, chroma: 0.16 * PHI },
+  gold: { hue: 84, chroma: 0.17 * PHI },
   yellow: { hue: 95, chroma: 0.16 * PHI },
   lime: { hue: 128, chroma: 0.16 * PHI },
   green: { hue: 148, chroma: 0.16 * PHI },
+  forest: { hue: 155, chroma: 0.18 * PHI },
   emerald: { hue: 162, chroma: 0.16 * PHI },
   teal: { hue: 178, chroma: 0.16 * PHI },
   cyan: { hue: 200, chroma: 0.16 * PHI },
   sky: { hue: 225, chroma: 0.16 * PHI },
   blue: { hue: 255, chroma: 0.16 * PHI },
+  cobalt: { hue: 263, chroma: 0.19 * PHI },
   indigo: { hue: 272, chroma: 0.16 * PHI },
   violet: { hue: 295, chroma: 0.16 * PHI },
+  "deep-purple": { hue: 308, chroma: 0.19 * PHI },
   purple: { hue: 322, chroma: 0.16 * PHI },
   grape: { hue: 322, chroma: 0.16 * PHI },
   fuchsia: { hue: 336, chroma: 0.16 * PHI },

@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 import { mount, type VueWrapper } from "@vue/test-utils";
@@ -104,9 +106,9 @@ describe("VdThemeCustomizer structure + a11y", () => {
   it("renders every tc-* control section", () => {
     mountCustomizer();
     expect(q(".tc-color-grid")).not.toBeNull();
-    expect(document.querySelectorAll(".tc-color-swatch").length).toBe(18);
+    expect(document.querySelectorAll(".tc-color-swatch").length).toBe(24);
     expect(q(".tc-neutral-grid")).not.toBeNull();
-    expect(document.querySelectorAll(".tc-neutral-swatch").length).toBe(6);
+    expect(document.querySelectorAll(".tc-neutral-swatch").length).toBe(12);
     expect(q(".tc-radius-group")).not.toBeNull();
     expect(document.querySelectorAll(".tc-radius-btn").length).toBe(5);
     expect(q(".tc-font-select")).not.toBeNull();
@@ -646,5 +648,459 @@ describe("fan selection persistence boundary", () => {
     red.click();
     await nextTick();
     expect(w.emitted("select:primary")).toEqual([["red"]]);
+  });
+});
+
+describe("VdThemeCustomizer studio variant (Full & Compact + Unified/Split)", () => {
+  const studio = (): HTMLElement | null => q(".vd-theme-customizer-studio");
+  const rosettePrimaryBlades = (): HTMLElement[] =>
+    Array.from(
+      document.querySelectorAll<HTMLElement>(
+        '.vd-color-rosette.is-blade[aria-label="Primary color"] .vd-color-rosette-item',
+      ),
+    );
+  const rosetteNeutralBlades = (): HTMLElement[] =>
+    Array.from(
+      document.querySelectorAll<HTMLElement>(
+        '.vd-color-rosette.is-blade[aria-label="Neutral color"] .vd-color-rosette-item',
+      ),
+    );
+
+  it("defaults to Full mode with 360-degree swatch-blade rosettes, Color System header switches, and mini-demos, and toggles to Compact", async () => {
+    const w = mountCustomizer({
+      variant: "studio",
+      direction: "down",
+      favicon: true,
+    });
+
+    expect(w.get(".vd-theme-customizer-trigger i").classes()).toContain(
+      "ph-swatches",
+    );
+    expect(w.get(".vd-theme-customizer-trigger").attributes("aria-label")).toBe(
+      "Open theme customizer",
+    );
+    expect(panel()).toBeNull();
+    expect(q(".vd-theme-customizer-fan")).toBeNull();
+
+    await openViaTrigger(w);
+    const s = studio()!;
+    expect(s).not.toBeNull();
+    expect(s.getAttribute("role")).toBe("dialog");
+    expect(s.classList.contains("is-open")).toBe(true);
+    expect(s.classList.contains("size-full")).toBe(true);
+    expect(s.classList.contains("fan-down")).toBe(true);
+    expect(q(".vd-tc-studio-ghost")).toBeNull();
+    expect(q(".vd-tc-studio-surface .tc-studio-inner")).not.toBeNull();
+    expect(q(".vd-tc-studio-surface")).not.toBeNull();
+
+    // Palette toggle lives inside the Color System section, not the modal header
+    expect(q(".tc-studio-header [data-palette]")).toBeNull();
+    expect(q(".tc-studio-section-colors [data-palette]")).not.toBeNull();
+    expect(
+      q('.tc-studio-section-colors [data-primary-mode="unified"]'),
+    ).not.toBeNull();
+
+    // Full-mode 360-degree golden-ratio flared-bulb SVG swatch rosettes + upright left-hemisphere labels
+    expect(rosettePrimaryBlades().length).toBe(24);
+    expect(rosetteNeutralBlades().length).toBe(12);
+    expect(
+      rosettePrimaryBlades().every(
+        (b) => b.querySelector("svg.vd-color-rosette-shape path") !== null,
+      ),
+    ).toBe(true);
+    expect(
+      rosetteNeutralBlades().every(
+        (b) =>
+          b.querySelector("svg.vd-color-rosette-shape path") !== null &&
+          b.style.getPropertyValue("--tc-neutral-light") === "",
+      ),
+    ).toBe(true);
+    expect(
+      rosettePrimaryBlades().some((b) => b.classList.contains("is-left")),
+    ).toBe(true);
+
+    // Rich Full-mode visual mini-demos
+    expect(q(".tc-studio-font-sample")).not.toBeNull();
+    expect(q(".tc-studio-radius-demo")).not.toBeNull();
+    expect(q(".tc-studio-motion-stage")).not.toBeNull();
+
+    // Favicon synced
+    expect(
+      document.head.querySelector('link[rel="icon"]')?.getAttribute("href"),
+    ).toMatch(/^data:image\/svg\+xml/);
+
+    // Switch to Compact mode via header toggle
+    q('[data-studio-size="compact"]')!.click();
+    await nextTick();
+    expect(s.classList.contains("size-compact")).toBe(true);
+    expect(w.emitted("update:studioSize")?.at(-1)).toEqual(["compact"]);
+    expect(
+      document.querySelectorAll(
+        '.vd-color-rosette.is-dot[aria-label="Primary color"] .vd-color-rosette-item',
+      ).length,
+    ).toBe(24);
+    expect(
+      document.querySelectorAll(
+        '.vd-color-rosette.is-dot[aria-label="Neutral color"] .vd-color-rosette-item',
+      ).length,
+    ).toBe(12);
+  });
+
+  it("writes all 5 controls, Unified | Split scope, and palette without auto-closing and emits select:* hooks", async () => {
+    const w = mountCustomizer({ variant: "studio" });
+    await openViaTrigger(w);
+    const root = document.documentElement;
+
+    // 1. Vivid primary rosette blade (crimson)
+    const crimson = rosettePrimaryBlades().find(
+      (b) => b.dataset.color === "crimson",
+    )!;
+    crimson.click();
+    await nextTick();
+    expect(root.getAttribute("data-primary")).toBe("crimson");
+    expect(w.emitted("select:primary")?.at(-1)).toEqual(["crimson"]);
+    expect(studio()!.classList.contains("is-open")).toBe(true);
+
+    // Unified -> Split primary mode toggle reveals Sun/Moon pair readout
+    q('.tc-studio-section-colors [data-primary-mode="split"]')!.click();
+    await nextTick();
+    expect(w.emitted("select:primaryMode")?.at(-1)).toEqual(["split"]);
+    expect(q("[data-split-readout]")).not.toBeNull();
+
+    // 2. Neutral rosette blade (obsidian)
+    const obsidian = rosetteNeutralBlades().find(
+      (b) => b.dataset.value === "obsidian",
+    )!;
+    obsidian.click();
+    await nextTick();
+    expect(root.getAttribute("data-neutral")).toBe("obsidian");
+    expect(w.emitted("select:neutral")?.at(-1)).toEqual(["obsidian"]);
+
+    // 3. Typography "Aa" specimen card
+    const monoCard = q(
+      '.tc-studio-cards-font .vd-tc-studio-card[data-font-option="jetbrains-mono"]',
+    )!;
+    expect(monoCard.querySelector(".tc-studio-card-aa")?.textContent).toBe(
+      "Aa",
+    );
+    monoCard.click();
+    await nextTick();
+    expect(root.getAttribute("data-font")).toBe("jetbrains-mono");
+    expect(w.emitted("select:font")?.at(-1)).toEqual(["jetbrains-mono"]);
+
+    // 4. Border radius card
+    const radiusCard = q(
+      '.tc-studio-cards-radius .vd-tc-studio-card[data-radius="0.25"]',
+    )!;
+    radiusCard.click();
+    await nextTick();
+    expect(root.getAttribute("data-radius")).toBe("0.25");
+    expect(w.emitted("select:radius")?.at(-1)).toEqual(["0.25"]);
+
+    // 5. Motion stepped slider
+    const fullStop = q('.vd-tc-studio-slider [data-motion="full"]')!;
+    fullStop.click();
+    await nextTick();
+    expect(root.getAttribute("data-motion")).toBe("full");
+    expect(w.emitted("select:motion")?.at(-1)).toEqual(["full"]);
+
+    // Palette pill & Reset
+    const fibBtn = q('.tc-studio-section-colors [data-palette="fibonacci"]')!;
+    fibBtn.click();
+    await nextTick();
+    expect(root.getAttribute("data-palette")).toBe("fibonacci");
+    expect(w.emitted("select:palette")?.at(-1)).toEqual(["fibonacci"]);
+
+    q("[data-studio-reset]")!.click();
+    await nextTick();
+    expect(w.emitted("reset")?.length).toBe(1);
+    expect(root.getAttribute("data-radius")).toBe("0.5");
+    expect(root.getAttribute("data-motion")).toBeNull();
+  });
+
+  it("supports hover preview on the primary rosette and restores uncommitted hover on leave", async () => {
+    const w = mountCustomizer({ variant: "studio" });
+    await openViaTrigger(w);
+    const root = document.documentElement;
+
+    rosettePrimaryBlades()
+      .find((b) => b.dataset.color === "cobalt")!
+      .click();
+    await nextTick();
+    expect(root.getAttribute("data-primary")).toBe("cobalt");
+
+    const deepPurple = rosettePrimaryBlades().find(
+      (b) => b.dataset.color === "deep-purple",
+    )!;
+    deepPurple.dispatchEvent(new MouseEvent("mouseenter"));
+    await nextTick();
+    expect(root.getAttribute("data-primary")).toBe("deep-purple");
+
+    const wheel = q('[aria-label="Primary color"]')!;
+    wheel.dispatchEvent(new MouseEvent("mouseleave"));
+    await nextTick();
+    expect(root.getAttribute("data-primary")).toBe("cobalt");
+  });
+
+  it("navigates circular rosettes with keyboard arrow keys and closes on Escape / close button", async () => {
+    const w = mountCustomizer({
+      variant: "studio",
+      swatches: ["crimson", "gold", "cobalt"],
+    });
+    await openViaTrigger(w);
+
+    const crimson = rosettePrimaryBlades()[0]!;
+    crimson.click();
+    await nextTick();
+
+    const wheel = q('[aria-label="Primary color"]')!;
+    wheel.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }),
+    );
+    await nextTick();
+    expect(document.documentElement.getAttribute("data-primary")).toBe(
+      "cobalt",
+    );
+
+    q("[data-studio-close]")!.click();
+    await nextTick();
+    expect(studio()!.classList.contains("is-open")).toBe(false);
+
+    await openViaTrigger(w);
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    await nextTick();
+    expect(studio()!.classList.contains("is-open")).toBe(false);
+  });
+
+  it("morphs one single surface on a continuous rAF timeline and settles into phase-morphed", async () => {
+    let now = 0;
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
+      frames.push(cb);
+      return frames.length;
+    });
+    vi.stubGlobal("cancelAnimationFrame", () => undefined);
+    const flush = (ms: number): void => {
+      now += ms;
+      const pending = frames.splice(0);
+      pending.forEach((cb) => cb(now));
+    };
+
+    try {
+      const w = mountCustomizer({ variant: "studio", direction: "down" });
+      await openViaTrigger(w);
+
+      const surface = q(".vd-tc-studio-surface") as HTMLElement;
+      expect(document.querySelectorAll(".vd-tc-studio-surface").length).toBe(1);
+      expect(surface.classList.contains("is-animating")).toBe(true);
+      expect(studio()!.classList.contains("phase-unfolding")).toBe(true);
+      // Line phase: thin line tucked behind the dock, content hidden, dock-themed
+      expect(surface.style.transform).toBe("");
+      expect(surface.style.getPropertyValue("--tc-studio-mix")).toBe("0.000");
+      expect(Number((q(".tc-studio-inner") as HTMLElement).style.opacity)).toBe(
+        0,
+      );
+
+      flush(16);
+      flush(1500);
+      await nextTick();
+
+      expect(surface.classList.contains("is-animating")).toBe(false);
+      expect(surface.getAttribute("style") ?? "").not.toContain(
+        "--tc-studio-mix",
+      );
+      expect(studio()!.classList.contains("phase-morphed")).toBe(true);
+
+      w.unmount();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("keeps rosette hubs centered by declaring the rosette hub after the base hub", () => {
+    const css = readFileSync(
+      resolve(process.cwd(), "css", "components", "color-rosette.css"),
+      "utf8",
+    );
+    const base = css.indexOf(".vd-color-rosette-hub {");
+    const rosette = css.indexOf(
+      ".vd-color-rosette.is-blade .vd-color-rosette-hub {",
+    );
+    expect(base).toBeGreaterThan(-1);
+    expect(rosette).toBeGreaterThan(base);
+    const studio = readFileSync(
+      resolve(process.cwd(), "css", "components", "theme-customizer.css"),
+      "utf8",
+    );
+    expect(studio).not.toContain("vd-tc-studio-ghost");
+  });
+
+  it("aligns Full and Compact surface edges flush with horizontal and vertical host dock ending lines", async () => {
+    const origInnerW = window.innerWidth;
+    const origInnerH = window.innerHeight;
+    Object.defineProperty(window, "innerWidth", {
+      configurable: true,
+      value: 1440,
+    });
+    Object.defineProperty(window, "innerHeight", {
+      configurable: true,
+      value: 900,
+    });
+
+    const makeRect = (
+      left: number,
+      top: number,
+      width: number,
+      height: number,
+    ): DOMRect =>
+      ({
+        x: left,
+        y: top,
+        left,
+        top,
+        width,
+        height,
+        right: left + width,
+        bottom: top + height,
+        toJSON: () => ({}),
+      }) as DOMRect;
+
+    try {
+      document.documentElement.setAttribute("data-motion", "off");
+      const dockEl = document.createElement("nav");
+      dockEl.className = "vd-dock";
+      document.body.appendChild(dockEl);
+
+      // 1. Horizontal top dock with right-side trigger -> surfaceLeft === bar.right - width
+      let barRect = makeRect(80, 16, 1280, 56); // right = 1360, bottom = 72
+      let triggerRect = makeRect(1300, 24, 40, 40);
+      vi.spyOn(dockEl, "getBoundingClientRect").mockImplementation(
+        () => barRect,
+      );
+
+      wrapper = mount(VdThemeCustomizer, {
+        props: { variant: "studio", direction: "auto" },
+        attachTo: dockEl,
+      }) as VueWrapper<InstanceType<typeof VdThemeCustomizer>>;
+
+      const triggerEl = wrapper.get(".vd-theme-customizer-trigger")
+        .element as HTMLElement;
+      vi.spyOn(triggerEl, "getBoundingClientRect").mockImplementation(
+        () => triggerRect,
+      );
+
+      await openViaTrigger(wrapper);
+      const studioEl = studio()!;
+      expect(studioEl.classList.contains("fan-down")).toBe(true);
+      // Full width = 74 * 16 = 1184 -> 1360 - 1184 = 176; top = 72 + 12 = 84
+      expect(studioEl.style.getPropertyValue("--tc-surface-left")).toBe(
+        "176.00px",
+      );
+      expect(studioEl.style.getPropertyValue("--tc-surface-top")).toBe(
+        "84.00px",
+      );
+
+      // Compact width = 28 * 16 = 448 -> 1360 - 448 = 912 (still flush with bar.right)
+      q('[data-studio-size="compact"]')!.click();
+      await nextTick();
+      expect(studioEl.style.getPropertyValue("--tc-surface-left")).toBe(
+        "912.00px",
+      );
+
+      // Switch back to Full and test left-half trigger on horizontal dock -> surfaceLeft === bar.left (80)
+      q('[data-studio-size="full"]')!.click();
+      await nextTick();
+      triggerRect = makeRect(100, 24, 40, 40);
+      window.dispatchEvent(new Event("resize"));
+      await nextTick();
+      expect(studioEl.style.getPropertyValue("--tc-surface-left")).toBe(
+        "80.00px",
+      );
+
+      // 2. Vertical right dock with upper-half trigger -> surfaceTop === bar.top
+      barRect = makeRect(1354, 48, 70, 804); // left = 1354, top = 48, bottom = 852
+      triggerRect = makeRect(1369, 64, 40, 40); // cy = 84 (upper half of 48..852)
+      window.dispatchEvent(new Event("resize"));
+      await nextTick();
+      expect(studioEl.classList.contains("fan-left")).toBe(true);
+      // left = 1354 - 1184 - 12 = 158; top = bar.top = 48
+      expect(studioEl.style.getPropertyValue("--tc-surface-left")).toBe(
+        "158.00px",
+      );
+      expect(studioEl.style.getPropertyValue("--tc-surface-top")).toBe(
+        "48.00px",
+      );
+
+      // Lower-half trigger on vertical right dock -> surfaceTop === bar.bottom - measuredHeight
+      const surfaceEl = q(".vd-tc-studio-surface")!;
+      vi.spyOn(surfaceEl, "getBoundingClientRect").mockImplementation(() =>
+        makeRect(158, 48, 1184, 500),
+      );
+      triggerRect = makeRect(1369, 780, 40, 40); // cy = 800 (lower half)
+      window.dispatchEvent(new Event("resize"));
+      await nextTick();
+      // top = 852 - 500 = 352
+      expect(studioEl.style.getPropertyValue("--tc-surface-top")).toBe(
+        "352.00px",
+      );
+
+      // 3. studioAlign="center" and studioAlign="trigger" on horizontal dock
+      barRect = makeRect(80, 16, 1280, 56); // center = 720, right = 1360
+      triggerRect = makeRect(1260, 24, 40, 40); // trigger right = 1300
+      await wrapper.setProps({ studioAlign: "center" });
+      await nextTick();
+      // 720 - 1184 / 2 = 128
+      expect(studioEl.style.getPropertyValue("--tc-surface-left")).toBe(
+        "128.00px",
+      );
+
+      await wrapper.setProps({ studioAlign: "trigger" });
+      await nextTick();
+      // trigger.right - 1184 = 1300 - 1184 = 116
+      expect(studioEl.style.getPropertyValue("--tc-surface-left")).toBe(
+        "116.00px",
+      );
+    } finally {
+      Object.defineProperty(window, "innerWidth", {
+        configurable: true,
+        value: origInnerW,
+      });
+      Object.defineProperty(window, "innerHeight", {
+        configurable: true,
+        value: origInnerH,
+      });
+    }
+  });
+
+  it("supports header Light | Dark | System scheme switcher and copyable setThemeDefaults snippet", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+
+    const w = mountCustomizer({ variant: "studio" });
+    await openViaTrigger(w);
+
+    // Scheme switcher updates theme singleton & emits select:theme
+    const darkScheme = q('[data-scheme="dark"]')!;
+    darkScheme.click();
+    await nextTick();
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+    expect(w.emitted("select:theme")?.at(-1)).toEqual(["dark"]);
+
+    // Switch to Split mode and click Copy
+    q('[data-primary-mode="split"]')!.click();
+    await nextTick();
+    const copyBtn = q("[data-studio-copy]")!;
+    copyBtn.click();
+    await settle();
+
+    const emittedSnippet = w.emitted("copy")?.at(-1)?.[0] as string;
+    expect(emittedSnippet).toContain("setThemeDefaults({");
+    expect(emittedSnippet).toContain('PRIMARY_MODE: "split"');
+    expect(emittedSnippet).toContain('THEME: "dark"');
+    expect(writeText).toHaveBeenCalledWith(emittedSnippet);
+    expect(copyBtn.classList.contains("is-copied")).toBe(true);
   });
 });

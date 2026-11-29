@@ -304,9 +304,112 @@
   --vd-pink-8: #c2255c;
   --vd-pink-9: #a61e4d;
 
+  /* --- Vivid Extended Primaries --- */
+  --vd-crimson-0: #fff0f3;
+  --vd-crimson-1: #ffdde4;
+  --vd-crimson-2: #ffbfcd;
+  --vd-crimson-3: #ff92aa;
+  --vd-crimson-4: #f9577c;
+  --vd-crimson-5: #dc143c;
+  --vd-crimson-6: #be0f34;
+  --vd-crimson-7: #9e0b2b;
+  --vd-crimson-8: #7f0923;
+  --vd-crimson-9: #61071b;
+
+  --vd-vermilion-0: #fff3ee;
+  --vd-vermilion-1: #ffe2d6;
+  --vd-vermilion-2: #ffc4ad;
+  --vd-vermilion-3: #ff9c78;
+  --vd-vermilion-4: #ff7444;
+  --vd-vermilion-5: #ff4d0a;
+  --vd-vermilion-6: #e63e00;
+  --vd-vermilion-7: #c43200;
+  --vd-vermilion-8: #9e2800;
+  --vd-vermilion-9: #7c1f00;
+
+  --vd-gold-0: #fefce8;
+  --vd-gold-1: #fef6c3;
+  --vd-gold-2: #fdeaa8;
+  --vd-gold-3: #fbd861;
+  --vd-gold-4: #f5c428;
+  --vd-gold-5: #e5ad06;
+  --vd-gold-6: #ca9204;
+  --vd-gold-7: #a67403;
+  --vd-gold-8: #855b05;
+  --vd-gold-9: #684607;
+
+  --vd-forest-0: #edfcf3;
+  --vd-forest-1: #d1f7e0;
+  --vd-forest-2: #a4eec3;
+  --vd-forest-3: #6bdd9d;
+  --vd-forest-4: #32c474;
+  --vd-forest-5: #0d8244;
+  --vd-forest-6: #096c38;
+  --vd-forest-7: #07582e;
+  --vd-forest-8: #054524;
+  --vd-forest-9: #04351c;
+
+  --vd-cobalt-0: #eef4ff;
+  --vd-cobalt-1: #d9e6ff;
+  --vd-cobalt-2: #b8d0ff;
+  --vd-cobalt-3: #8ab1ff;
+  --vd-cobalt-4: #578dff;
+  --vd-cobalt-5: #1a56eb;
+  --vd-cobalt-6: #1244cf;
+  --vd-cobalt-7: #0d36ad;
+  --vd-cobalt-8: #0a2b8c;
+  --vd-cobalt-9: #08216e;
+
+  --vd-deep-purple-0: #f5f0ff;
+  --vd-deep-purple-1: #e9ddff;
+  --vd-deep-purple-2: #d3bcff;
+  --vd-deep-purple-3: #b68fff;
+  --vd-deep-purple-4: #9963ff;
+  --vd-deep-purple-5: #6b1ee6;
+  --vd-deep-purple-6: #5815c7;
+  --vd-deep-purple-7: #4710a6;
+  --vd-deep-purple-8: #380c85;
+  --vd-deep-purple-9: #2a0966;
+
   /* ═══════════════════════════════════════════════════════════════════════
    * NEUTRAL COLOR ALTERNATIVES (for Theme Customizer)
    * ═══════════════════════════════════════════════════════════════════════ */
+
+  /* --- Obsidian Scale (Midnight violet-charcoal) --- */
+  --vd-obsidian-0: #f6f7fb;
+  --vd-obsidian-1: #eceef6;
+  --vd-obsidian-2: #d9ddeb;
+  --vd-obsidian-3: #bdc3d8;
+  --vd-obsidian-4: #929ab6;
+  --vd-obsidian-5: #68708d;
+  --vd-obsidian-6: #4c536d;
+  --vd-obsidian-7: #373d52;
+  --vd-obsidian-8: #212536;
+  --vd-obsidian-9: #111322;
+
+  /* --- Graphite Scale (Crisp blue-steel) --- */
+  --vd-graphite-0: #f7f8fa;
+  --vd-graphite-1: #eef0f4;
+  --vd-graphite-2: #dce0e8;
+  --vd-graphite-3: #c2c8d4;
+  --vd-graphite-4: #97a0b0;
+  --vd-graphite-5: #6b7485;
+  --vd-graphite-6: #4b5563;
+  --vd-graphite-7: #374151;
+  --vd-graphite-8: #1f2937;
+  --vd-graphite-9: #111827;
+
+  /* --- Mist Scale (Arctic cyan-gray) --- */
+  --vd-mist-0: #f5f9fb;
+  --vd-mist-1: #eaf1f5;
+  --vd-mist-2: #d7e4ec;
+  --vd-mist-3: #b9cdd9;
+  --vd-mist-4: #8ea7b7;
+  --vd-mist-5: #637d8e;
+  --vd-mist-6: #49606f;
+  --vd-mist-7: #354854;
+  --vd-mist-8: #1f2d36;
+  --vd-mist-9: #101920;
 
   /* --- Slate Scale (Cool blue-gray) --- */
   --vd-slate-0: #f8fafc;
@@ -367,6 +470,42 @@
   --vd-stone-7: #44403c;
   --vd-stone-8: #292524;
   --vd-stone-9: #1c1917;
+
+  /* --- Ash Scale (Organic sage-mineral) --- */
+  --vd-ash-0: #f7f9f7;
+  --vd-ash-1: #eff2ef;
+  --vd-ash-2: #dfe4de;
+  --vd-ash-3: #c6cec5;
+  --vd-ash-4: #9aa498;
+  --vd-ash-5: #6b7369;
+  --vd-ash-6: #51584f;
+  --vd-ash-7: #3c423b;
+  --vd-ash-8: #242823;
+  --vd-ash-9: #151814;
+
+  /* --- Taupe Scale (Warm rose-umber) --- */
+  --vd-taupe-0: #fbf9f8;
+  --vd-taupe-1: #f4f0ee;
+  --vd-taupe-2: #e6dfdc;
+  --vd-taupe-3: #d2c7c2;
+  --vd-taupe-4: #a79892;
+  --vd-taupe-5: #7d6e69;
+  --vd-taupe-6: #5d504c;
+  --vd-taupe-7: #463c39;
+  --vd-taupe-8: #2b2422;
+  --vd-taupe-9: #1a1514;
+
+  /* --- Sand Scale (Warm limestone-ochre) --- */
+  --vd-sand-0: #fbfaf6;
+  --vd-sand-1: #f5f2ea;
+  --vd-sand-2: #e7e2d5;
+  --vd-sand-3: #d4ccb9;
+  --vd-sand-4: #a99f89;
+  --vd-sand-5: #7d7461;
+  --vd-sand-6: #5d5646;
+  --vd-sand-7: #464034;
+  --vd-sand-8: #2b271f;
+  --vd-sand-9: #1a1712;
 
   /* ═══════════════════════════════════════════════════════════════════════
    * SEMANTIC COLOR TOKENS
@@ -977,6 +1116,90 @@ html[data-primary="black"] {
   --vd-primary-9: #0a0a0a;
 }
 
+/* Crimson Primary */
+html[data-primary="crimson"] {
+  --vd-primary-0: var(--vd-crimson-0);
+  --vd-primary-1: var(--vd-crimson-1);
+  --vd-primary-2: var(--vd-crimson-2);
+  --vd-primary-3: var(--vd-crimson-3);
+  --vd-primary-4: var(--vd-crimson-4);
+  --vd-primary-5: var(--vd-crimson-5);
+  --vd-primary-6: var(--vd-crimson-6);
+  --vd-primary-7: var(--vd-crimson-7);
+  --vd-primary-8: var(--vd-crimson-8);
+  --vd-primary-9: var(--vd-crimson-9);
+}
+
+/* Vermilion Primary */
+html[data-primary="vermilion"] {
+  --vd-primary-0: var(--vd-vermilion-0);
+  --vd-primary-1: var(--vd-vermilion-1);
+  --vd-primary-2: var(--vd-vermilion-2);
+  --vd-primary-3: var(--vd-vermilion-3);
+  --vd-primary-4: var(--vd-vermilion-4);
+  --vd-primary-5: var(--vd-vermilion-5);
+  --vd-primary-6: var(--vd-vermilion-6);
+  --vd-primary-7: var(--vd-vermilion-7);
+  --vd-primary-8: var(--vd-vermilion-8);
+  --vd-primary-9: var(--vd-vermilion-9);
+}
+
+/* Gold Primary */
+html[data-primary="gold"] {
+  --vd-primary-0: var(--vd-gold-0);
+  --vd-primary-1: var(--vd-gold-1);
+  --vd-primary-2: var(--vd-gold-2);
+  --vd-primary-3: var(--vd-gold-3);
+  --vd-primary-4: var(--vd-gold-4);
+  --vd-primary-5: var(--vd-gold-5);
+  --vd-primary-6: var(--vd-gold-6);
+  --vd-primary-7: var(--vd-gold-7);
+  --vd-primary-8: var(--vd-gold-8);
+  --vd-primary-9: var(--vd-gold-9);
+}
+
+/* Forest Primary */
+html[data-primary="forest"] {
+  --vd-primary-0: var(--vd-forest-0);
+  --vd-primary-1: var(--vd-forest-1);
+  --vd-primary-2: var(--vd-forest-2);
+  --vd-primary-3: var(--vd-forest-3);
+  --vd-primary-4: var(--vd-forest-4);
+  --vd-primary-5: var(--vd-forest-5);
+  --vd-primary-6: var(--vd-forest-6);
+  --vd-primary-7: var(--vd-forest-7);
+  --vd-primary-8: var(--vd-forest-8);
+  --vd-primary-9: var(--vd-forest-9);
+}
+
+/* Cobalt Primary */
+html[data-primary="cobalt"] {
+  --vd-primary-0: var(--vd-cobalt-0);
+  --vd-primary-1: var(--vd-cobalt-1);
+  --vd-primary-2: var(--vd-cobalt-2);
+  --vd-primary-3: var(--vd-cobalt-3);
+  --vd-primary-4: var(--vd-cobalt-4);
+  --vd-primary-5: var(--vd-cobalt-5);
+  --vd-primary-6: var(--vd-cobalt-6);
+  --vd-primary-7: var(--vd-cobalt-7);
+  --vd-primary-8: var(--vd-cobalt-8);
+  --vd-primary-9: var(--vd-cobalt-9);
+}
+
+/* Deep Purple Primary */
+html[data-primary="deep-purple"] {
+  --vd-primary-0: var(--vd-deep-purple-0);
+  --vd-primary-1: var(--vd-deep-purple-1);
+  --vd-primary-2: var(--vd-deep-purple-2);
+  --vd-primary-3: var(--vd-deep-purple-3);
+  --vd-primary-4: var(--vd-deep-purple-4);
+  --vd-primary-5: var(--vd-deep-purple-5);
+  --vd-primary-6: var(--vd-deep-purple-6);
+  --vd-primary-7: var(--vd-deep-purple-7);
+  --vd-primary-8: var(--vd-deep-purple-8);
+  --vd-primary-9: var(--vd-deep-purple-9);
+}
+
 /* ═════════════════════════════════════════════════════════════════════════
  * DYNAMIC NEUTRAL COLOR SWITCHING (Theme Customizer)
  * These rules remap --vd-gray-* variables based on [data-neutral] attribute
@@ -1078,4 +1301,88 @@ html[data-neutral="stone"] {
   --vd-gray-7: var(--vd-stone-7);
   --vd-gray-8: var(--vd-stone-8);
   --vd-gray-9: var(--vd-stone-9);
+}
+
+/* Obsidian Neutral */
+html[data-neutral="obsidian"] {
+  --vd-gray-0: var(--vd-obsidian-0);
+  --vd-gray-1: var(--vd-obsidian-1);
+  --vd-gray-2: var(--vd-obsidian-2);
+  --vd-gray-3: var(--vd-obsidian-3);
+  --vd-gray-4: var(--vd-obsidian-4);
+  --vd-gray-5: var(--vd-obsidian-5);
+  --vd-gray-6: var(--vd-obsidian-6);
+  --vd-gray-7: var(--vd-obsidian-7);
+  --vd-gray-8: var(--vd-obsidian-8);
+  --vd-gray-9: var(--vd-obsidian-9);
+}
+
+/* Graphite Neutral */
+html[data-neutral="graphite"] {
+  --vd-gray-0: var(--vd-graphite-0);
+  --vd-gray-1: var(--vd-graphite-1);
+  --vd-gray-2: var(--vd-graphite-2);
+  --vd-gray-3: var(--vd-graphite-3);
+  --vd-gray-4: var(--vd-graphite-4);
+  --vd-gray-5: var(--vd-graphite-5);
+  --vd-gray-6: var(--vd-graphite-6);
+  --vd-gray-7: var(--vd-graphite-7);
+  --vd-gray-8: var(--vd-graphite-8);
+  --vd-gray-9: var(--vd-graphite-9);
+}
+
+/* Mist Neutral */
+html[data-neutral="mist"] {
+  --vd-gray-0: var(--vd-mist-0);
+  --vd-gray-1: var(--vd-mist-1);
+  --vd-gray-2: var(--vd-mist-2);
+  --vd-gray-3: var(--vd-mist-3);
+  --vd-gray-4: var(--vd-mist-4);
+  --vd-gray-5: var(--vd-mist-5);
+  --vd-gray-6: var(--vd-mist-6);
+  --vd-gray-7: var(--vd-mist-7);
+  --vd-gray-8: var(--vd-mist-8);
+  --vd-gray-9: var(--vd-mist-9);
+}
+
+/* Ash Neutral */
+html[data-neutral="ash"] {
+  --vd-gray-0: var(--vd-ash-0);
+  --vd-gray-1: var(--vd-ash-1);
+  --vd-gray-2: var(--vd-ash-2);
+  --vd-gray-3: var(--vd-ash-3);
+  --vd-gray-4: var(--vd-ash-4);
+  --vd-gray-5: var(--vd-ash-5);
+  --vd-gray-6: var(--vd-ash-6);
+  --vd-gray-7: var(--vd-ash-7);
+  --vd-gray-8: var(--vd-ash-8);
+  --vd-gray-9: var(--vd-ash-9);
+}
+
+/* Taupe Neutral */
+html[data-neutral="taupe"] {
+  --vd-gray-0: var(--vd-taupe-0);
+  --vd-gray-1: var(--vd-taupe-1);
+  --vd-gray-2: var(--vd-taupe-2);
+  --vd-gray-3: var(--vd-taupe-3);
+  --vd-gray-4: var(--vd-taupe-4);
+  --vd-gray-5: var(--vd-taupe-5);
+  --vd-gray-6: var(--vd-taupe-6);
+  --vd-gray-7: var(--vd-taupe-7);
+  --vd-gray-8: var(--vd-taupe-8);
+  --vd-gray-9: var(--vd-taupe-9);
+}
+
+/* Sand Neutral */
+html[data-neutral="sand"] {
+  --vd-gray-0: var(--vd-sand-0);
+  --vd-gray-1: var(--vd-sand-1);
+  --vd-gray-2: var(--vd-sand-2);
+  --vd-gray-3: var(--vd-sand-3);
+  --vd-gray-4: var(--vd-sand-4);
+  --vd-gray-5: var(--vd-sand-5);
+  --vd-gray-6: var(--vd-sand-6);
+  --vd-gray-7: var(--vd-sand-7);
+  --vd-gray-8: var(--vd-sand-8);
+  --vd-gray-9: var(--vd-sand-9);
 }

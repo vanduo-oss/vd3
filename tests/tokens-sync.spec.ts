@@ -90,6 +90,7 @@ const CSS_ONLY_ALLOW: ReadonlyArray<{ re: RegExp; why: string }> = [
   // Semantic aliases / states layered on top of the DTCG semantic set.
   { re: /^--vd-color-danger(-|$)/, why: "danger alias of the error family" },
   { re: /^--vd-color-accent-(light|dark)$/, why: "accent light/dark aliases" },
+  { re: /^--vd-brand-/, why: "semantic brand-mark SVG lobe and ring tokens" },
   {
     re: /^--vd-color-(success|warning|error|info)-(hover|active)$/,
     why: "hover/active state variants",

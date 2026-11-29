@@ -6,13 +6,6 @@
  * application logic that drives the same `data-*` attributes the vd3 CSS
  * reads. Re-exports the generated data so consumers keep a single import
  * surface (the package root).
- *
- * Defaults are the generic Vanduo baseline from the generated data.
- * Applications that need site-specific defaults (e.g. a different default dark
- * primary) override them with `setThemeDefaults()` — typically via
- * `app.use(VanduoVue, { themeDefaults })` — before the theme model first reads
- * them. `storagePrefix` selects browser keys for this module instance; it
- * does not isolate multiple Vue apps or SSR requests.
  */
 import { getCurrentInstance, onBeforeUnmount, onMounted, reactive } from "vue";
 import {
@@ -23,22 +16,23 @@ import {
   PRIMARY_COLORS,
   RADIUS_OPTIONS,
   THEME_MODES,
+  tokens,
   type ColorDef,
   type FontDef,
+  type MotionModeOption,
   type Palette,
   type PaletteDef,
   type RadiusOption,
-  type ThemeDefaults,
   type ThemeMode,
 } from "../theme/generated/tokens.data";
 
 export type {
   ColorDef,
   FontDef,
+  MotionModeOption,
   Palette,
   PaletteDef,
   RadiusOption,
-  ThemeDefaults,
   ThemeMode,
 };
 export {
@@ -48,35 +42,76 @@ export {
   PRIMARY_COLORS,
   RADIUS_OPTIONS,
   THEME_MODES,
+  tokens,
 };
-// The generated baseline + resolved token map, re-exported so the package
-// root is the one JS import surface for token data (old core-package
-// consumers: `import { DEFAULTS, tokens } from "@vanduo-oss/vd3"`).
-export { DEFAULTS, tokens } from "../theme/generated/tokens.data";
 
 /**
- * Effective theme defaults: the generic core baseline, plus any site overrides
- * applied via `setThemeDefaults()`. Read lazily by the helpers below so a single
- * bootstrap-time override is reflected everywhere.
+ * Primary color scope across Light and Dark themes:
+ * - `unified` (default): one chosen primary hue applies across both Light and Dark.
+ * - `split`: Light and Dark remember independent primary hues (`light` / `dark`).
  */
-let activeDefaults: ThemeDefaults = { ...CORE_DEFAULTS };
+export type PrimaryColorMode = "unified" | "split";
 
-/**
- * Font catalog the theme layer accepts. Starts as the generated
- * `FONT_OPTIONS` and can be replaced at bootstrap (`fontOptions`) or by
- * `VdThemeCustomizer`'s `fonts` prop. `family` / `mono` are optional CSS
- * stacks applied inline; keys without them keep the `[data-font]` rules.
- */
+export const PRIMARY_COLOR_MODES: readonly PrimaryColorMode[] = [
+  "unified",
+  "split",
+];
+
+const isPrimaryMode = (value: string): value is PrimaryColorMode =>
+  value === "unified" || value === "split";
+
+export interface PrimaryScopeState {
+  mode: PrimaryColorMode;
+  light: string;
+  dark: string;
+}
+
+export interface ThemeDefaults {
+  readonly PALETTE: Palette;
+  readonly PRIMARY_MODE: PrimaryColorMode;
+  readonly PRIMARY_LIGHT: string;
+  readonly PRIMARY_DARK: string;
+  readonly NEUTRAL: string;
+  readonly RADIUS: RadiusOption;
+  readonly FONT: string;
+  readonly THEME: ThemeMode;
+  readonly MOTION: MotionModeOption;
+}
+
+export interface ThemeDefaultsInput extends Partial<ThemeDefaults> {
+  /** Optional shorthand fallback for both `PRIMARY_LIGHT` and `PRIMARY_DARK`. */
+  readonly PRIMARY?: string;
+  /** Optional camelCase alias for `PRIMARY_MODE`. */
+  readonly primaryMode?: PrimaryColorMode;
+  /** Optional camelCase alias for `PRIMARY_LIGHT`. */
+  readonly primaryLight?: string;
+  /** Optional camelCase alias for `PRIMARY_DARK`. */
+  readonly primaryDark?: string;
+}
+
+export const DEFAULTS: ThemeDefaults = {
+  ...CORE_DEFAULTS,
+  PRIMARY_MODE: "unified",
+};
+
+let activeDefaults: ThemeDefaults = { ...DEFAULTS };
+
+export const getDefaultPrimaryMode = (): PrimaryColorMode =>
+  activeDefaults.PRIMARY_MODE;
+
+export const setDefaultPrimaryMode = (
+  mode: PrimaryColorMode,
+): PrimaryColorMode => {
+  if (isPrimaryMode(mode)) {
+    activeDefaults = { ...activeDefaults, PRIMARY_MODE: mode };
+  }
+  return activeDefaults.PRIMARY_MODE;
+};
+
 let activeFontOptions: readonly FontDef[] = FONT_OPTIONS;
 
-/** Font catalog currently accepted by `loadPreference`. */
 export const getFontOptions = (): readonly FontDef[] => activeFontOptions;
 
-/**
- * Replace the font catalog. Pass `FONT_OPTIONS` to restore the generated list.
- * Call before the theme model first reads storage. Entries need a non-empty
- * `key` and `name`; `family` and `mono` are optional CSS font stacks.
- */
 export const setFontOptions = (
   options: readonly FontDef[],
 ): readonly FontDef[] => {
@@ -117,33 +152,43 @@ export const setFontOptions = (
   return activeFontOptions;
 };
 
-/**
- * The defaults currently in effect (core baseline merged with overrides).
- * Returns a shallow copy so `setThemeDefaults()` stays the only mutation path —
- * callers can't accidentally corrupt the shared state via the returned object.
- */
 export const getThemeDefaults = (): ThemeDefaults => ({ ...activeDefaults });
 
-/**
- * Override site-specific theme defaults. Shallow-merges over the current
- * defaults and returns the result. Call once during app bootstrap, before the
- * theme store first reads defaults (e.g.
- * `app.use(VanduoVue, { themeDefaults })`).
- */
 export const setThemeDefaults = (
-  overrides: Partial<ThemeDefaults>,
+  overrides: ThemeDefaultsInput,
 ): ThemeDefaults => {
-  activeDefaults = { ...activeDefaults, ...overrides };
-  return activeDefaults;
+  const resolvedMode = overrides.PRIMARY_MODE ?? overrides.primaryMode;
+  const resolvedLight =
+    overrides.PRIMARY_LIGHT ?? overrides.primaryLight ?? overrides.PRIMARY;
+  const resolvedDark =
+    overrides.PRIMARY_DARK ?? overrides.primaryDark ?? overrides.PRIMARY;
+
+  activeDefaults = {
+    PALETTE: overrides.PALETTE ?? activeDefaults.PALETTE,
+    PRIMARY_MODE:
+      resolvedMode && isPrimaryMode(resolvedMode)
+        ? resolvedMode
+        : activeDefaults.PRIMARY_MODE,
+    PRIMARY_LIGHT: resolvedLight ?? activeDefaults.PRIMARY_LIGHT,
+    PRIMARY_DARK: resolvedDark ?? activeDefaults.PRIMARY_DARK,
+    NEUTRAL: overrides.NEUTRAL ?? activeDefaults.NEUTRAL,
+    RADIUS: overrides.RADIUS ?? activeDefaults.RADIUS,
+    FONT: overrides.FONT ?? activeDefaults.FONT,
+    THEME: overrides.THEME ?? activeDefaults.THEME,
+    MOTION: overrides.MOTION ?? activeDefaults.MOTION,
+  };
+  return { ...activeDefaults };
 };
 
-/** Default localStorage key prefix (back-compat for existing installs). */
 export const DEFAULT_STORAGE_PREFIX = "vanduo-";
 
 const STORAGE_SUFFIXES = {
   PALETTE: "palette",
   PRIMARY: "primary-color",
   PRIMARY_EXPLICIT: "primary-explicit",
+  PRIMARY_MODE: "primary-mode",
+  PRIMARY_LIGHT: "primary-color-light",
+  PRIMARY_DARK: "primary-color-dark",
   NEUTRAL: "neutral-color",
   RADIUS: "radius",
   FONT: "font-preference",
@@ -153,28 +198,14 @@ const STORAGE_SUFFIXES = {
 let storagePrefix = DEFAULT_STORAGE_PREFIX;
 let themePersistence = true;
 
-/** Bootstrap-only: disable the singleton's automatic storage reads/writes.
- * Explicit loadPreference/persistPreference helpers remain available to app owners.
- * This setting is module-global, like storagePrefix; it does not isolate apps/SSR requests.
- */
 export const setThemePersistence = (enabled: boolean): void => {
   themePersistence = enabled;
 };
 
 export const getThemePersistence = (): boolean => themePersistence;
 
-/**
- * Current theme-preference localStorage prefix. Defaults to `vanduo-`.
- * Call `setStoragePrefix` (or `app.use(VanduoVue, { storagePrefix })`) before
- * the theme model first reads storage.
- */
 export const getStoragePrefix = (): string => storagePrefix;
 
-/**
- * Remap the six theme preference keys by replacing the `vanduo-` prefix.
- * Must run at bootstrap before `loadPreference` / `useThemePreference`.
- * Does not migrate values between namespaces.
- */
 export const setStoragePrefix = (prefix: string): string => {
   if (typeof prefix !== "string" || prefix.length === 0) {
     throw new Error(
@@ -189,6 +220,9 @@ const storageKeys = () => ({
   PALETTE: `${storagePrefix}${STORAGE_SUFFIXES.PALETTE}`,
   PRIMARY: `${storagePrefix}${STORAGE_SUFFIXES.PRIMARY}`,
   PRIMARY_EXPLICIT: `${storagePrefix}${STORAGE_SUFFIXES.PRIMARY_EXPLICIT}`,
+  PRIMARY_MODE: `${storagePrefix}${STORAGE_SUFFIXES.PRIMARY_MODE}`,
+  PRIMARY_LIGHT: `${storagePrefix}${STORAGE_SUFFIXES.PRIMARY_LIGHT}`,
+  PRIMARY_DARK: `${storagePrefix}${STORAGE_SUFFIXES.PRIMARY_DARK}`,
   NEUTRAL: `${storagePrefix}${STORAGE_SUFFIXES.NEUTRAL}`,
   RADIUS: `${storagePrefix}${STORAGE_SUFFIXES.RADIUS}`,
   FONT: `${storagePrefix}${STORAGE_SUFFIXES.FONT}`,
@@ -212,7 +246,6 @@ const isFontOption = (value: string): boolean =>
   value === activeDefaults.FONT ||
   activeFontOptions.some((font) => font.key === value);
 
-/** Apply `data-font` and any inline stacks from the active catalog. */
 const applyFontPreference = (root: HTMLElement, font: string): void => {
   root.setAttribute("data-font", font);
   const match = activeFontOptions.find((fontOption) => fontOption.key === font);
@@ -249,17 +282,18 @@ const prefersDark = (): boolean => {
   return !!mq && mq.matches;
 };
 
-/** Default primary depends on the effective light/dark scheme. */
-export const defaultPrimary = (theme: ThemeMode): string => {
+export const resolveEffectiveScheme = (theme: ThemeMode): "light" | "dark" => {
   if (theme === "system") {
-    return prefersDark()
-      ? activeDefaults.PRIMARY_DARK
-      : activeDefaults.PRIMARY_LIGHT;
+    return prefersDark() ? "dark" : "light";
   }
-  return theme === "dark"
+  return theme;
+};
+
+/** Default primary depends on the effective light/dark scheme. */
+export const defaultPrimary = (theme: ThemeMode): string =>
+  resolveEffectiveScheme(theme) === "dark"
     ? activeDefaults.PRIMARY_DARK
     : activeDefaults.PRIMARY_LIGHT;
-};
 
 const read = (key: string, fallback: string): string => {
   if (!isClient()) return fallback;
@@ -270,12 +304,21 @@ const read = (key: string, fallback: string): string => {
   }
 };
 
+const readNullable = (key: string): string | null => {
+  if (!isClient()) return null;
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+
 const write = (key: string, value: string): void => {
   if (!isClient()) return;
   try {
     window.localStorage.setItem(key, value);
   } catch {
-    /* storage may be unavailable (private mode, quota) */
+    /* storage may be unavailable */
   }
 };
 
@@ -288,21 +331,74 @@ export const defaultPreference = (): ThemePreference => ({
   font: activeDefaults.FONT,
 });
 
+export const defaultPrimaryScope = (): PrimaryScopeState => ({
+  mode: activeDefaults.PRIMARY_MODE,
+  light: activeDefaults.PRIMARY_LIGHT,
+  dark: activeDefaults.PRIMARY_DARK,
+});
+
+const loadPrimaryScopeFromStorage = (
+  theme: ThemeMode,
+  fallbackPrimary: string,
+): PrimaryScopeState => {
+  const keys = storageKeys();
+  const rawMode = read(keys.PRIMARY_MODE, activeDefaults.PRIMARY_MODE);
+  const mode: PrimaryColorMode = isPrimaryMode(rawMode)
+    ? rawMode
+    : activeDefaults.PRIMARY_MODE;
+  const storedLight = readNullable(keys.PRIMARY_LIGHT);
+  const storedDark = readNullable(keys.PRIMARY_DARK);
+
+  if (mode === "split") {
+    return {
+      mode: "split",
+      light:
+        storedLight && isPrimaryColor(storedLight)
+          ? storedLight
+          : activeDefaults.PRIMARY_LIGHT,
+      dark:
+        storedDark && isPrimaryColor(storedDark)
+          ? storedDark
+          : activeDefaults.PRIMARY_DARK,
+    };
+  }
+
+  const explicit = read(keys.PRIMARY_EXPLICIT, "false") === "true";
+  const resolved = isPrimaryColor(fallbackPrimary)
+    ? fallbackPrimary
+    : defaultPrimary(theme);
+  return {
+    mode: "unified",
+    light: explicit ? resolved : activeDefaults.PRIMARY_LIGHT,
+    dark: explicit ? resolved : activeDefaults.PRIMARY_DARK,
+  };
+};
+
 export const loadPreference = (): ThemePreference => {
   const keys = storageKeys();
-  const theme = read(keys.THEME, activeDefaults.THEME) as ThemeMode;
+  const rawTheme = read(keys.THEME, activeDefaults.THEME) as ThemeMode;
+  const theme = THEME_MODES.includes(rawTheme)
+    ? rawTheme
+    : activeDefaults.THEME;
   const radius = read(keys.RADIUS, activeDefaults.RADIUS) as RadiusOption;
   const palette = read(keys.PALETTE, activeDefaults.PALETTE);
-  const primary = read(keys.PRIMARY, defaultPrimary(theme));
+  const rawPrimary = read(keys.PRIMARY, defaultPrimary(theme));
   const neutral = read(keys.NEUTRAL, activeDefaults.NEUTRAL);
   const font = read(keys.FONT, activeDefaults.FONT);
-  if (read(keys.PRIMARY_EXPLICIT, "false") === "true") {
-    primaryExplicitlySet = true;
+  const explicit = read(keys.PRIMARY_EXPLICIT, "false") === "true";
+  primaryExplicitlySet = explicit;
+
+  const scope = loadPrimaryScopeFromStorage(theme, rawPrimary);
+  let primary = isPrimaryColor(rawPrimary) ? rawPrimary : defaultPrimary(theme);
+  if (scope.mode === "split") {
+    primary =
+      resolveEffectiveScheme(theme) === "dark" ? scope.dark : scope.light;
   }
+
   return {
     palette: isPalette(palette) ? palette : activeDefaults.PALETTE,
-    theme: THEME_MODES.includes(theme) ? theme : activeDefaults.THEME,
-    primary: isPrimaryColor(primary) ? primary : defaultPrimary(theme),
+    theme,
+    primary,
     neutral: isNeutralColor(neutral) ? neutral : activeDefaults.NEUTRAL,
     radius: RADIUS_OPTIONS.includes(radius) ? radius : activeDefaults.RADIUS,
     font: isFontOption(font) ? font : activeDefaults.FONT,
@@ -313,21 +409,13 @@ const isDefaultPrimary = (primary: string): boolean =>
   primary === activeDefaults.PRIMARY_LIGHT ||
   primary === activeDefaults.PRIMARY_DARK;
 
-/**
- * Tracks whether the primary color was explicitly chosen by the user via
- * `setPrimary()`. When true, `applyPreference` skips the automatic
- * PRIMARY_LIGHT ↔ PRIMARY_DARK swap so an explicit "amber" in light mode
- * (or "black" in dark mode) is preserved. Reset to false when the primary
- * is re-derived from the scheme default (setTheme / scheme change / reset).
- */
 let primaryExplicitlySet = false;
 
 export interface ApplyPreferenceOptions {
-  /** Skip the automatic default-primary swap (used by setPrimary). */
+  /** Skip the automatic default-primary swap (used by setPrimary / split mode). */
   skipPrimaryAutoSwap?: boolean;
 }
 
-/** Apply a full preference set to <html>, mirroring framework attribute logic. */
 export const applyPreference = (
   prefs: ThemePreference,
   options?: ApplyPreferenceOptions,
@@ -335,8 +423,6 @@ export const applyPreference = (
   if (!isClient()) return;
   const root = document.documentElement;
 
-  // Keep auto-default primary aligned with the active scheme (black <-> amber).
-  // Skip when the caller explicitly chose a primary via setPrimary() or options.
   if (
     !options?.skipPrimaryAutoSwap &&
     !primaryExplicitlySet &&
@@ -370,66 +456,64 @@ export const persistPreference = (prefs: ThemePreference): void => {
   write(keys.FONT, prefs.font);
 };
 
+const persistPrimaryScope = (scope: PrimaryScopeState): void => {
+  const keys = storageKeys();
+  write(keys.PRIMARY_MODE, scope.mode);
+  write(keys.PRIMARY_LIGHT, scope.light);
+  write(keys.PRIMARY_DARK, scope.dark);
+};
+
 export { isDefaultPrimary };
 
-/**
- * Shared, reactive theme-preference singleton — the de-pinia'd replacement for
- * vd2's pinia theme store and the single source of truth behind both
- * `VdThemeSwitcher` and `VdThemeCustomizer`. Follows the `useToast` precedent:
- * module-scope reactive state, no store library.
- *
- * Why a singleton: the two controls own disjoint fields (the switcher owns
- * `theme`; the customizer owns palette/primary/neutral/radius/font), yet every
- * write persists the *whole* preference. With per-component snapshots, whichever
- * control acted second wrote its own stale copy of the other's field over
- * storage — e.g. picking a primary color reverted a just-selected dark mode.
- * One shared reactive object means a change in either control is immediately
- * visible to the other, so no write ever carries a stale field.
- *
- * SSR caveat (same as `useToast`): module-scope state is process-global. Theme
- * is a client-only concern — the state is created from `defaultPreference()` at
- * SSR/SSG render time. Callers must avoid personalized server-side mutations;
- * browser guards do not isolate this reactive state between requests.
- */
 let themeState: ThemePreference | null = null;
+let primaryScopeState: PrimaryScopeState | null = null;
 
-/**
- * Lazily create the singleton. On the client the first access hydrates from
- * storage and syncs `<html>`; on the server it seeds from defaults without
- * touching storage or the DOM.
- */
-const ensureThemeState = (): ThemePreference => {
-  if (!themeState) {
-    themeState = reactive<ThemePreference>(
-      isClient() && themePersistence ? loadPreference() : defaultPreference(),
-    );
+const ensureThemeState = (): {
+  state: ThemePreference;
+  scope: PrimaryScopeState;
+} => {
+  if (!themeState || !primaryScopeState) {
+    const loaded =
+      isClient() && themePersistence ? loadPreference() : defaultPreference();
+    const initialScope =
+      isClient() && themePersistence
+        ? loadPrimaryScopeFromStorage(loaded.theme, loaded.primary)
+        : defaultPrimaryScope();
+    themeState = reactive<ThemePreference>(loaded);
+    primaryScopeState = reactive<PrimaryScopeState>(initialScope);
     if (isClient()) {
       applyPreference(themeState, {
-        skipPrimaryAutoSwap: primaryExplicitlySet,
+        skipPrimaryAutoSwap:
+          primaryExplicitlySet || primaryScopeState.mode === "split",
       });
     }
   }
-  return themeState;
+  return { state: themeState, scope: primaryScopeState };
 };
 
-/** Persist + apply the shared state (mirrors the old store's `commit`). */
 const commitThemeState = (): void => {
-  const state = ensureThemeState();
-  applyPreference(state, { skipPrimaryAutoSwap: primaryExplicitlySet });
-  if (themePersistence) persistPreference(state);
+  const { state, scope } = ensureThemeState();
+  applyPreference(state, {
+    skipPrimaryAutoSwap: primaryExplicitlySet || scope.mode === "split",
+  });
+  if (themePersistence) {
+    persistPreference(state);
+    persistPrimaryScope(scope);
+  }
 };
 
-// Refcounted `prefers-color-scheme` listener: while the preference tracks the
-// system scheme, a scheme flip must re-apply so the auto-default primary
-// follows. Attached on the first consumer mount, detached when the last
-// consumer unmounts (SSR-safe: only touched from client lifecycle hooks).
 let consumerCount = 0;
 let mediaQuery: MediaQueryList | null = null;
 
 const onSchemeChange = (): void => {
   if (themeState && themeState.theme === "system") {
-    // Only auto-swap the primary if it matches the outgoing scheme's default
-    // (i.e. the user hasn't explicitly chosen a primary color).
+    if (primaryScopeState?.mode === "split") {
+      const scheme = resolveEffectiveScheme("system");
+      themeState.primary =
+        scheme === "dark" ? primaryScopeState.dark : primaryScopeState.light;
+      applyPreference(themeState, { skipPrimaryAutoSwap: true });
+      return;
+    }
     if (!primaryExplicitlySet && isDefaultPrimary(themeState.primary)) {
       applyPreference(themeState);
     } else {
@@ -461,9 +545,13 @@ const detachSchemeListener = (): void => {
 export interface ThemePreferenceApi {
   /** The shared reactive preference (six fields). Read in templates/computeds. */
   state: ThemePreference;
+  /** Reactive Unified vs Split primary color state (`mode`, `light`, `dark`). */
+  primaryScope: PrimaryScopeState;
   setTheme: (theme: ThemeMode) => void;
   setPalette: (palette: Palette) => void;
   setPrimary: (primary: string) => void;
+  setPrimaryMode: (mode: PrimaryColorMode) => void;
+  setSchemePrimaries: (pair: { light?: string; dark?: string }) => void;
   setNeutral: (neutral: string) => void;
   setRadius: (radius: RadiusOption) => void;
   setFont: (font: string) => void;
@@ -471,34 +559,23 @@ export interface ThemePreferenceApi {
   reset: () => void;
 }
 
-/**
- * Access the shared theme-preference singleton. Every setter routes through
- * `applyPreference()` and, by default, `persistPreference()` so the `data-*`
- * attribute contract and `vanduo-*` storage keys stay aligned; `setTheme`
- * re-derives the default primary for the new scheme via `applyPreference`.
- *
- * When called inside a component `setup()`, it refcounts the shared
- * `prefers-color-scheme` listener across that component's lifecycle and
- * re-hydrates the state from storage when automatic persistence is enabled (idempotent — storage is the
- * source of truth, so a later-mounting consumer never clobbers an in-session
- * change made through the setters).
- */
 export const useThemePreference = (): ThemePreferenceApi => {
-  const state = ensureThemeState();
+  const { state, scope } = ensureThemeState();
 
-  // On the client, re-sync the shared state from persisted storage at call
-  // time (synchronously, before the consumer's first render) so a consumer
-  // mounting after the singleton was created — or a client setup re-run during
-  // SSR hydration — paints the current preference rather than a stale snapshot.
-  // Storage is the source of truth and every setter persists, so this never
-  // drops an in-session change. SSR: skipped; the state stays at defaults.
   if (isClient() && themePersistence) {
-    Object.assign(state, loadPreference());
-    applyPreference(state, { skipPrimaryAutoSwap: primaryExplicitlySet });
+    const loaded = loadPreference();
+    const loadedScope = loadPrimaryScopeFromStorage(
+      loaded.theme,
+      loaded.primary,
+    );
+    Object.assign(state, loaded);
+    Object.assign(scope, loadedScope);
+    applyPreference(state, {
+      skipPrimaryAutoSwap: primaryExplicitlySet || scope.mode === "split",
+    });
   }
 
   if (getCurrentInstance()) {
-    // Refcount the shared scheme listener across this consumer's lifecycle.
     onMounted(attachSchemeListener);
     onBeforeUnmount(detachSchemeListener);
   }
@@ -513,9 +590,15 @@ export const useThemePreference = (): ThemePreferenceApi => {
 
   return {
     state,
+    primaryScope: scope,
     setTheme: (theme) => {
-      // When switching schemes, only auto-swap the primary if it matches the
-      // outgoing scheme's default (i.e. the user hasn't explicitly chosen one).
+      if (scope.mode === "split") {
+        const nextScheme = resolveEffectiveScheme(theme);
+        state.primary = nextScheme === "dark" ? scope.dark : scope.light;
+        state.theme = theme;
+        commitThemeState();
+        return;
+      }
       const outgoingDefault = defaultPrimary(state.theme);
       if (!primaryExplicitlySet && state.primary === outgoingDefault) {
         state.primary = defaultPrimary(theme);
@@ -525,11 +608,65 @@ export const useThemePreference = (): ThemePreferenceApi => {
     },
     setPalette: (palette) => setField("palette", palette),
     setPrimary: (primary) => {
-      // Explicit primary selection: if it differs from the current scheme's
-      // default (e.g. amber in light mode, black in dark mode, or any other hue),
-      // mark as explicitly set so it is preserved across scheme switches and setters.
+      if (scope.mode === "split") {
+        const currentScheme = resolveEffectiveScheme(state.theme);
+        if (currentScheme === "dark") {
+          scope.dark = primary;
+        } else {
+          scope.light = primary;
+        }
+        primaryExplicitlySet = true;
+        state.primary = primary;
+        commitThemeState();
+        return;
+      }
       primaryExplicitlySet = primary !== defaultPrimary(state.theme);
+      scope.light = primaryExplicitlySet
+        ? primary
+        : activeDefaults.PRIMARY_LIGHT;
+      scope.dark = primaryExplicitlySet ? primary : activeDefaults.PRIMARY_DARK;
       state.primary = primary;
+      commitThemeState();
+    },
+    setPrimaryMode: (mode) => {
+      if (mode !== "unified" && mode !== "split") return;
+      if (mode === "unified") {
+        scope.mode = "unified";
+        scope.light = state.primary;
+        scope.dark = state.primary;
+        primaryExplicitlySet = true;
+        commitThemeState();
+        return;
+      }
+      // Switching unified -> split: keep current hue on active scheme, and ensure
+      // the opposite scheme starts from its stored/default accent if identical.
+      const currentScheme = resolveEffectiveScheme(state.theme);
+      if (currentScheme === "dark") {
+        scope.dark = state.primary;
+        if (!isPrimaryColor(scope.light) || !primaryExplicitlySet) {
+          scope.light = activeDefaults.PRIMARY_LIGHT;
+        }
+      } else {
+        scope.light = state.primary;
+        if (!isPrimaryColor(scope.dark) || !primaryExplicitlySet) {
+          scope.dark = activeDefaults.PRIMARY_DARK;
+        }
+      }
+      scope.mode = "split";
+      state.primary = currentScheme === "dark" ? scope.dark : scope.light;
+      commitThemeState();
+    },
+    setSchemePrimaries: (pair) => {
+      if (pair.light && isPrimaryColor(pair.light)) {
+        scope.light = pair.light;
+      }
+      if (pair.dark && isPrimaryColor(pair.dark)) {
+        scope.dark = pair.dark;
+      }
+      if (scope.mode === "split") {
+        const scheme = resolveEffectiveScheme(state.theme);
+        state.primary = scheme === "dark" ? scope.dark : scope.light;
+      }
       commitThemeState();
     },
     setNeutral: (neutral) => setField("neutral", neutral),
@@ -537,7 +674,15 @@ export const useThemePreference = (): ThemePreferenceApi => {
     setFont: (font) => setField("font", font),
     reset: () => {
       primaryExplicitlySet = false;
-      Object.assign(state, defaultPreference());
+      Object.assign(scope, defaultPrimaryScope());
+      const next = defaultPreference();
+      if (scope.mode === "split") {
+        next.primary =
+          resolveEffectiveScheme(next.theme) === "dark"
+            ? scope.dark
+            : scope.light;
+      }
+      Object.assign(state, next);
       commitThemeState();
     },
   };

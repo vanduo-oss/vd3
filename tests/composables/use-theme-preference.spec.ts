@@ -290,3 +290,41 @@ describe("temporary theme preferences", () => {
     expect(localStorage.getItem("vanduo-primary-color")).toBe("teal");
   });
 });
+
+describe("useThemePreference Unified | Split primary mode", () => {
+  it("maintains independent light and dark primaries in split mode and locks on unified", async () => {
+    vi.resetModules();
+    const mod = await import("../../src/composables/useTheme");
+    const api = mod.useThemePreference();
+
+    expect(api.primaryScope.mode).toBe("unified");
+
+    api.setTheme("light");
+    api.setPrimaryMode("split");
+    expect(api.primaryScope.mode).toBe("split");
+    expect(window.localStorage.getItem("vanduo-primary-mode")).toBe("split");
+
+    api.setPrimary("black");
+    expect(api.primaryScope.light).toBe("black");
+
+    api.setTheme("dark");
+    api.setPrimary("cyan");
+    expect(api.primaryScope.dark).toBe("cyan");
+    expect(api.state.primary).toBe("cyan");
+
+    // Flipping back to light restores black, and back to dark restores cyan!
+    api.setTheme("light");
+    expect(api.state.primary).toBe("black");
+    expect(document.documentElement.getAttribute("data-primary")).toBe("black");
+
+    api.setTheme("dark");
+    expect(api.state.primary).toBe("cyan");
+    expect(document.documentElement.getAttribute("data-primary")).toBe("cyan");
+
+    // Switching to unified locks the currently active primary ("cyan") into both schemes
+    api.setPrimaryMode("unified");
+    expect(api.primaryScope.mode).toBe("unified");
+    api.setTheme("light");
+    expect(api.state.primary).toBe("cyan");
+  });
+});
