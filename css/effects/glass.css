@@ -55,11 +55,13 @@
   content: "";
   position: absolute;
   inset: 0;
-  /* Single consistent light direction (top → bottom rim highlight) */
+  /* Golden-angle specular rim: 137.508deg, falloff at 38.2% and 61.8% */
   background: linear-gradient(
-    to bottom,
+    var(--vd-golden-angle, 137.508deg),
     rgba(255, 255, 255, var(--vd-glass-highlight-alpha)) 0%,
-    rgba(255, 255, 255, 0) 45%
+    rgba(255, 255, 255, calc(var(--vd-glass-highlight-alpha) * 0.382))
+      var(--vd-phi-percent-minor, 38.2%),
+    rgba(255, 255, 255, 0) var(--vd-phi-percent-major, 61.8%)
   );
   pointer-events: none;
   z-index: 1;
@@ -264,21 +266,66 @@
     var(--vd-glass-bg-light);
 }
 
-/* Theme-aware adaptive wash (behavior on top of a fib step) */
+/* Theme-aware adaptive wash (behavior on top of a fib step).
+   Golden-angle axis and oklab mixes. Stops stay on theme tokens so light
+   mode does not pick up the dark studio's hardcoded marine wash. */
 .vd-glass-adaptive {
   background:
     linear-gradient(
-      145deg,
-      color-mix(in srgb, var(--vd-color-primary) 18%, var(--vd-glass-bg-light))
+      var(--vd-golden-angle, 137.508deg),
+      color-mix(
+          in oklab,
+          var(--vd-color-primary) 22%,
+          var(--vd-glass-bg-light)
+        )
         0%,
-      color-mix(in srgb, var(--vd-bg-primary) 40%, var(--vd-glass-bg-light))
+      color-mix(in oklab, var(--vd-bg-primary) 36%, var(--vd-glass-bg-light))
         100%
     );
   border-color: color-mix(
-    in srgb,
+    in oklab,
     var(--vd-color-primary) 22%,
     var(--vd-glass-border-light)
   );
+}
+
+/* Prismatic 137.508deg rim refraction. Pair with a fib step. */
+.vd-glass-caustic {
+  background:
+    linear-gradient(
+      var(--vd-golden-angle, 137.508deg),
+      rgba(255, 255, 255, calc(var(--vd-glass-bg-opacity) * 1.15)) 0%,
+      rgba(255, 255, 255, calc(var(--vd-glass-bg-opacity) * 0.618))
+        var(--vd-phi-percent-minor, 38.2%),
+      color-mix(
+          in oklab,
+          var(--vd-color-primary, #185adb) 18%,
+          rgba(255, 255, 255, calc(var(--vd-glass-bg-opacity) * 0.75))
+        )
+        var(--vd-phi-percent-major, 61.8%),
+      rgba(235, 184, 92, calc(var(--vd-glass-bg-opacity) * 0.55)) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, calc(var(--vd-glass-border-alpha) * 1.618)),
+    inset 1px 0 0 rgba(255, 255, 255, calc(var(--vd-glass-border-alpha) * 0.618)),
+    inset 0 -1px 0 rgba(235, 184, 92, 0.24),
+    var(--vd-glass-shadow);
+}
+
+/* Dark-surface frost. Opt in; not applied to every [data-theme="dark"] panel. */
+.vd-glass-obsidian {
+  background:
+    linear-gradient(
+      var(--vd-golden-angle, 137.508deg),
+      rgba(12, 22, 36, calc(0.45 + var(--vd-glass-bg-opacity) * 0.618)) 0%,
+      rgba(8, 15, 26, calc(0.58 + var(--vd-glass-bg-opacity) * 0.618))
+        var(--vd-phi-percent-major, 61.8%)
+    );
+  border-color: rgba(255, 255, 255, calc(var(--vd-glass-border-alpha) * 0.85));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, calc(var(--vd-glass-highlight-alpha) * 1.1)),
+    0 16px 44px rgba(0, 0, 0, 0.48);
+  color: #f2f6fa;
 }
 
 .vd-glass-floating {
@@ -360,7 +407,9 @@
   .vd-glass-xl,
   .vd-glass-adaptive,
   .vd-glass-tinted,
-  .vd-glass-contrast {
+  .vd-glass-contrast,
+  .vd-glass-caustic,
+  .vd-glass-obsidian {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     background: var(--vd-bg-primary) !important;

@@ -55,12 +55,97 @@ describe("Seemore Glass + Surfaces CSS contract", () => {
       "aurora",
       "dots",
       "grid",
+      "phi-radial",
+      "golden-wave",
+      "fib-lattice",
+      "golden-prism",
+      "phyllotaxis",
+      "spiral",
+      "vortex",
+      "caustic",
     ]) {
       expect(css).toContain(`.vd-surface-${variant}`);
     }
-    for (const intensity of [3, 5, 8]) {
+    for (const intensity of [2, 3, 5, 8, 13]) {
       expect(css).toContain(`.vd-surface-${intensity}`);
     }
+  });
+
+  it("calibrates surface intensity to powers of phi and ships focal tokens", () => {
+    const helpers = readFileSync(resolve(root, "css/core/helpers.css"), "utf8");
+    const surfaces = readFileSync(
+      resolve(root, "css/effects/surfaces.css"),
+      "utf8",
+    );
+    expect(helpers).toMatch(/--vd-golden-angle:\s*137\.508deg/);
+    expect(helpers).toMatch(/--vd-golden-angle-conj:\s*222\.492deg/);
+    expect(helpers).toMatch(
+      /--vd-surface-focal-x:\s*var\(--vd-phi-percent-major,\s*61\.8%\)/,
+    );
+    expect(helpers).toMatch(
+      /--vd-surface-focal-y:\s*var\(--vd-phi-percent-minor,\s*38\.2%\)/,
+    );
+    expect(css).toMatch(/--vd-golden-angle:\s*137\.508deg/);
+    expect(surfaces).toMatch(
+      /\.vd-surface-2\s*\{[^}]*--vd-surface-intensity:\s*0\.382/,
+    );
+    expect(surfaces).toMatch(
+      /\.vd-surface-3\s*\{[^}]*--vd-surface-intensity:\s*0\.618/,
+    );
+    expect(surfaces).toMatch(
+      /\.vd-surface-3\s*\{[^}]*--vd-surface-contrast:\s*0\.786/,
+    );
+    expect(surfaces).toMatch(
+      /\.vd-surface-8\s*\{[^}]*--vd-surface-intensity:\s*1\.272/,
+    );
+    expect(surfaces).toMatch(
+      /\.vd-surface-8\s*\{[^}]*--vd-surface-contrast:\s*1\.272/,
+    );
+    expect(surfaces).toMatch(
+      /\.vd-surface-13\s*\{[^}]*--vd-surface-intensity:\s*1\.618/,
+    );
+    expect(surfaces).toMatch(
+      /\.vd-surface-13\s*\{[^}]*--vd-surface-contrast:\s*1\.382/,
+    );
+    expect(surfaces).toMatch(/color-mix\(\s*in oklab/);
+    expect(surfaces).not.toMatch(/color-mix\(\s*in oklch/);
+    expect(surfaces).toMatch(
+      /@media \(prefers-contrast: more\)\s*\{[^}]*--vd-surface-contrast:\s*1\.382/,
+    );
+    for (const variant of [
+      "phi-radial",
+      "golden-wave",
+      "fib-lattice",
+      "golden-prism",
+      "phyllotaxis",
+      "spiral",
+      "vortex",
+      "caustic",
+    ]) {
+      expect(surfaces).toMatch(
+        new RegExp(
+          `prefers-reduced-transparency[\\s\\S]*\\.vd-surface-${variant}`,
+        ),
+      );
+    }
+  });
+
+  it("ships golden-angle glass sheen plus caustic and obsidian modifiers", () => {
+    expect(glassSource).toMatch(/--vd-golden-angle,\s*137\.508deg/);
+    expect(glassSource).toMatch(
+      /calc\(var\(--vd-glass-highlight-alpha\) \* 0\.382\)/,
+    );
+    expect(glassSource).not.toMatch(/linear-gradient\(\s*to bottom/);
+    expect(glassSource).toContain(".vd-glass-caustic");
+    expect(glassSource).toContain(".vd-glass-obsidian");
+    expect(glassSource).toMatch(
+      /color-mix\(\s*in oklab,\s*var\(--vd-color-primary, #185adb\) 18%/,
+    );
+    expect(css).toContain(".vd-glass-caustic");
+    expect(css).toContain(".vd-glass-obsidian");
+    expect(glassSource).toMatch(
+      /prefers-reduced-transparency[\s\S]*\.vd-glass-caustic[\s\S]*\.vd-glass-obsidian/,
+    );
   });
 
   it("imports surfaces after glass in Layer 5", () => {

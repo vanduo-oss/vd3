@@ -3,6 +3,23 @@
 All notable changes to `@vanduo-oss/vd3` are documented here. This file
 tracks the package only — never docs-site content.
 
+## 1.9.4 — 2026-11-29
+
+### Added
+
+- **Fibonacci and golden-ratio surfaces** — eight backdrop variants (`.vd-surface-phi-radial`, `.vd-surface-golden-wave`, `.vd-surface-fib-lattice`, `.vd-surface-golden-prism`, `.vd-surface-phyllotaxis`, `.vd-surface-spiral`, `.vd-surface-vortex`, `.vd-surface-caustic`) plus focal tokens `--vd-golden-angle`, `--vd-golden-angle-conj`, and `--vd-surface-focal-*`. Primary washes mix with `color-mix(in oklab, …)`.
+- **Seemore Glass phi upgrades** — the rim sheen follows `137.508deg` with 38.2% / 61.8% falloff. `.vd-glass-caustic` adds prismatic rim refraction and `.vd-glass-obsidian` adds opt-in dark frost. Both join the reduced-transparency solid fallback.
+- **`useSurface` composable** — optional focal drift for `[data-surface-drift]` and pointer parallax for `[data-surface-parallax]`, paused off-screen and disabled under `prefers-reduced-motion`.
+
+### Changed
+
+- **Surface intensity steps** — `.vd-surface-3` and `.vd-surface-8` now use powers of φ (`0.618` / `0.786` and `1.272` / `1.272`). Added `.vd-surface-2` (`0.382` / `0.618`) and `.vd-surface-13` (`1.618` / `1.382`). `prefers-contrast: more` raises surface contrast to `1.382`. `.vd-glass-adaptive` uses the golden-angle axis and `oklab` mixes while staying on theme wash tokens.
+
+### Fixed
+
+- **Theme Studio narrow layout** — Full mode no longer scrolls sideways when the surface is clamped to a narrow viewport. The surface sizes from the layout viewport instead of `100vw`, clips horizontal overflow, and wraps the header actions from its own width for both Full and Compact.
+- **Theme Studio neutral hover preview** — hovering a neutral rosette swatch previews that scale immediately and restores the committed neutral when the pointer leaves, matching primary. A click still commits. Controlled studios emit `update:neutral` for the preview and `select:neutral` on commit.
+
 ## 1.9.3 — 2026-11-29
 
 ### Added

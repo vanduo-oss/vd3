@@ -14,6 +14,14 @@
   --vd-phi-percent-major: 61.8%;
   --vd-phi-percent-minor: 38.2%;
 
+  /* Golden angle and surface focal points (φ major / minor) */
+  --vd-golden-angle: 137.508deg;
+  --vd-golden-angle-conj: 222.492deg;
+  --vd-surface-focal-x: var(--vd-phi-percent-major, 61.8%);
+  --vd-surface-focal-y: var(--vd-phi-percent-minor, 38.2%);
+  --vd-surface-focal-x-alt: var(--vd-phi-percent-minor, 38.2%);
+  --vd-surface-focal-y-alt: var(--vd-phi-percent-major, 61.8%);
+
   /* Fibonacci Border Radius Scale */
   --vd-radius-fib-2: 0.125rem;
   /* 2px */

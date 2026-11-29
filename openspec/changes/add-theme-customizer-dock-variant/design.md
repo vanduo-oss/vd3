@@ -18,6 +18,7 @@ Two stacked glass elements (a ghost clone cross-fading into the real surface) do
   - **Expanded Specimen Demos**: Typography cards include a live sample phrase + numerals (`"Sphinx · 0128"`); Border Radius cards render a nested frame + pill specimen morphing to each preset; Motion pairs the 4-stop slider with a live animated micro-stage (springing shuttle pill + harmonic wave bars).
 - **`Compact` Mode (`28rem` card)**:
   - Aligns via `studioAlign` and renders the compact twin 24-dot / 12-dot homogenous circular rings (with magnified `scale(1.46)`–`scale(1.48)` hover zoom and swatch halo glow) and concise controls.
+  - **Neutral hover preview**: both Full and Compact neutral rosettes preview the scale on pointer enter and restore the committed neutral on leave, matching primary. A click commits. Controlled `neutral` emits `update:neutral` for that preview and `select:neutral` on commit.
 
 ## `Unified | Split` Primary Color Scope
 

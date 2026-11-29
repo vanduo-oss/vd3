@@ -73,10 +73,12 @@ interface Props {
   swatches?: readonly string[];
   /** Unfold axis (`swatches` and `studio`). `auto` points away from nearest viewport edge. */
   direction?: SwatchFanDirectionOption;
-  /** Apply a primary hue on hover and restore it if uncommitted (`swatches` and `studio`). */
+  /** Apply a primary hue, and a studio neutral, on hover and restore it if uncommitted (`swatches` and `studio`). */
   preview?: boolean;
   /** Optional controlled primary hue. */
   primary?: string;
+  /** Optional controlled neutral scale. */
+  neutral?: string;
   /** Optional controlled primary scope (`unified` | `split`). */
   primaryMode?: PrimaryColorMode;
   /** Optional controlled light-scheme primary readout for `split` mode. */
@@ -102,6 +104,7 @@ const props = withDefaults(defineProps<Props>(), {
   direction: "auto",
   preview: true,
   primary: undefined,
+  neutral: undefined,
   primaryMode: undefined,
   primaryLight: undefined,
   primaryDark: undefined,
@@ -111,6 +114,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits<{
   "update:primary": [value: string];
+  "update:neutral": [value: string];
   "update:primaryMode": [value: PrimaryColorMode];
   "update:studioSize": [value: StudioCustomizerSize];
   "update:theme": [value: ThemeMode];
@@ -223,6 +227,13 @@ const activePrimary = computed(() =>
   isControlled.value ? (props.primary as string) : prefs.primary,
 );
 
+const isNeutralControlled = computed(() => props.neutral !== undefined);
+const activeNeutral = computed(() =>
+  isNeutralControlled.value ? (props.neutral as string) : prefs.neutral,
+);
+const snapshotNeutral = ref("");
+const hoverNeutralKey = ref<string | null>(null);
+
 const isPrimaryModeControlled = computed(() => props.primaryMode !== undefined);
 const activePrimaryMode = computed<PrimaryColorMode>(() =>
   isPrimaryModeControlled.value
@@ -245,6 +256,14 @@ const applyPrimary = (primary: string): void => {
     return;
   }
   themeEngine.setPrimary(primary);
+};
+
+const applyNeutral = (neutral: string): void => {
+  if (isNeutralControlled.value) {
+    emit("update:neutral", neutral);
+    return;
+  }
+  themeEngine.setNeutral(neutral);
 };
 
 const setPrimaryModeChoice = (mode: PrimaryColorMode): void => {
@@ -339,8 +358,12 @@ const setPrimary = (primary: string): void => {
   emit("select:primary", primary);
 };
 const setNeutral = (neutral: string): void => {
-  themeEngine.setNeutral(neutral);
+  applyNeutral(neutral);
   emit("select:neutral", neutral);
+  if (isStudio.value) {
+    snapshotNeutral.value = neutral;
+    hoverNeutralKey.value = null;
+  }
 };
 const setRadius = (radius: RadiusOption): void => {
   themeEngine.setRadius(radius);
@@ -361,8 +384,15 @@ const reset = (): void => {
     snapshotPrimary.value = activePrimary.value;
     hoverKey.value = null;
     hoverNeutralKey.value = null;
+    snapshotNeutral.value = activeNeutral.value;
   }
   emit("reset");
+  if (isStudio.value) {
+    void nextTick(() => {
+      if (hoverNeutralKey.value !== null) return;
+      snapshotNeutral.value = activeNeutral.value;
+    });
+  }
 };
 
 const MOTION_MODES: readonly { key: MotionMode; name: string }[] = [
@@ -496,7 +526,6 @@ const fanBaseOffset = ref(0);
 const snapshotPrimary = ref("");
 const finalized = ref(false);
 const hoverKey = ref<string | null>(null);
-const hoverNeutralKey = ref<string | null>(null);
 
 const fanDir = computed<SwatchFanDirection>(() =>
   props.direction === "auto" ? autoDir.value : props.direction,
@@ -1046,6 +1075,18 @@ const clearPreview = (): void => {
   applyPrimary(snapshotPrimary.value);
 };
 
+const previewNeutralSwatch = (key: string): void => {
+  if (!isOpen.value || !props.preview) return;
+  hoverNeutralKey.value = key;
+  applyNeutral(key);
+};
+
+const clearNeutralPreview = (): void => {
+  if (!isOpen.value || !props.preview) return;
+  hoverNeutralKey.value = null;
+  applyNeutral(snapshotNeutral.value);
+};
+
 const onFanPointerLeave = (event: MouseEvent): void => {
   const related = event.relatedTarget;
   if (related instanceof Node && fanRef.value?.contains(related)) return;
@@ -1070,6 +1111,7 @@ const selectStudioPrimary = (key: string): void => {
 const open = (): void => {
   if (usesHingedChrome.value) {
     snapshotPrimary.value = activePrimary.value;
+    snapshotNeutral.value = activeNeutral.value;
     finalized.value = false;
     hoverKey.value = null;
     hoverNeutralKey.value = null;
@@ -1101,6 +1143,14 @@ const close = (): void => {
     props.preview
   ) {
     applyPrimary(snapshotPrimary.value);
+  }
+  if (
+    isStudio.value &&
+    isOpen.value &&
+    props.preview &&
+    hoverNeutralKey.value !== null
+  ) {
+    applyNeutral(snapshotNeutral.value);
   }
   hoverKey.value = null;
   hoverNeutralKey.value = null;
@@ -1529,11 +1579,11 @@ defineExpose({ open, close, toggle });
                       ariaLabel="Neutral color"
                       :legend="`Neutral · ${NEUTRAL_COLORS.length}`"
                       :options="neutralRosetteOptions"
-                      :model-value="prefs.neutral"
+                      :model-value="activeNeutral"
                       :hovered="hoverNeutralKey"
                       @update:model-value="setNeutral"
-                      @hover="hoverNeutralKey = $event"
-                      @leave="hoverNeutralKey = null"
+                      @hover="previewNeutralSwatch"
+                      @leave="clearNeutralPreview"
                     />
                   </div>
                 </div>
@@ -1559,11 +1609,11 @@ defineExpose({ open, close, toggle });
                       ariaLabel="Neutral color"
                       legend="Neutral"
                       :options="neutralRosetteOptions"
-                      :model-value="prefs.neutral"
+                      :model-value="activeNeutral"
                       :hovered="hoverNeutralKey"
                       @update:model-value="setNeutral"
-                      @hover="hoverNeutralKey = $event"
-                      @leave="hoverNeutralKey = null"
+                      @hover="previewNeutralSwatch"
+                      @leave="clearNeutralPreview"
                     />
                   </div>
                 </div>
@@ -1909,7 +1959,7 @@ defineExpose({ open, close, toggle });
                   :key="c.key"
                   type="button"
                   class="tc-neutral-swatch"
-                  :class="{ 'is-active': prefs.neutral === c.key }"
+                  :class="{ 'is-active': activeNeutral === c.key }"
                   :data-neutral="c.key"
                   :style="{ '--vd-swatch-color': c.color }"
                   :title="c.name"

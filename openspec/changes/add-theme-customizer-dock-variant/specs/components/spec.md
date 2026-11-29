@@ -48,6 +48,18 @@
 - **WHEN** the pointer enters the `pink` swatch and then leaves without clicking
 - **THEN** `data-primary` is `pink` while hovered and back to `blue` after the pointer leaves
 
+#### Scenario: neutral rosette previews on hover and commits on click
+
+- **GIVEN** an open uncontrolled `variant="studio"` whose neutral is `slate`
+- **WHEN** the pointer enters the `obsidian` neutral swatch and then leaves without clicking
+- **THEN** `data-neutral` is `obsidian` while hovered and back to `slate` after the pointer leaves, `select:neutral` is not emitted for the hover, and a later click on `obsidian` sets `data-neutral` to `obsidian` and emits `select:neutral`
+
+#### Scenario: controlled neutral hover does not write the singleton
+
+- **GIVEN** `variant="studio"` with `:neutral="'slate'"` bound
+- **WHEN** the pointer enters `obsidian` and the swatch is then clicked
+- **THEN** hover emits `update:neutral` with `obsidian` and does not emit `select:neutral`, the click emits `select:neutral` with `obsidian`, and `localStorage["vanduo-neutral-color"]` stays untouched
+
 #### Scenario: fan closes like the panel
 
 - **GIVEN** an open fan or studio
