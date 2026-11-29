@@ -1535,11 +1535,19 @@ body > .vd-theme-customizer-panel.is-open {
   position: fixed;
   left: var(--tc-surface-left, 1rem);
   top: var(--tc-surface-top, 4.5rem);
-  width: min(var(--tc-studio-width), calc(100vw - 1.75rem));
+
+  /* 100% of the fixed containing block (the layout viewport), not 100vw,
+     so the vertical scrollbar is not added to the page width. */
+  width: min(var(--tc-studio-width), calc(100% - 1.75rem));
   max-height: calc(100vh - 1.75rem);
+  overflow-x: clip;
   overflow-y: auto;
   overscroll-behavior: contain;
   box-sizing: border-box;
+
+  /* Header actions query this surface, not the viewport. The body keeps
+     its own `tc-studio` container for the wheels. */
+  container: tc-studio-surface / inline-size;
   border-radius: var(--tc-studio-radius);
   border: 1px solid var(--tc-studio-border);
   --tc-studio-image:
@@ -1704,6 +1712,22 @@ body > .vd-theme-customizer-panel.is-open {
   justify-content: flex-end;
   gap: 0.4rem;
   flex-shrink: 0;
+}
+
+/* Full's labeled scheme / Copy / Reset row is wider than a phone or a
+   tablet-width surface (the 74rem width clamps to the viewport). Let the
+   cluster wrap inside the header instead of painting past the edge.
+   Compact is 28rem, so it always matches. */
+@container tc-studio-surface (inline-size < 56rem) {
+  .tc-studio-header {
+    flex-wrap: wrap;
+  }
+
+  .tc-studio-header-actions {
+    flex-shrink: 1;
+    max-width: 100%;
+    min-width: 0;
+  }
 }
 
 .tc-studio-scheme-btn {
@@ -2378,10 +2402,9 @@ body > .vd-theme-customizer-panel.is-open {
     flex-wrap: wrap;
   }
 
-  /* Action cluster can wrap inside the padded header once the studio is
-     narrower than 28rem (viewport <= ~476px). flex-shrink: 0 would otherwise
-     paint the scheme / Full|Compact / copy / reset / close row past the edge. */
-  .vd-theme-customizer-studio.size-compact .tc-studio-header-actions {
+  /* Same shrink as the surface container query, for viewports that never
+     establish that container. Applies to Full and Compact. */
+  .tc-studio-header-actions {
     flex-shrink: 1;
     justify-content: flex-end;
     max-width: 100%;

@@ -842,6 +842,73 @@ describe("VdThemeCustomizer studio variant (Full & Compact + Unified/Split)", ()
     expect(root.getAttribute("data-primary")).toBe("cobalt");
   });
 
+  it("previews a neutral rosette on hover, restores on leave, and commits on click", async () => {
+    const w = mountCustomizer({ variant: "studio" });
+    await openViaTrigger(w);
+    const root = document.documentElement;
+
+    const slate = rosetteNeutralBlades().find(
+      (b) => b.dataset.value === "slate",
+    )!;
+    slate.click();
+    await nextTick();
+    expect(root.getAttribute("data-neutral")).toBe("slate");
+    expect(w.emitted("select:neutral")?.at(-1)).toEqual(["slate"]);
+
+    const obsidian = rosetteNeutralBlades().find(
+      (b) => b.dataset.value === "obsidian",
+    )!;
+    const selectsBeforeHover = w.emitted("select:neutral")?.length ?? 0;
+    obsidian.dispatchEvent(new MouseEvent("mouseenter"));
+    await nextTick();
+    expect(root.getAttribute("data-neutral")).toBe("obsidian");
+    expect(w.emitted("select:neutral")?.length).toBe(selectsBeforeHover);
+
+    q('[aria-label="Neutral color"]')!.dispatchEvent(
+      new MouseEvent("mouseleave"),
+    );
+    await nextTick();
+    expect(root.getAttribute("data-neutral")).toBe("slate");
+    expect(window.localStorage.getItem("vanduo-neutral-color")).toBe("slate");
+
+    obsidian.click();
+    await nextTick();
+    expect(root.getAttribute("data-neutral")).toBe("obsidian");
+    expect(w.emitted("select:neutral")?.at(-1)).toEqual(["obsidian"]);
+    expect(window.localStorage.getItem("vanduo-neutral-color")).toBe(
+      "obsidian",
+    );
+  });
+
+  it("emits update:neutral for a controlled studio without writing the singleton", async () => {
+    const w = mountCustomizer({ variant: "studio", neutral: "slate" });
+    await openViaTrigger(w);
+    const before = document.documentElement.getAttribute("data-neutral");
+
+    const obsidian = rosetteNeutralBlades().find(
+      (b) => b.dataset.value === "obsidian",
+    )!;
+    obsidian.dispatchEvent(new MouseEvent("mouseenter"));
+    await nextTick();
+    expect(w.emitted("update:neutral")?.at(-1)).toEqual(["obsidian"]);
+    expect(w.emitted("select:neutral")).toBeUndefined();
+    expect(document.documentElement.getAttribute("data-neutral")).toBe(before);
+    expect(window.localStorage.getItem("vanduo-neutral-color")).toBeNull();
+
+    q('[aria-label="Neutral color"]')!.dispatchEvent(
+      new MouseEvent("mouseleave"),
+    );
+    await nextTick();
+    expect(w.emitted("update:neutral")?.at(-1)).toEqual(["slate"]);
+
+    obsidian.click();
+    await nextTick();
+    expect(w.emitted("select:neutral")?.at(-1)).toEqual(["obsidian"]);
+    expect(w.emitted("update:neutral")?.at(-1)).toEqual(["obsidian"]);
+    expect(window.localStorage.getItem("vanduo-neutral-color")).toBeNull();
+    expect(document.documentElement.getAttribute("data-neutral")).toBe(before);
+  });
+
   it("navigates circular rosettes with keyboard arrow keys and closes on Escape / close button", async () => {
     const w = mountCustomizer({
       variant: "studio",

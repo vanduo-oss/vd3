@@ -1,7 +1,7 @@
 // @vanduo-oss/vd3 — Vanduo UI for Vue 3. Tree-shakeable named exports.
 // Standalone: no IIFE runtime, no `loadVanduoRuntime`.
 
-export const VD3_VERSION = "1.9.3";
+export const VD3_VERSION = "1.9.4";
 
 // ── Plugin ───────────────────────────────────────────────────
 export { VanduoVue } from "./plugin";
@@ -112,6 +112,7 @@ export * from "./composables/useSidenav";
 export * from "./composables/useSpotlight";
 export * from "./composables/useStepper";
 export * from "./composables/useSuggest";
+export * from "./composables/useSurface";
 export * from "./composables/useTableState";
 export * from "./composables/useTabs";
 export * from "./composables/useTheme";

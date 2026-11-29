@@ -76,7 +76,10 @@ action, and optional `:favicon` sync). Both `"studio"` and `"panel"` offer a
 also configurable via `setThemeDefaults({ PRIMARY_MODE, PRIMARY_LIGHT, PRIMARY_DARK })`
 typed as `ThemeDefaultsInput`). Controlled primary instances emit
 `update:primary` for hover previews and `select:primary` when a swatch is
-chosen; `select:primaryMode`, `select:theme`, `select:neutral`, `select:font`,
+chosen. Studio neutral rosettes preview on hover the same way: uncontrolled
+instances write the theme singleton and restore it on leave, and controlled
+instances emit `update:neutral` for the preview and `select:neutral` on click.
+`select:primaryMode`, `select:theme`, `select:neutral`, `select:font`,
 `select:radius`, `select:motion`, `select:palette`, `copy`, and `reset` report
 explicit commits across controls so app-owned stores can persist only committed
 selections.
@@ -101,9 +104,9 @@ Components are named imports; the plugin does not register them. See the
 
 **Components R–T:** `VdRadioGroup`, `VdRating`, `VdSelect`, `VdSeparator`, `VdSidenav`, `VdSignUp`, `VdSkeleton`, `VdSlider`, `VdSpinner`, `VdSwitch`, `VdTable`, `VdTabs`, `VdThemeCustomizer`, `VdThemeSwitcher`, `VdToast`, `VdToastContainer`, `VdTransition`, `VdTooltip`, `VdTransfer`, `VdTree`, `VdTreeNode`.
 
-**42 composable modules** (module names, not a claim that each exports a same-named function):
+**43 composable modules** (module names, not a claim that each exports a same-named function):
 
-`useAffix.ts`, `useClickOutside.ts`, `useDatepicker.ts`, `useDocSearch.ts`, `useGlobalSearch.ts`, `useDockBrandSpin.ts`, `useDockOrientation.ts`, `useDraggable.ts`, `useDropdown.ts`, `useExpandingCards.ts`, `useFlow.ts`, `useFocusTrap.ts`, `useGlass.ts`, `useGrid.ts`, `useImageBox.ts`, `useKeyboardNav.ts`, `useLazyLoad.ts`, `useLiquidGradient.ts`, `useMorph.ts`, `useMorphBadges.ts`, `useMotion.ts`, `useNavbarGlassScroll.ts`, `useParallax.ts`, `usePopover.ts`, `useRipple.ts`, `useScrollspy.ts`, `useSearch.ts`, `useSidenav.ts`, `useSpotlight.ts`, `useStepper.ts`, `useSuggest.ts`, `useTableState.ts`, `useTabs.ts`, `useTheme.ts`, `useThemeBridge.ts`, `useThemeFavicon.ts`, `useTimeline.ts`, `useTimepicker.ts`, `useToast.ts`, `useTooltips.ts`, `useValidate.ts`, `useWaypoint.ts`.
+`useAffix.ts`, `useClickOutside.ts`, `useDatepicker.ts`, `useDocSearch.ts`, `useGlobalSearch.ts`, `useDockBrandSpin.ts`, `useDockOrientation.ts`, `useDraggable.ts`, `useDropdown.ts`, `useExpandingCards.ts`, `useFlow.ts`, `useFocusTrap.ts`, `useGlass.ts`, `useGrid.ts`, `useImageBox.ts`, `useKeyboardNav.ts`, `useLazyLoad.ts`, `useLiquidGradient.ts`, `useMorph.ts`, `useMorphBadges.ts`, `useMotion.ts`, `useNavbarGlassScroll.ts`, `useParallax.ts`, `usePopover.ts`, `useRipple.ts`, `useScrollspy.ts`, `useSearch.ts`, `useSidenav.ts`, `useSpotlight.ts`, `useStepper.ts`, `useSuggest.ts`, `useSurface.ts`, `useTableState.ts`, `useTabs.ts`, `useTheme.ts`, `useThemeBridge.ts`, `useThemeFavicon.ts`, `useTimeline.ts`, `useTimepicker.ts`, `useToast.ts`, `useTooltips.ts`, `useValidate.ts`, `useWaypoint.ts`.
 
 **Theme functions:** `useThemePreference()`, `useThemeBridge()`, `useThemeFavicon()`, `setThemeDefaults`,
 `getThemeDefaults`, `setDefaultPrimaryMode`, `getDefaultPrimaryMode`, `setFontOptions`, `getFontOptions`, `setStoragePrefix`,

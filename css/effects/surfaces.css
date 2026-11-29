@@ -18,10 +18,16 @@
   color: var(--vd-text-primary, inherit);
 }
 
-/* Fibonacci intensity: pattern-layer opacity/contrast (not blur) */
+/* Fibonacci intensity: pattern-layer opacity/contrast (not blur).
+   Steps are exact powers of φ: 2 = φ^-2, 3 = φ^-1, 5 = φ^0, 8 = φ^0.5, 13 = φ^1. */
+.vd-surface-2 {
+  --vd-surface-intensity: 0.382;
+  --vd-surface-contrast: 0.618;
+}
+
 .vd-surface-3 {
-  --vd-surface-intensity: 0.72;
-  --vd-surface-contrast: 0.85;
+  --vd-surface-intensity: 0.618;
+  --vd-surface-contrast: 0.786;
 }
 
 .vd-surface-5 {
@@ -30,8 +36,13 @@
 }
 
 .vd-surface-8 {
-  --vd-surface-intensity: 1.28;
-  --vd-surface-contrast: 1.18;
+  --vd-surface-intensity: 1.272;
+  --vd-surface-contrast: 1.272;
+}
+
+.vd-surface-13 {
+  --vd-surface-intensity: 1.618;
+  --vd-surface-contrast: 1.382;
 }
 
 /* Mesh — soft radial wash + diagonal micro-stripes over a warm spectrum */
@@ -212,13 +223,236 @@
     auto;
 }
 
+/* Tier A1: Golden Horizon Dual-Focal Field */
+.vd-surface-phi-radial {
+  --vd-surface-base: linear-gradient(
+    var(--vd-golden-angle, 137.508deg),
+    color-mix(in oklab, var(--vd-color-primary, #185adb) 18%, #091929) 0%,
+    color-mix(in oklab, var(--vd-color-primary, #185adb) 26%, #13314f) 38.2%,
+    #184b6e 61.8%,
+    #235d72 100%
+  );
+
+  background:
+    radial-gradient(
+      ellipse 61.8% 38.2% at var(--vd-surface-focal-x, 61.8%) var(--vd-surface-focal-y, 38.2%),
+      rgba(232, 168, 76, calc(0.46 * var(--vd-surface-intensity))),
+      rgba(232, 168, 76, calc(0.14 * var(--vd-surface-intensity))) 38.2%,
+      transparent 61.8%
+    ),
+    radial-gradient(
+      ellipse 38.2% 61.8% at var(--vd-surface-focal-x-alt, 38.2%) var(--vd-surface-focal-y-alt, 61.8%),
+      rgba(56, 189, 248, calc(0.38 * var(--vd-surface-intensity))),
+      transparent 61.8%
+    ),
+    radial-gradient(
+      circle at var(--vd-surface-focal-x, 61.8%) var(--vd-surface-focal-y, 38.2%),
+      rgba(255, 255, 255, calc(0.24 * var(--vd-surface-intensity))) 0%,
+      transparent 23.6%
+    ),
+    radial-gradient(
+      circle at 14.6% 85.4%,
+      rgba(7, 17, 29, calc(0.52 * var(--vd-surface-contrast))) 0%,
+      transparent 55%
+    ),
+    var(--vd-surface-base);
+}
+
+/* Tier A2: Golden Angle Interference Wave Bands */
+.vd-surface-golden-wave {
+  --vd-surface-base: linear-gradient(
+    var(--vd-golden-angle, 137.508deg),
+    #0a2239 0%,
+    color-mix(in oklab, var(--vd-color-primary, #185adb) 24%, #114b5f) 38.2%,
+    #1a746b 61.8%,
+    #248277 100%
+  );
+
+  background:
+    radial-gradient(
+      ellipse 61.8% 61.8% at var(--vd-surface-focal-x, 61.8%) var(--vd-surface-focal-y, 38.2%),
+      rgba(242, 193, 102, calc(0.28 * var(--vd-surface-intensity))),
+      transparent 61.8%
+    ),
+    repeating-linear-gradient(
+      var(--vd-golden-angle, 137.508deg),
+      rgba(255, 255, 255, calc(0.14 * var(--vd-surface-intensity))) 0 13px,
+      rgba(8, 24, 38, calc(0.11 * var(--vd-surface-contrast))) 13px 34px,
+      rgba(125, 226, 209, calc(0.10 * var(--vd-surface-intensity))) 34px 55px
+    ),
+    repeating-linear-gradient(
+      var(--vd-golden-angle-conj, 222.492deg),
+      rgba(255, 255, 255, calc(0.09 * var(--vd-surface-intensity))) 0 21px,
+      rgba(6, 20, 32, calc(0.12 * var(--vd-surface-contrast))) 21px 55px,
+      transparent 55px 89px
+    ),
+    var(--vd-surface-base);
+}
+
+/* Tier A3: Multi-Octave Fibonacci Architectural Grid (13 / 34 / 89px) */
+.vd-surface-fib-lattice {
+  --vd-surface-base: linear-gradient(
+    var(--vd-golden-angle, 137.508deg),
+    #101923 0%,
+    color-mix(in oklab, var(--vd-color-primary, #185adb) 18%, #1a2a3a) 61.8%,
+    #17374b 100%
+  );
+
+  background:
+    radial-gradient(
+      circle at var(--vd-surface-focal-x, 61.8%) var(--vd-surface-focal-y, 38.2%),
+      rgba(96, 165, 250, calc(0.28 * var(--vd-surface-intensity))) 0%,
+      transparent 55%
+    ),
+    linear-gradient(to right, rgba(235, 182, 94, calc(0.22 * var(--vd-surface-intensity))) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(235, 182, 94, calc(0.22 * var(--vd-surface-intensity))) 1px, transparent 1px),
+    linear-gradient(to right, rgba(255, 255, 255, calc(0.12 * var(--vd-surface-intensity))) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, calc(0.12 * var(--vd-surface-intensity))) 1px, transparent 1px),
+    linear-gradient(to right, rgba(148, 197, 248, calc(0.06 * var(--vd-surface-intensity))) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 197, 248, calc(0.06 * var(--vd-surface-intensity))) 1px, transparent 1px),
+    var(--vd-surface-base);
+  background-size: auto, 89px 89px, 89px 89px, 34px 34px, 34px 34px, 13px 13px, 13px 13px, auto;
+  background-position:
+    0 0,
+    var(--vd-surface-focal-x, 61.8%) var(--vd-surface-focal-y, 38.2%),
+    var(--vd-surface-focal-x, 61.8%) var(--vd-surface-focal-y, 38.2%),
+    0 0, 0 0, 0 0, 0 0, 0 0;
+}
+
+/* Tier A4: Conic Golden-Ratio Spectral Refraction */
+.vd-surface-golden-prism {
+  --vd-surface-base: linear-gradient(
+    var(--vd-golden-angle, 137.508deg),
+    #0b1828 0%,
+    color-mix(in oklab, var(--vd-color-primary, #185adb) 26%, #142e4d) 38.2%,
+    #1d4e6b 61.8%,
+    #2d3a4a 100%
+  );
+
+  background:
+    radial-gradient(
+      circle at var(--vd-surface-focal-x, 61.8%) var(--vd-surface-focal-y, 38.2%),
+      rgba(255, 244, 214, calc(0.32 * var(--vd-surface-intensity))) 0%,
+      rgba(224, 159, 62, calc(0.18 * var(--vd-surface-intensity))) 23.6%,
+      transparent 61.8%
+    ),
+    conic-gradient(
+      from var(--vd-golden-angle, 137.508deg) at var(--vd-surface-focal-x, 61.8%) var(--vd-surface-focal-y, 38.2%),
+      rgba(24, 90, 219, calc(0.34 * var(--vd-surface-intensity))) 0deg,
+      rgba(224, 159, 62, calc(0.32 * var(--vd-surface-intensity))) 137.508deg,
+      rgba(20, 148, 138, calc(0.34 * var(--vd-surface-intensity))) 222.492deg,
+      rgba(12, 26, 44, calc(0.42 * var(--vd-surface-contrast))) 307.5deg,
+      rgba(24, 90, 219, calc(0.34 * var(--vd-surface-intensity))) 360deg
+    ),
+    var(--vd-surface-base);
+}
+
+/* Tier B1: Vogel 137.508° Phyllotaxis Seed Field */
+.vd-surface-phyllotaxis {
+  --vd-surface-base: linear-gradient(
+    var(--vd-golden-angle, 137.508deg),
+    #0d241e 0%,
+    color-mix(in oklab, var(--vd-color-primary, #185adb) 16%, #184236) 38.2%,
+    #235b49 61.8%,
+    #2f6b55 100%
+  );
+  --vd-phyllotaxis-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 233 233' width='233' height='233'%3E%3Cg fill='none' stroke='%23F4C86F' stroke-opacity='0.22' stroke-width='0.9'%3E%3Ccircle cx='144' cy='89' r='13'/%3E%3Ccircle cx='144' cy='89' r='21'/%3E%3Ccircle cx='144' cy='89' r='34'/%3E%3Ccircle cx='144' cy='89' r='55'/%3E%3Ccircle cx='144' cy='89' r='89'/%3E%3Ccircle cx='144' cy='89' r='144'/%3E%3C/g%3E%3Cg fill='%23F7D488' fill-opacity='0.42'%3E%3Ccircle cx='144' cy='89' r='2.5'/%3E%3Ccircle cx='138.1' cy='94.4' r='2.2'/%3E%3Ccircle cx='145.4' cy='77.8' r='2.2'/%3E%3Ccircle cx='154.2' cy='97.8' r='2.3'/%3E%3Ccircle cx='128.4' cy='85.1' r='2.3'/%3E%3Ccircle cx='157.8' cy='76.1' r='2.4'/%3E%3Ccircle cx='138.8' cy='109.4' r='2.4'/%3E%3Ccircle cx='127.6' cy='71.8' r='2.5'/%3E%3Ccircle cx='168.4' cy='93.2' r='2.5'/%3E%3Ccircle cx='120.2' cy='99.6' r='2.5'/%3E%3Ccircle cx='152.1' cy='61.7' r='2.6'/%3E%3Ccircle cx='156.9' cy='115.2' r='2.6'/%3E%3Ccircle cx='114.8' cy='78.4' r='2.6'/%3E%3Ccircle cx='175.6' cy='74.8' r='2.7'/%3E%3Ccircle cx='131.5' cy='122.4' r='2.7'/%3E%3Ccircle cx='133.9' cy='55.9' r='2.7'/%3E%3Ccircle cx='178.9' cy='107.6' r='2.8'/%3E%3Ccircle cx='106.5' cy='96.8' r='2.8'/%3E%3Ccircle cx='167.7' cy='54.1' r='2.8'/%3E%3Ccircle cx='149.7' cy='131.6' r='2.9'/%3E%3Ccircle cx='112.1' cy='60.8' r='2.9'/%3E%3Ccircle cx='191.2' cy='86.7' r='2.9'/%3E%3Ccircle cx='115.9' cy='118.9' r='3'/%3E%3Ccircle cx='146.9' cy='40.8' r='3'/%3E%3Ccircle cx='174.1' cy='128.5' r='3'/%3E%3Ccircle cx='96.8' cy='79.5' r='3'/%3E%3Ccircle cx='188.6' cy='61.9' r='3.1'/%3E%3Ccircle cx='130.1' cy='141.7' r='3.1'/%3E%3Ccircle cx='122.8' cy='41.2' r='3.1'/%3E%3Ccircle cx='197.8' cy='111.4' r='3.1'/%3E%3Ccircle cx='95.4' cy='108.6' r='3.2'/%3E%3Ccircle cx='171.2' cy='36.4' r='3.2'/%3E%3Ccircle cx='161.4' cy='147.8' r='3.2'/%3E%3Ccircle cx='96.2' cy='56.2' r='3.2'/%3E%3Ccircle cx='208.5' cy='79.4' r='3.3'/%3E%3Ccircle cx='107.4' cy='137.2' r='3.3'/%3E%3Ccircle cx='141.6' cy='22.5' r='3.3'/%3E%3Ccircle cx='191.4' cy='137.8' r='3.3'/%3E%3Ccircle cx='79.8' cy='87.8' r='3.4'/%3E%3Ccircle cx='197.4' cy='45.2' r='3.4'/%3E%3Ccircle cx='138.5' cy='161.2' r='3.4'/%3E%3Ccircle cx='106.8' cy='31.4' r='3.4'/%3E%3Ccircle cx='215.4' cy='107.8' r='3.5'/%3E%3Ccircle cx='85.2' cy='126.4' r='3.5'/%3E%3Ccircle cx='169.8' cy='17.8' r='3.5'/%3E%3Ccircle cx='176.2' cy='161.8' r='3.5'/%3E%3Ccircle cx='77.2' cy='60.4' r='3.6'/%3E%3Ccircle cx='222.8' cy='67.2' r='3.6'/%3E%3Ccircle cx='113.4' cy='158.6' r='3.6'/%3E%3C/g%3E%3C/svg%3E");
+
+  background-image:
+    radial-gradient(
+      circle at var(--vd-surface-focal-x, 61.8%) var(--vd-surface-focal-y, 38.2%),
+      rgba(235, 184, 88, calc(0.32 * var(--vd-surface-intensity))) 0%,
+      transparent 55%
+    ),
+    var(--vd-phyllotaxis-svg),
+    var(--vd-surface-base);
+  background-size: auto, 233px 233px, auto;
+  background-position: 0 0, center center, 0 0;
+}
+
+/* Tier B2: Golden Subdivision & Logarithmic φ-Spiral Plate */
+.vd-surface-spiral {
+  --vd-surface-base: linear-gradient(
+    var(--vd-golden-angle, 137.508deg),
+    #0b1d30 0%,
+    color-mix(in oklab, var(--vd-color-primary, #185adb) 22%, #132f4c) 38.2%,
+    #1b4366 61.8%,
+    #16344d 100%
+  );
+  --vd-spiral-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 610 377' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='none' stroke='%23FFFFFF' stroke-opacity='0.16' stroke-width='1'%3E%3Crect x='0' y='0' width='377' height='377'/%3E%3Crect x='377' y='0' width='233' height='233'/%3E%3Crect x='466' y='233' width='144' height='144'/%3E%3Crect x='377' y='288' width='89' height='89'/%3E%3Crect x='377' y='233' width='55' height='55'/%3E%3Crect x='432' y='233' width='34' height='34'/%3E%3Crect x='445' y='267' width='21' height='21'/%3E%3Crect x='432' y='275' width='13' height='13'/%3E%3C/g%3E%3Cpath d='M 0 377 A 377 377 0 0 1 377 0 A 233 233 0 0 1 610 233 A 144 144 0 0 1 466 377 A 89 89 0 0 1 377 288 A 55 55 0 0 1 432 233 A 34 34 0 0 1 466 267 A 21 21 0 0 1 445 288 A 13 13 0 0 1 432 275' fill='none' stroke='%23E5A93B' stroke-opacity='0.62' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='438' cy='272' r='4' fill='%23E5A93B' fill-opacity='0.85'/%3E%3C/svg%3E");
+
+  background-image:
+    radial-gradient(
+      circle at 71.8% 72.1%,
+      rgba(229, 169, 59, calc(0.32 * var(--vd-surface-intensity))) 0%,
+      transparent 45%
+    ),
+    var(--vd-spiral-svg),
+    var(--vd-surface-base);
+  background-size: auto, cover, auto;
+  background-position: 0 0, center center, 0 0;
+}
+
+/* Tier B3: Logarithmic Inflow Streamlines (16.18° Pitch) */
+.vd-surface-vortex {
+  --vd-surface-base: linear-gradient(
+    var(--vd-golden-angle, 137.508deg),
+    #071726 0%,
+    color-mix(in oklab, var(--vd-color-primary, #185adb) 20%, #0f3152) 38.2%,
+    #184e77 61.8%,
+    #1e6091 100%
+  );
+  --vd-vortex-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 370' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='none' stroke='%23BAE6FD' stroke-opacity='0.2' stroke-width='1' stroke-dasharray='4 4'%3E%3Ccircle cx='371' cy='141' r='21'/%3E%3Ccircle cx='371' cy='141' r='34'/%3E%3Ccircle cx='371' cy='141' r='55'/%3E%3Ccircle cx='371' cy='141' r='89'/%3E%3Ccircle cx='371' cy='141' r='144'/%3E%3Ccircle cx='371' cy='141' r='233'/%3E%3C/g%3E%3Cg fill='none' stroke='%23FFFFFF' stroke-opacity='0.34' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M 392 141 C 396 168 368 192 336 185 C 288 175 268 118 292 72 C 328 4 425 -8 492 42'/%3E%3Cpath d='M 350 141 C 346 114 374 90 406 97 C 454 107 474 164 450 210 C 414 278 317 290 250 240'/%3E%3Cpath d='M 371 162 C 344 166 320 138 327 106 C 337 58 394 38 440 62 C 508 98 520 195 470 262'/%3E%3Cpath d='M 371 120 C 398 116 422 144 415 176 C 405 224 348 244 302 220 C 234 184 222 87 272 20'/%3E%3C/g%3E%3Ccircle cx='371' cy='141' r='8' fill='none' stroke='%23F2B84B' stroke-opacity='0.75' stroke-width='2'/%3E%3C/svg%3E");
+
+  background-image:
+    radial-gradient(
+      circle at var(--vd-surface-focal-x, 61.8%) var(--vd-surface-focal-y, 38.2%),
+      rgba(125, 211, 252, calc(0.34 * var(--vd-surface-intensity))) 0%,
+      transparent 55%
+    ),
+    var(--vd-vortex-svg),
+    var(--vd-surface-base);
+  background-size: auto, cover, auto;
+}
+
+/* Tier B4: Submerged Golden-Ratio Optical Caustics */
+.vd-surface-caustic {
+  --vd-surface-base: linear-gradient(
+    var(--vd-golden-angle, 137.508deg),
+    #051c24 0%,
+    color-mix(in oklab, var(--vd-color-primary, #185adb) 16%, #0b4f6c) 38.2%,
+    #117a8b 61.8%,
+    #1b9aaa 100%
+  );
+  --vd-caustic-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 144 89' width='144' height='89'%3E%3Cg fill='none' stroke='%23E0F2FE' stroke-opacity='0.24' stroke-width='1.2'%3E%3Cpath d='M0 21 Q 36 0 72 21 T 144 21'/%3E%3Cpath d='M0 55 Q 36 34 72 55 T 144 55'/%3E%3Cpath d='M0 76 Q 36 97 72 76 T 144 76'/%3E%3C/g%3E%3Cg fill='none' stroke='%23FDE68A' stroke-opacity='0.22' stroke-width='1'%3E%3Cpath d='M0 34 Q 36 68 72 34 T 144 34'/%3E%3Cpath d='M0 68 Q 36 34 72 68 T 144 68'/%3E%3C/g%3E%3C/svg%3E");
+
+  background-image:
+    radial-gradient(
+      ellipse 61.8% 50% at var(--vd-surface-focal-x, 61.8%) var(--vd-surface-focal-y, 38.2%),
+      rgba(165, 243, 252, calc(0.38 * var(--vd-surface-intensity))) 0%,
+      rgba(253, 230, 138, calc(0.16 * var(--vd-surface-intensity))) 38.2%,
+      transparent 61.8%
+    ),
+    var(--vd-caustic-svg),
+    var(--vd-surface-base);
+  background-size: auto, 144px 89px, auto;
+}
+
 @media (prefers-reduced-transparency: reduce) {
   .vd-surface-mesh,
   .vd-surface-stripe,
   .vd-surface-noise,
   .vd-surface-aurora,
   .vd-surface-dots,
-  .vd-surface-grid {
+  .vd-surface-grid,
+  .vd-surface-phi-radial,
+  .vd-surface-golden-wave,
+  .vd-surface-fib-lattice,
+  .vd-surface-golden-prism,
+  .vd-surface-phyllotaxis,
+  .vd-surface-spiral,
+  .vd-surface-vortex,
+  .vd-surface-caustic {
     --vd-surface-intensity: 0.55;
     --vd-surface-contrast: 0.7;
   }
@@ -226,6 +460,6 @@
 
 @media (prefers-contrast: more) {
   .vd-surface {
-    --vd-surface-contrast: 1.35;
+    --vd-surface-contrast: 1.382;
   }
 }
