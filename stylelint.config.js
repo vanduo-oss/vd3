@@ -25,7 +25,6 @@ export default {
     'number-max-precision': null,
 
     // Declaration blocks
-    'declaration-block-single-line-max-declarations': null,
     'declaration-block-no-redundant-longhand-properties': null,
 
     // Fonts
