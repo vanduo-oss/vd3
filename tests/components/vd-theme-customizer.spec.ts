@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import VdThemeCustomizer from "../../src/components/VdThemeCustomizer.vue";
+import { setMotion } from "../../src/composables/useMotion";
 import {
   FONT_OPTIONS,
   PRIMARY_COLORS,
@@ -939,48 +940,82 @@ describe("VdThemeCustomizer studio variant (Full & Compact + Unified/Split)", ()
     expect(studio()!.classList.contains("is-open")).toBe(false);
   });
 
-  it("morphs one single surface on a continuous rAF timeline and settles into phase-morphed", async () => {
-    let now = 0;
-    const frames: FrameRequestCallback[] = [];
-    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
-      frames.push(cb);
-      return frames.length;
-    });
-    vi.stubGlobal("cancelAnimationFrame", () => undefined);
-    const flush = (ms: number): void => {
-      now += ms;
-      const pending = frames.splice(0);
-      pending.forEach((cb) => cb(now));
+  it("drives surface + backdrop on one WAAPI timeline across all 5 sequences and Fibonacci speeds", async () => {
+    interface FakeAnim {
+      el: Element;
+      keyframes: Keyframe[];
+      options: KeyframeAnimationOptions;
+      playState: AnimationPlayState;
+      reversed: number;
+      cancelled: boolean;
+      finished: Promise<Animation>;
+      resolve: () => void;
+      reverse: () => void;
+      cancel: () => void;
+    }
+    const anims: FakeAnim[] = [];
+    const origAnimate = Element.prototype.animate;
+    Element.prototype.animate = function (
+      keyframes: Keyframe[] | PropertyIndexedKeyframes | null,
+      options?: number | KeyframeAnimationOptions,
+    ): Animation {
+      let resolve!: () => void;
+      const finished = new Promise<Animation>((r) => {
+        resolve = () => {
+          rec.playState = "finished";
+          r(rec as unknown as Animation);
+        };
+      });
+      const rec: FakeAnim = {
+        el: this,
+        keyframes: (keyframes as Keyframe[]) ?? [],
+        options: typeof options === "object" ? options : { duration: options },
+        playState: "running",
+        reversed: 0,
+        cancelled: false,
+        finished,
+        resolve,
+        reverse() {
+          rec.reversed += 1;
+        },
+        cancel() {
+          rec.cancelled = true;
+          rec.playState = "idle";
+        },
+      };
+      anims.push(rec);
+      return rec as unknown as Animation;
     };
 
     try {
-      const w = mountCustomizer({ variant: "studio", direction: "down" });
-      await openViaTrigger(w);
+      const sequences = ["spring", "scale", "hinge", "wipe", "rise"] as const;
+      for (const seq of sequences) {
+        anims.length = 0;
+        const w = mountCustomizer({
+          variant: "studio",
+          direction: "down",
+          studioMotion: seq,
+          studioMotionSpeed: 3,
+        });
+        await openViaTrigger(w);
 
-      const surface = q(".vd-tc-studio-surface") as HTMLElement;
-      expect(document.querySelectorAll(".vd-tc-studio-surface").length).toBe(1);
-      expect(surface.classList.contains("is-animating")).toBe(true);
-      expect(studio()!.classList.contains("phase-unfolding")).toBe(true);
-      // Line phase: thin line tucked behind the dock, content hidden, dock-themed
-      expect(surface.style.transform).toBe("");
-      expect(surface.style.getPropertyValue("--tc-studio-mix")).toBe("0.000");
-      expect(Number((q(".tc-studio-inner") as HTMLElement).style.opacity)).toBe(
-        0,
-      );
+        expect(studio()!.classList.contains(`motion-${seq}`)).toBe(true);
+        expect(studio()!.classList.contains("phase-unfolding")).toBe(true);
+        // Surface + backdrop run on the exact same scaled duration (3x).
+        expect(anims.length).toBe(2);
+        expect(anims[0]!.options.duration).toBe(anims[1]!.options.duration);
 
-      flush(16);
-      flush(1500);
-      await nextTick();
+        anims.forEach((a) => a.resolve());
+        await Promise.resolve();
+        await nextTick();
+        await nextTick();
+        expect(studio()!.classList.contains("phase-morphed")).toBe(true);
 
-      expect(surface.classList.contains("is-animating")).toBe(false);
-      expect(surface.getAttribute("style") ?? "").not.toContain(
-        "--tc-studio-mix",
-      );
-      expect(studio()!.classList.contains("phase-morphed")).toBe(true);
-
-      w.unmount();
+        w.unmount();
+        wrapper = null;
+      }
     } finally {
-      vi.unstubAllGlobals();
+      Element.prototype.animate = origAnimate;
     }
   });
 
@@ -1126,6 +1161,33 @@ describe("VdThemeCustomizer studio variant (Full & Compact + Unified/Split)", ()
       // trigger.right - 1184 = 1300 - 1184 = 116
       expect(studioEl.style.getPropertyValue("--tc-surface-left")).toBe(
         "116.00px",
+      );
+
+      // 4. Bottom horizontal dock: Compact -> Full stays 12px above bar.top
+      await wrapper.setProps({
+        studioAlign: "dock-end",
+        studioSize: "compact",
+      });
+      await nextTick();
+      barRect = makeRect(80, 810, 1280, 70); // top = 810, right = 1360
+      triggerRect = makeRect(1300, 825, 40, 40);
+      let surfaceHeight = 420;
+      vi.spyOn(surfaceEl, "getBoundingClientRect").mockImplementation(() =>
+        makeRect(0, 0, isFull() ? 1184 : 448, surfaceHeight),
+      );
+      const isFull = () => studioEl.classList.contains("size-full");
+      window.dispatchEvent(new Event("resize"));
+      await nextTick();
+      expect(studioEl.classList.contains("fan-up")).toBe(true);
+      expect(studioEl.style.getPropertyValue("--tc-surface-top")).toBe(
+        "378.00px",
+      );
+
+      surfaceHeight = 680;
+      q('[data-studio-size="full"]')!.click();
+      await nextTick();
+      expect(studioEl.style.getPropertyValue("--tc-surface-top")).toBe(
+        "118.00px",
       );
     } finally {
       Object.defineProperty(window, "innerWidth", {
@@ -1275,37 +1337,190 @@ describe("VdThemeCustomizer studio variant (Full & Compact + Unified/Split)", ()
     await nextTick();
   });
 
-  it("folds the studio surface through the closing ease", async () => {
-    let now = 0;
-    const frames: FrameRequestCallback[] = [];
-    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
-      frames.push(cb);
-      return frames.length;
-    });
-    vi.stubGlobal("cancelAnimationFrame", () => undefined);
-    const flush = (ms: number): void => {
-      now += ms;
-      const pending = frames.splice(0);
-      pending.forEach((cb) => cb(now));
+  it("reverses mid-flight on interrupt and closes cleanly into phase-closed", async () => {
+    setMotion("auto");
+    const anims: {
+      playState: AnimationPlayState;
+      reversed: number;
+      finished: Promise<Animation>;
+      resolve: () => void;
+      reverse: () => void;
+      cancel: () => void;
+    }[] = [];
+    const origAnimate = Element.prototype.animate;
+    Element.prototype.animate = function (): Animation {
+      let resolve!: () => void;
+      const finished = new Promise<Animation>((r) => {
+        resolve = () => {
+          rec.playState = "finished";
+          r(rec as unknown as Animation);
+        };
+      });
+      const rec = {
+        playState: "running" as AnimationPlayState,
+        reversed: 0,
+        finished,
+        resolve,
+        reverse() {
+          rec.reversed += 1;
+        },
+        cancel() {
+          rec.playState = "idle";
+        },
+      };
+      anims.push(rec);
+      return rec as unknown as Animation;
     };
 
     try {
       const w = mountCustomizer({ variant: "studio", direction: "down" });
       await openViaTrigger(w);
-      flush(16);
-      flush(1500);
-      await nextTick();
-      expect(studio()!.classList.contains("phase-morphed")).toBe(true);
+      expect(studio()!.classList.contains("phase-unfolding")).toBe(true);
+      expect(anims.length).toBe(2);
 
-      q("[data-studio-close]")!.click();
-      flush(16);
-      flush(500);
+      // Interrupt mid-open -> reverses existing tracks in place instead of spawning new ones.
+      await w.get(".vd-theme-customizer-trigger").trigger("click");
+      expect(studio()!.classList.contains("phase-closing")).toBe(true);
+      expect(anims.length).toBe(2);
+      expect(anims[0]!.reversed).toBe(1);
+
+      anims.forEach((a) => a.resolve());
+      await Promise.resolve();
+      await nextTick();
       await nextTick();
       expect(studio()!.classList.contains("phase-closed")).toBe(true);
       w.unmount();
       wrapper = null;
     } finally {
-      vi.unstubAllGlobals();
+      Element.prototype.animate = origAnimate;
+    }
+  });
+
+  it("supports title, studioGlass, dual-weight swatches trigger, and persistStudioSize", async () => {
+    localStorage.clear();
+    const w1 = mountCustomizer({
+      variant: "studio",
+      title: "Brand Customizer",
+      studioGlass: "oola-smoke",
+      persistStudioSize: true,
+    });
+    const studioEl = studio()!;
+    expect(studioEl.getAttribute("aria-label")).toBe("Brand Customizer");
+    expect(q(".tc-studio-title")!.textContent).toBe("Brand Customizer");
+    expect(studioEl.classList.contains("glass-oola-smoke")).toBe(true);
+    expect(
+      w1.find(".vd-theme-customizer-trigger i.ph.ph-swatches").exists(),
+    ).toBe(true);
+    expect(
+      w1.find(".vd-theme-customizer-trigger i.ph-fill.ph-swatches").exists(),
+    ).toBe(true);
+
+    const css = readFileSync(
+      resolve(process.cwd(), "css", "components", "theme-customizer.css"),
+      "utf8",
+    );
+    expect(css).toMatch(
+      /:root\[data-primary="black"\]\s+\.vd-theme-customizer-studio\.glass-oola-smoke[\s\S]*?--vd-text-on-primary:\s*#090b10/,
+    );
+
+    q('[data-studio-size="compact"]')!.click();
+    await nextTick();
+    expect(localStorage.getItem("vanduo-studio-size")).toBe("compact");
+    w1.unmount();
+    wrapper = null;
+
+    // Remounting with persistStudioSize restores "compact" from localStorage.
+    const w2 = mountCustomizer({
+      variant: "studio",
+      persistStudioSize: true,
+    });
+    await nextTick();
+    expect(studio()!.getAttribute("aria-label")).toBe("Theme Customizer");
+    expect(studio()!.classList.contains("size-compact")).toBe(true);
+    w2.unmount();
+    wrapper = null;
+  });
+
+  it("animates Full <-> Compact transitions using the active studioMotion and studioMotionSpeed", async () => {
+    setMotion("auto");
+    const anims: {
+      el: Element;
+      options: KeyframeAnimationOptions;
+      finished: Promise<Animation>;
+      resolve: () => void;
+      cancel: () => void;
+    }[] = [];
+    const origAnimate = Element.prototype.animate;
+    Element.prototype.animate = function (
+      _kf: Keyframe[] | PropertyIndexedKeyframes | null,
+      options?: number | KeyframeAnimationOptions,
+    ): Animation {
+      let resolve!: () => void;
+      const finished = new Promise<Animation>((r) => {
+        resolve = () => r(rec as unknown as Animation);
+      });
+      const rec = {
+        el: this,
+        options: typeof options === "object" ? options : { duration: options },
+        finished,
+        resolve,
+        cancel() {},
+      };
+      anims.push(rec);
+      return rec as unknown as Animation;
+    };
+
+    const origRect = HTMLElement.prototype.getBoundingClientRect;
+    HTMLElement.prototype.getBoundingClientRect = function (): DOMRect {
+      if (this.classList?.contains("vd-tc-studio-surface")) {
+        const full = studio()!.classList.contains("size-full");
+        const w = full ? 1184 : 448;
+        const h = full ? 680 : 420;
+        return {
+          x: 0,
+          y: 0,
+          left: 0,
+          top: 0,
+          width: w,
+          height: h,
+          right: w,
+          bottom: h,
+          toJSON: () => ({}),
+        } as DOMRect;
+      }
+      return origRect.call(this);
+    };
+
+    try {
+      const w = mountCustomizer({
+        variant: "studio",
+        studioMotion: "spring",
+        studioMotionSpeed: 2,
+      });
+      await openViaTrigger(w);
+      anims.forEach((a) => a.resolve());
+      await Promise.resolve();
+      await nextTick();
+      await nextTick();
+      anims.length = 0;
+
+      q('[data-studio-size="compact"]')!.click();
+      await nextTick();
+      await nextTick();
+
+      // Surface + body + backdrop tracks, scaled by 2x (440 * 2 = 880ms for spring)
+      expect(anims.length).toBeGreaterThanOrEqual(2);
+      expect(anims[0]!.options.duration).toBe(880);
+      expect(String(anims[0]!.options.easing)).toContain("linear(");
+
+      anims.forEach((a) => a.resolve());
+      await Promise.resolve();
+      await nextTick();
+      w.unmount();
+      wrapper = null;
+    } finally {
+      Element.prototype.animate = origAnimate;
+      HTMLElement.prototype.getBoundingClientRect = origRect;
     }
   });
 });

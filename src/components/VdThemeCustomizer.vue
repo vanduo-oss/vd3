@@ -11,6 +11,7 @@ import {
 import {
   useThemePreference,
   getFontOptions,
+  getStoragePrefix,
   getThemeDefaults,
   setFontOptions,
   NEUTRAL_COLORS,
@@ -31,6 +32,9 @@ import {
 import type {
   StudioAlign,
   StudioCustomizerSize,
+  StudioGlass,
+  StudioMotion,
+  StudioMotionSpeed,
   SwatchFanDirection,
   SwatchFanDirectionOption,
   ThemeCustomizerVariant,
@@ -42,11 +46,13 @@ import type {
  * Presentations (`variant`):
  * - `panel`: classic 320px slide-in/dropdown editor.
  * - `swatches`: hinged primary-only radial fan for compact chrome.
- * - `studio`: smooth host-bar clone unfold into Theme Studio (`full` XL modal
+ * - `studio`: frosted glass Theme Customizer modal (`full` XL layout
  *   with twin 360-degree swatch-blade rosettes + visual mini-demos, or
  *   `compact` twin-ring card).
  */
 interface Props {
+  /** Header title and accessible dialog label in `variant="studio"` (default `"Theme Customizer"`). */
+  title?: string;
   /** Render the palette-selection switch (Open Color / Fibonacci). */
   showPalette?: boolean;
   /** Render the font-family selector. */
@@ -61,8 +67,18 @@ interface Props {
   variant?: ThemeCustomizerVariant;
   /** Initial / controlled size mode for `variant="studio"` (`full` default, or `compact`). */
   studioSize?: StudioCustomizerSize;
+  /** Persist `Full` / `Compact` `studioSize` selection in `localStorage` (`false` default). */
+  persistStudioSize?: boolean;
+  /** Optional custom `localStorage` key for `persistStudioSize` (defaults to `${getStoragePrefix()}studio-size`). */
+  studioSizeStorageKey?: string;
   /** Alignment of `variant="studio"` along the host dock/navbar axis (`dock-end` default, `center`, or `trigger`). */
   studioAlign?: StudioAlign;
+  /** Open/close motion sequence for `variant="studio"` (`spring` default). */
+  studioMotion?: StudioMotion;
+  /** Fibonacci duration multiplier for `variant="studio"` open/close motion (`1` default; `1 | 2 | 3 | 5`). */
+  studioMotionSpeed?: StudioMotionSpeed;
+  /** Surface glass preset for `variant="studio"` (`oola-frost` default). */
+  studioGlass?: StudioGlass;
   /** Render the `Light | Dark | System` color scheme switcher in `variant="studio"`. */
   showScheme?: boolean;
   /** Optional controlled color scheme (`light` | `dark` | `system`). */
@@ -90,13 +106,19 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
+  title: "Theme Customizer",
   showPalette: true,
   showFont: true,
   showMotion: true,
   showPrimaryMode: true,
   variant: "panel",
   studioSize: "full",
+  persistStudioSize: false,
+  studioSizeStorageKey: "",
   studioAlign: "dock-end",
+  studioMotion: "spring",
+  studioMotionSpeed: 1,
+  studioGlass: "oola-frost",
   showScheme: true,
   theme: undefined,
   copyable: true,
@@ -137,27 +159,84 @@ const scopeState = themeEngine.primaryScope;
 const { reduced: reducedMotion, off: motionOff } = useReducedMotion();
 const fontList = computed(() => props.fonts ?? getFontOptions());
 
-const localStudioSize = ref<StudioCustomizerSize>(props.studioSize);
-watch(
-  () => props.studioSize,
-  (next) => {
-    localStudioSize.value = next;
-  },
+const resolvedStudioSizeKey = computed(
+  () => props.studioSizeStorageKey || `${getStoragePrefix()}studio-size`,
+);
+
+const readStoredStudioSize = (): StudioCustomizerSize | null => {
+  if (!props.persistStudioSize || typeof localStorage === "undefined") {
+    return null;
+  }
+  try {
+    const raw = localStorage.getItem(resolvedStudioSizeKey.value);
+    return raw === "full" || raw === "compact" ? raw : null;
+  } catch {
+    return null;
+  }
+};
+
+const writeStoredStudioSize = (size: StudioCustomizerSize): void => {
+  if (!props.persistStudioSize || typeof localStorage === "undefined") return;
+  try {
+    localStorage.setItem(resolvedStudioSizeKey.value, size);
+  } catch {
+    /* ignore quota / private mode */
+  }
+};
+
+const initialStoredSize = readStoredStudioSize();
+const localStudioSize = ref<StudioCustomizerSize>(
+  initialStoredSize ?? props.studioSize,
 );
 const isFullStudio = computed(() => localStudioSize.value === "full");
 
-const setStudioSize = (size: StudioCustomizerSize): void => {
+const applyStudioSize = (
+  size: StudioCustomizerSize,
+  userInitiated: boolean,
+): void => {
   if (localStudioSize.value === size) return;
-  if (morphRaf !== null && isOpen.value) {
+  const wasFull = localStudioSize.value === "full";
+  const canAnimateResize =
+    isOpen.value &&
+    !reducedMotion.value &&
+    !motionOff.value &&
+    typeof studioSurfaceRef.value?.animate === "function";
+
+  if (
+    (studioAnims.length > 0 || studioResizeAnims.length > 0) &&
+    isOpen.value
+  ) {
     cancelStudioAnimations();
-    morphU = 1;
-    morphGeom = null;
     studioPhase.value = "morphed";
   }
+
+  const fromRect = canAnimateResize
+    ? (studioSurfaceRef.value?.getBoundingClientRect() ?? null)
+    : null;
+
   localStudioSize.value = size;
-  emit("update:studioSize", size);
+  if (userInitiated) {
+    writeStoredStudioSize(size);
+    emit("update:studioSize", size);
+  }
   positionStudio();
-  void nextTick(() => positionStudio());
+  void nextTick(() => {
+    positionStudio();
+    if (fromRect && isOpen.value) {
+      playStudioSizeMorph(fromRect, wasFull, size === "full");
+    }
+  });
+};
+
+watch(
+  () => props.studioSize,
+  (next) => {
+    applyStudioSize(next, false);
+  },
+);
+
+const setStudioSize = (size: StudioCustomizerSize): void => {
+  applyStudioSize(size, true);
 };
 
 const sameFontCatalog = (fonts: readonly FontDef[]): boolean => {
@@ -207,7 +286,6 @@ const isOpen = ref(false);
 const panelRef = ref<HTMLElement | null>(null);
 const fanRef = ref<HTMLElement | null>(null);
 const studioRef = ref<HTMLElement | null>(null);
-const studioInnerRef = ref<HTMLElement | null>(null);
 const studioSurfaceRef = ref<HTMLElement | null>(null);
 const sliderTrackRef = ref<HTMLElement | null>(null);
 const triggerRef = ref<HTMLElement | null>(null);
@@ -621,63 +699,39 @@ const fanItemStyle = (index: number): Record<string, string | number> => {
   };
 };
 
-// ── Studio Unfold Variant (single glass surface, continuous smooth rAF glide) ──
+// ── Studio Variant (compositor WAAPI motion + Oola glass presets) ──
 
 type StudioAnimPhase = "closed" | "unfolding" | "morphed" | "closing";
 
-/** Fibonacci durations: silky single-curve glide out from the dock edge, crisp fold back. */
-const STUDIO_UNFOLD_MS = 610;
-const STUDIO_FOLD_MS = 377;
 /** Gap between the host dock edge and the Studio surface. */
 const STUDIO_DOCK_GAP = 12;
 
 const studioPhase = ref<StudioAnimPhase>("closed");
 const surfaceLeft = ref(VIEWPORT_GAP);
 const surfaceTop = ref(VIEWPORT_GAP);
+const surfaceMaxW = ref<number | null>(null);
+const surfaceMaxH = ref<number | null>(null);
 
-let morphRaf: number | null = null;
-let morphU = 0;
-let morphGeom: UnfoldGeometry | null = null;
+let studioAnims: Animation[] = [];
+let studioResizeAnims: Animation[] = [];
+let studioAnimTarget: 0 | 1 = 0;
+let studioAnimToken = 0;
+let studioResizeToken = 0;
 
-const easeInOutCubic = (x: number): number =>
-  x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-const smoothstep = (a: number, b: number, x: number): number => {
-  const t = clamp((x - a) / (b - a), 0, 1);
-  return t * t * (3 - 2 * t);
+const cancelWaapi = (): void => {
+  for (const a of studioAnims) a.cancel();
+  studioAnims = [];
 };
-const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 
-const clearMorphStyles = (): void => {
-  const surface = studioSurfaceRef.value;
-  const inner = studioInnerRef.value;
-  if (surface) {
-    surface.classList.remove("is-animating");
-    for (const prop of [
-      "left",
-      "top",
-      "width",
-      "height",
-      "transform",
-      "transform-origin",
-      "border-radius",
-      "opacity",
-      "--tc-surface-inner-w",
-      "--tc-studio-mix",
-      "--tc-dock-bg",
-      "--tc-dock-border",
-    ]) {
-      surface.style.removeProperty(prop);
-    }
-  }
-  if (inner) inner.style.removeProperty("opacity");
+const cancelResizeWaapi = (): void => {
+  for (const a of studioResizeAnims) a.cancel();
+  studioResizeAnims = [];
 };
 
 const cancelStudioAnimations = (): void => {
-  if (morphRaf !== null) {
-    cancelAnimationFrame(morphRaf);
-    morphRaf = null;
-  }
-  clearMorphStyles();
+  cancelWaapi();
+  cancelResizeWaapi();
+  studioSurfaceRef.value?.style.removeProperty("transform-origin");
 };
 
 /** Host dock/navbar the trigger lives in (falls back to the trigger itself). */
@@ -699,8 +753,13 @@ const studioAnchor = (): { bar: DOMRect | null; trigger: DOMRect } | null => {
 
 /** Position `.vd-tc-studio-surface` flush against the dock edge and aligned to its trigger-side ending line. */
 const positionStudio = (): void => {
-  // Inline morph geometry would corrupt the measured resting size mid-flight.
-  if (morphRaf !== null) return;
+  // Suspend repositioning while WAAPI entrance/exit or resize morph is actively in-flight.
+  if (
+    studioAnims.some((a) => a.playState === "running") ||
+    studioResizeAnims.some((a) => a.playState === "running")
+  ) {
+    return;
+  }
   const anchor = studioAnchor();
   if (!anchor) return;
   const { bar, trigger: rect } = anchor;
@@ -713,7 +772,33 @@ const positionStudio = (): void => {
   const vw = window.innerWidth || 1280;
   const vh = window.innerHeight || 800;
   const surfaceEl = studioSurfaceRef.value;
+  const studioEl = studioRef.value;
   const full = isFullStudio.value;
+
+  // Edge reference: the whole dock bar when available, otherwise the trigger.
+  const edge = bar ?? rect;
+
+  // Available viewport budget on the open side of the host dock so the panel
+  // never collides with or floats away from a top, bottom, left, or right dock.
+  const availW =
+    dir === "left"
+      ? Math.max(280, edge.left - STUDIO_DOCK_GAP - VIEWPORT_GAP)
+      : dir === "right"
+        ? Math.max(280, vw - edge.right - STUDIO_DOCK_GAP - VIEWPORT_GAP)
+        : Math.max(280, vw - VIEWPORT_GAP * 2);
+  const availH =
+    dir === "up"
+      ? Math.max(240, edge.top - STUDIO_DOCK_GAP - VIEWPORT_GAP)
+      : dir === "down"
+        ? Math.max(240, vh - edge.bottom - STUDIO_DOCK_GAP - VIEWPORT_GAP)
+        : Math.max(240, vh - VIEWPORT_GAP * 2);
+
+  surfaceMaxW.value = availW;
+  surfaceMaxH.value = availH;
+  if (studioEl) {
+    studioEl.style.setProperty("--tc-surface-max-w", `${availW.toFixed(1)}px`);
+    studioEl.style.setProperty("--tc-surface-max-h", `${availH.toFixed(1)}px`);
+  }
 
   // CSS sizes the surface in rem (`74rem` / `28rem`), so mirror that scale here.
   const rem =
@@ -721,18 +806,18 @@ const positionStudio = (): void => {
     16;
   const targetWidth = Math.min(
     (full ? STUDIO_FULL_WIDTH_REM : STUDIO_COMPACT_WIDTH_REM) * rem,
-    vw - VIEWPORT_GAP * 2,
+    availW,
   );
   const rectHeight = surfaceEl?.getBoundingClientRect().height ?? 0;
   const rawHeight =
     rectHeight > 0 ? rectHeight : (surfaceEl?.offsetHeight ?? 0);
-  const measuredHeight =
+  const measuredHeight = Math.min(
+    availH,
     rawHeight > (full ? 80 : 40)
       ? rawHeight
-      : Math.min(full ? 680 : STUDIO_FALLBACK_HEIGHT, vh - VIEWPORT_GAP * 2);
+      : Math.min(full ? 680 : STUDIO_FALLBACK_HEIGHT, availH),
+  );
 
-  // Edge reference: the whole dock bar when available, otherwise the trigger.
-  const edge = bar ?? rect;
   const cx = rect.left + rect.width / 2;
   const cy = rect.top + rect.height / 2;
   const align = props.studioAlign;
@@ -773,207 +858,407 @@ const positionStudio = (): void => {
   }
 
   const maxLeft = Math.max(VIEWPORT_GAP, vw - targetWidth - VIEWPORT_GAP);
-  // Keep the dock-aligned top even when the panel is tall. The surface scrolls
-  // internally; requiring the whole panel to fit was pulling a side dock's
-  // studio off the dock edge.
-  const maxTop = Math.max(VIEWPORT_GAP, vh - VIEWPORT_GAP);
+  const maxTop =
+    dir === "left" || dir === "right"
+      ? Math.max(VIEWPORT_GAP, vh - measuredHeight - VIEWPORT_GAP)
+      : Math.max(VIEWPORT_GAP, vh - VIEWPORT_GAP);
   surfaceLeft.value = clamp(left, VIEWPORT_GAP, maxLeft);
   surfaceTop.value = clamp(top, VIEWPORT_GAP, maxTop);
 };
 
-interface MorphRect {
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-}
+const FIBONACCI_SPEEDS: readonly StudioMotionSpeed[] = [1, 2, 3, 5];
 
-interface UnfoldGeometry {
-  /** Thickness of the dock-edge origin strip. */
-  lineThickness: number;
-  /** Initial strip tucked right at the host dock edge. */
-  startRect: MorphRect;
-  targetRect: MorphRect;
-  targetRadius: number;
-  /** Content width of the resting surface (excludes border + scrollbar). */
-  innerWidth: number;
-  /** Host dock glass, so the surface starts out themed like the dock it emerges from. */
-  dockBg: string;
-  dockBorder: string;
-}
-
-const STUDIO_LINE_THICKNESS = 8;
-
-const computeUnfoldGeometry = (): UnfoldGeometry | null => {
-  const trigger = triggerRef.value;
-  const surface = studioSurfaceRef.value;
-  if (!trigger || !surface) return null;
-
-  const tRect = trigger.getBoundingClientRect();
-  // The surface is at rest here (no inline morph geometry), so its box is the target.
-  const sRect = surface.getBoundingClientRect();
-  const host = trigger.closest(".vd-dock, .vd-navbar") as HTMLElement | null;
-  const hostRect = host?.getBoundingClientRect();
-  const bar =
-    hostRect && hostRect.width > 40 && hostRect.height > 20
-      ? hostRect
-      : {
-          left: tRect.left,
-          right: tRect.right,
-          top: tRect.top,
-          bottom: tRect.bottom,
-        };
-
-  const dir = fanDir.value;
-  const t = STUDIO_LINE_THICKNESS;
-  const tgt: MorphRect = {
-    left: surfaceLeft.value,
-    top: surfaceTop.value,
-    width: Math.max(280, sRect.width),
-    height: Math.max(240, sRect.height),
-  };
-  const targetRadius =
-    Number.parseFloat(getComputedStyle(surface).borderTopLeftRadius) || 24;
-  const innerWidth = surface.clientWidth || tgt.width - 2;
-
-  const hostStyle = host ? getComputedStyle(host) : null;
-  const dockBg = hostStyle?.backgroundColor ?? "";
-  const dockBorder = hostStyle?.borderTopColor ?? "";
-
-  let startRect: MorphRect;
-  if (dir === "down") {
-    startRect = { ...tgt, top: bar.bottom - 6, height: t };
-  } else if (dir === "up") {
-    startRect = { ...tgt, top: bar.top + 6 - t, height: t };
-  } else if (dir === "right") {
-    startRect = { ...tgt, left: bar.right - 6, width: t };
-  } else {
-    startRect = { ...tgt, left: bar.left + 6 - t, width: t };
-  }
-
-  return {
-    lineThickness: t,
-    startRect,
-    targetRect: tgt,
-    targetRadius,
-    innerWidth,
-    dockBg,
-    dockBorder,
-  };
+const resolveMotionSpeed = (): number => {
+  const s = props.studioMotionSpeed;
+  return FIBONACCI_SPEEDS.includes(s) ? s : 1;
 };
+
+/** Damped physical spring sampled into a CSS `linear()` easing (subtle ~0.6% settle). */
+const springEasing = (() => {
+  const samples: string[] = [];
+  const zeta = 0.74;
+  const omega = 11;
+  const wd = omega * Math.sqrt(1 - zeta * zeta);
+  const N = 40;
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    const v =
+      i === N
+        ? 1
+        : 1 -
+          Math.exp(-zeta * omega * t) *
+            (Math.cos(wd * t) + ((zeta * omega) / wd) * Math.sin(wd * t));
+    samples.push(v.toFixed(4));
+  }
+  return `linear(${samples.join(", ")})`;
+})();
+
+const EASE_OUT_SILK = "cubic-bezier(0.16, 1, 0.3, 1)";
+const EASE_IN_CRISP = "cubic-bezier(0.32, 0, 0.67, 0)";
+
+interface WaapiTrack {
+  el: Element;
+  keyframes: Keyframe[];
+  options: KeyframeAnimationOptions;
+}
 
 /**
- * Render one frame of the single-surface glide (`u` in `0..1`, already eased).
- * Interpolates directly from `startRect` at the dock edge into `targetRect`
- * without an intermediate pause stop.
+ * Compositor-only WAAPI tracks (`transform`, `opacity`, `clip-path`).
+ * Surface and backdrop share the exact same clock so the screen never un-dims
+ * ahead of the panel, and the surface stays a cohesive glass card throughout.
  */
-const renderMorph = (g: UnfoldGeometry, u: number): void => {
+const buildStudioTracks = (
+  variant: StudioMotion,
+  opening: boolean,
+): WaapiTrack[] | null => {
   const surface = studioSurfaceRef.value;
-  const inner = studioInnerRef.value;
-  if (!surface) return;
-  const s = surface.style;
-  const half = g.lineThickness / 2;
+  const trigger = triggerRef.value;
+  if (!surface || !trigger) return null;
+  const speed = resolveMotionSpeed();
+  const backdrop = studioRef.value?.querySelector(".tc-studio-backdrop");
+  const s = surface.getBoundingClientRect();
+  const t = trigger.getBoundingClientRect();
+  const dir = fanDir.value;
+  const radius =
+    Number.parseFloat(getComputedStyle(surface).borderTopLeftRadius) || 24;
+  const vertical = dir === "down" || dir === "up";
+  /** Unit vector pointing from the dock towards the panel. */
+  const away =
+    dir === "down"
+      ? [0, 1]
+      : dir === "up"
+        ? [0, -1]
+        : dir === "right"
+          ? [1, 0]
+          : [-1, 0];
+  const shift = (px: number): string =>
+    `translate(${(-away[0]! * px).toFixed(1)}px, ${(-away[1]! * px).toFixed(1)}px)`;
 
-  const left = lerp(g.startRect.left, g.targetRect.left, u);
-  const top = lerp(g.startRect.top, g.targetRect.top, u);
-  const width = lerp(g.startRect.width, g.targetRect.width, u);
-  const height = lerp(g.startRect.height, g.targetRect.height, u);
-  const radius = lerp(half, g.targetRadius, u);
+  const ox = clamp(
+    t.left + t.width / 2 - s.left,
+    radius,
+    Math.max(radius, s.width - radius),
+  );
+  const oy = clamp(
+    t.top + t.height / 2 - s.top,
+    radius,
+    Math.max(radius, s.height - radius),
+  );
 
-  s.left = `${left.toFixed(2)}px`;
-  s.top = `${top.toFixed(2)}px`;
-  s.width = `${width.toFixed(2)}px`;
-  s.height = `${height.toFixed(2)}px`;
-  s.borderRadius = `${radius.toFixed(2)}px`;
-  s.opacity = smoothstep(0, 0.16, u).toFixed(3);
-  // 0 = themed like the dock, 1 = themed like the Studio.
-  s.setProperty("--tc-studio-mix", smoothstep(0.08, 0.82, u).toFixed(3));
-  if (inner) inner.style.opacity = smoothstep(0.28, 0.92, u).toFixed(3);
+  const tracks: WaapiTrack[] = [];
+  let duration: number;
+  let easing: string;
+
+  if (variant === "hinge") {
+    duration = opening ? 360 : 200;
+    easing = opening ? EASE_OUT_SILK : EASE_IN_CRISP;
+    const edgeOrigin =
+      dir === "down"
+        ? `${ox.toFixed(1)}px 0px`
+        : dir === "up"
+          ? `${ox.toFixed(1)}px 100%`
+          : dir === "right"
+            ? `0px ${oy.toFixed(1)}px`
+            : `100% ${oy.toFixed(1)}px`;
+    surface.style.transformOrigin = edgeOrigin;
+    const startScale = opening
+      ? vertical
+        ? "scale(0.965, 0.88)"
+        : "scale(0.88, 0.965)"
+      : vertical
+        ? "scale(0.98, 0.92)"
+        : "scale(0.92, 0.98)";
+    const startShift = shift(opening ? 10 : 8);
+    tracks.push({
+      el: surface,
+      keyframes: opening
+        ? [
+            { transform: `${startShift} ${startScale}`, opacity: 0 },
+            { opacity: 1, offset: 0.45 },
+            { transform: "translate(0px, 0px) scale(1, 1)", opacity: 1 },
+          ]
+        : [
+            { transform: "translate(0px, 0px) scale(1, 1)", opacity: 1 },
+            { transform: `${startShift} ${startScale}`, opacity: 0 },
+          ],
+      options: { duration, easing },
+    });
+  } else if (variant === "wipe") {
+    duration = opening ? 390 : 230;
+    easing = opening ? EASE_OUT_SILK : EASE_IN_CRISP;
+    const strip = 14;
+    const h = Math.max(strip + 1, s.height);
+    const w = Math.max(strip + 1, s.width);
+    const clipped =
+      dir === "down"
+        ? `inset(0px 0px ${(h - strip).toFixed(1)}px 0px round ${radius}px)`
+        : dir === "up"
+          ? `inset(${(h - strip).toFixed(1)}px 0px 0px 0px round ${radius}px)`
+          : dir === "right"
+            ? `inset(0px ${(w - strip).toFixed(1)}px 0px 0px round ${radius}px)`
+            : `inset(0px 0px 0px ${(w - strip).toFixed(1)}px round ${radius}px)`;
+    const full = `inset(0px 0px 0px 0px round ${radius}px)`;
+    tracks.push({
+      el: surface,
+      keyframes: opening
+        ? [
+            { clipPath: clipped, transform: shift(10), opacity: 0 },
+            { opacity: 1, offset: 0.25 },
+            { clipPath: full, transform: "translate(0px, 0px)", opacity: 1 },
+          ]
+        : [
+            { clipPath: full, transform: "translate(0px, 0px)", opacity: 1 },
+            { opacity: 0.85, offset: 0.4 },
+            { clipPath: clipped, transform: shift(8), opacity: 0 },
+          ],
+      options: { duration, easing },
+    });
+  } else if (variant === "scale" || variant === "spring") {
+    const spring = variant === "spring";
+    duration = opening ? (spring ? 470 : 290) : 180;
+    easing = opening ? (spring ? springEasing : EASE_OUT_SILK) : EASE_IN_CRISP;
+    surface.style.transformOrigin = `${ox.toFixed(1)}px ${oy.toFixed(1)}px`;
+    const from = opening ? (spring ? 0.86 : 0.92) : 0.95;
+    tracks.push({
+      el: surface,
+      keyframes: opening
+        ? [
+            { transform: `scale(${from})`, opacity: 0 },
+            { opacity: 1, offset: spring ? 0.32 : 0.45 },
+            { transform: "scale(1)", opacity: 1 },
+          ]
+        : [
+            { transform: "scale(1)", opacity: 1 },
+            { transform: `scale(${from})`, opacity: 0 },
+          ],
+      options: { duration, easing },
+    });
+  } else {
+    duration = opening ? 260 : 170;
+    easing = opening ? EASE_OUT_SILK : EASE_IN_CRISP;
+    const dist = opening ? (vertical ? 14 : 18) : vertical ? 10 : 12;
+    tracks.push({
+      el: surface,
+      keyframes: opening
+        ? [
+            { transform: shift(dist), opacity: 0 },
+            { transform: "translate(0px, 0px)", opacity: 1 },
+          ]
+        : [
+            { transform: "translate(0px, 0px)", opacity: 1 },
+            { transform: shift(dist), opacity: 0 },
+          ],
+      options: { duration, easing },
+    });
+  }
+
+  if (backdrop && isFullStudio.value) {
+    tracks.push({
+      el: backdrop,
+      keyframes: opening
+        ? [{ opacity: 0 }, { opacity: 1 }]
+        : [{ opacity: 1 }, { opacity: 0 }],
+      options: { duration, easing: opening ? "ease-out" : "linear" },
+    });
+  }
+
+  for (const tr of tracks) {
+    tr.options = {
+      ...tr.options,
+      duration: (tr.options.duration as number) * speed,
+      fill: "both",
+    };
+  }
+  return tracks;
 };
 
-const finishMorph = (target: 0 | 1): void => {
-  morphRaf = null;
-  morphU = target;
-  morphGeom = null;
+const finishWaapi = async (target: 0 | 1, token: number): Promise<void> => {
+  if (token !== studioAnimToken) return;
   studioPhase.value = target === 1 ? "morphed" : "closed";
-  clearMorphStyles();
-  // Catch any resize/scroll that happened while repositioning was suspended.
+  // Let the resting phase classes land before dropping the filled frames.
+  await nextTick();
+  if (token !== studioAnimToken) return;
+  cancelWaapi();
+  studioSurfaceRef.value?.style.removeProperty("transform-origin");
   if (target === 1) void nextTick(() => positionStudio());
 };
 
-const runStudioMorph = (target: 0 | 1): void => {
-  const inFlight = morphRaf !== null;
-  if (morphRaf !== null) {
-    cancelAnimationFrame(morphRaf);
-    morphRaf = null;
+const runStudioWaapi = (variant: StudioMotion, target: 0 | 1): void => {
+  cancelResizeWaapi();
+  const token = ++studioAnimToken;
+  const running = studioAnims.some((a) => a.playState === "running");
+
+  // Interrupted mid-flight: reverse in place so the motion never jumps.
+  if (running && studioAnimTarget !== target) {
+    studioAnimTarget = target;
+    studioPhase.value = target === 1 ? "unfolding" : "closing";
+    for (const a of studioAnims) a.reverse();
+    void Promise.all(studioAnims.map((a) => a.finished))
+      .then(() => finishWaapi(target, token))
+      .catch(() => {});
+    return;
   }
+
+  cancelWaapi();
   const surface = studioSurfaceRef.value;
   const instant =
     reducedMotion.value ||
     motionOff.value ||
     !surface ||
-    typeof requestAnimationFrame !== "function";
-
+    typeof surface.animate !== "function";
   if (instant) {
-    finishMorph(target);
+    studioAnimTarget = target;
+    void finishWaapi(target, token);
     return;
   }
 
-  // Reuse geometry when reversing mid-flight (inline morph styles are in place);
-  // otherwise the surface is at rest and its box is the unfold target.
-  if (!inFlight || !morphGeom) morphGeom = computeUnfoldGeometry();
-  const g = morphGeom;
-  if (!g) {
-    finishMorph(target);
+  const tracks = buildStudioTracks(variant, target === 1);
+  if (!tracks) {
+    void finishWaapi(target, token);
     return;
   }
-
-  const fromU = morphU;
-  const distance = Math.abs(target - fromU);
-  if (distance < 0.001) {
-    finishMorph(target);
-    return;
-  }
-
+  studioAnimTarget = target;
   studioPhase.value = target === 1 ? "unfolding" : "closing";
-  surface.classList.add("is-animating");
-  if (g.dockBg) surface.style.setProperty("--tc-dock-bg", g.dockBg);
-  if (g.dockBorder) surface.style.setProperty("--tc-dock-border", g.dockBorder);
-  surface.style.setProperty(
-    "--tc-surface-inner-w",
-    `${g.innerWidth.toFixed(1)}px`,
-  );
-
-  const total = Math.max(
-    16,
-    (target === 1 ? STUDIO_UNFOLD_MS : STUDIO_FOLD_MS) * distance,
-  );
-  let startTime: number | null = null;
-
-  const step = (now: number): void => {
-    if (startTime === null) startTime = now;
-    const rawT = clamp((now - startTime) / total, 0, 1);
-    const eased =
-      target === 1 ? 1 - Math.pow(1 - rawT, 4) : easeInOutCubic(rawT);
-    morphU = lerp(fromU, target, eased);
-    renderMorph(g, morphU);
-    if (rawT >= 1) {
-      finishMorph(target);
-      return;
-    }
-    morphRaf = requestAnimationFrame(step);
-  };
-
-  renderMorph(g, morphU);
-  morphRaf = requestAnimationFrame(step);
+  studioAnims = tracks.map((tr) => tr.el.animate(tr.keyframes, tr.options));
+  void Promise.all(studioAnims.map((a) => a.finished))
+    .then(() => finishWaapi(target, token))
+    .catch(() => {});
 };
 
 const playStudioUnfold = (): void => {
-  runStudioMorph(1);
+  runStudioWaapi(props.studioMotion, 1);
 };
 
 const playStudioFold = (): void => {
-  runStudioMorph(0);
+  runStudioWaapi(props.studioMotion, 0);
+};
+
+/** Smooth WAAPI transition when switching Full ↔ Compact while open, matching active `studioMotion`. */
+const playStudioSizeMorph = (
+  fromRect: DOMRect,
+  wasFull: boolean,
+  nowFull: boolean,
+): void => {
+  const surface = studioSurfaceRef.value;
+  if (!surface || typeof surface.animate !== "function") return;
+  const toRect = surface.getBoundingClientRect();
+  if (
+    Math.abs(fromRect.width - toRect.width) < 1 &&
+    Math.abs(fromRect.height - toRect.height) < 1
+  ) {
+    return;
+  }
+
+  cancelResizeWaapi();
+  const token = ++studioResizeToken;
+  const speed = resolveMotionSpeed();
+  const seq = props.studioMotion;
+
+  const dx = fromRect.left - toRect.left;
+  const dy = fromRect.top - toRect.top;
+  const sx = fromRect.width / Math.max(1, toRect.width);
+  const sy = fromRect.height / Math.max(1, toRect.height);
+
+  let duration: number;
+  let easing: string;
+  let keyframes: Keyframe[];
+
+  if (seq === "spring") {
+    duration = 440;
+    easing = springEasing;
+    surface.style.transformOrigin = "0px 0px";
+    keyframes = [
+      {
+        transform: `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`,
+      },
+      { transform: "translate(0px, 0px) scale(1, 1)" },
+    ];
+  } else if (seq === "scale" || seq === "hinge") {
+    duration = seq === "hinge" ? 340 : 300;
+    easing = EASE_OUT_SILK;
+    surface.style.transformOrigin = "0px 0px";
+    keyframes = [
+      {
+        transform: `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`,
+      },
+      { transform: "translate(0px, 0px) scale(1, 1)" },
+    ];
+  } else if (seq === "wipe") {
+    duration = 350;
+    easing = EASE_OUT_SILK;
+    const radius =
+      Number.parseFloat(getComputedStyle(surface).borderTopLeftRadius) || 24;
+    if (nowFull) {
+      const topI = Math.max(0, fromRect.top - toRect.top);
+      const rightI = Math.max(0, toRect.right - fromRect.right);
+      const bottomI = Math.max(0, toRect.bottom - fromRect.bottom);
+      const leftI = Math.max(0, fromRect.left - toRect.left);
+      keyframes = [
+        {
+          clipPath: `inset(${topI.toFixed(1)}px ${rightI.toFixed(1)}px ${bottomI.toFixed(1)}px ${leftI.toFixed(1)}px round ${radius}px)`,
+        },
+        { clipPath: `inset(0px 0px 0px 0px round ${radius}px)` },
+      ];
+    } else {
+      surface.style.transformOrigin = "0px 0px";
+      keyframes = [
+        {
+          transform: `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`,
+        },
+        { transform: "translate(0px, 0px) scale(1, 1)" },
+      ];
+    }
+  } else {
+    // rise: gentle directional drift + opacity settle
+    duration = 240;
+    easing = EASE_OUT_SILK;
+    const dir = fanDir.value;
+    const driftX = dir === "right" ? -10 : dir === "left" ? 10 : 0;
+    const driftY = dir === "down" ? -10 : dir === "up" ? 10 : 0;
+    keyframes = [
+      { transform: `translate(${driftX}px, ${driftY}px)`, opacity: 0.4 },
+      { transform: "translate(0px, 0px)", opacity: 1 },
+    ];
+  }
+
+  const scaledDuration = duration * speed;
+  const anims: Animation[] = [
+    surface.animate(keyframes, {
+      duration: scaledDuration,
+      easing,
+      fill: "both",
+    }),
+  ];
+
+  const body = surface.querySelector(".tc-studio-body");
+  if (body) {
+    anims.push(
+      body.animate([{ opacity: 0.28 }, { opacity: 1 }], {
+        duration: Math.round(scaledDuration * 0.65),
+        easing: "ease-out",
+        fill: "both",
+      }),
+    );
+  }
+
+  const backdrop = studioRef.value?.querySelector(".tc-studio-backdrop");
+  if (backdrop && wasFull !== nowFull) {
+    anims.push(
+      backdrop.animate(
+        [{ opacity: wasFull ? 1 : 0 }, { opacity: nowFull ? 1 : 0 }],
+        { duration: scaledDuration, easing: "ease-out", fill: "both" },
+      ),
+    );
+  }
+
+  studioResizeAnims = anims;
+  void Promise.all(anims.map((a) => a.finished))
+    .then(() => {
+      if (token !== studioResizeToken) return;
+      cancelResizeWaapi();
+      surface.style.removeProperty("transform-origin");
+    })
+    .catch(() => {});
 };
 
 const studioRootStyle = computed<Record<string, string>>(() => {
@@ -981,6 +1266,12 @@ const studioRootStyle = computed<Record<string, string>>(() => {
     "--tc-surface-left": `${surfaceLeft.value.toFixed(2)}px`,
     "--tc-surface-top": `${surfaceTop.value.toFixed(2)}px`,
   };
+  if (surfaceMaxW.value !== null) {
+    style["--tc-surface-max-w"] = `${surfaceMaxW.value.toFixed(1)}px`;
+  }
+  if (surfaceMaxH.value !== null) {
+    style["--tc-surface-max-h"] = `${surfaceMaxH.value.toFixed(1)}px`;
+  }
   if (studioZ.value !== null) style["--tc-studio-z"] = studioZ.value;
   return style;
 });
@@ -1221,6 +1512,13 @@ watch(
 
 onMounted(() => {
   syncFaviconInstaller();
+  const storedSize = readStoredStudioSize();
+  if (storedSize !== null) {
+    localStudioSize.value = storedSize;
+    if (storedSize !== props.studioSize) {
+      emit("update:studioSize", storedSize);
+    }
+  }
   window.addEventListener("keydown", onKeydown);
   window.addEventListener("vd:open-customizer", open);
   window.addEventListener("resize", onReposition);
@@ -1262,10 +1560,21 @@ defineExpose({ open, close, toggle });
       :aria-expanded="isOpen"
       @click="toggle"
     >
-      <i
-        :class="usesHingedChrome ? 'ph-bold ph-swatches' : 'ph ph-paint-roller'"
+      <span
+        v-if="usesHingedChrome"
+        class="tc-trigger-icon-stack"
         aria-hidden="true"
-      ></i>
+      >
+        <i
+          class="ph ph-swatches tc-trigger-icon-outline"
+          aria-hidden="true"
+        ></i>
+        <i
+          class="ph-fill ph-swatches tc-trigger-icon-fill"
+          aria-hidden="true"
+        ></i>
+      </span>
+      <i v-else class="ph ph-paint-roller" aria-hidden="true"></i>
     </button>
 
     <Teleport v-if="isSwatches" to="body">
@@ -1311,6 +1620,8 @@ defineExpose({ open, close, toggle });
           `fan-${fanDir}`,
           `phase-${studioPhase}`,
           `size-${localStudioSize}`,
+          `glass-${studioGlass}`,
+          `motion-${studioMotion}`,
           {
             'is-open': isOpen,
             'is-visible': isOpen || studioPhase === 'closing',
@@ -1318,18 +1629,17 @@ defineExpose({ open, close, toggle });
         ]"
         :style="studioRootStyle"
         role="dialog"
-        aria-label="Theme Studio"
+        :aria-label="title"
       >
         <div
-          v-if="isFullStudio"
           class="tc-studio-backdrop"
-          :class="{ 'is-active': isOpen }"
+          :class="{ 'is-active': isOpen && isFullStudio }"
           @click="close"
         ></div>
 
-        <!-- One glass surface: morphs from the dock pill (hinge swing + taper) into the Studio -->
+        <!-- Cohesive frosted glass surface driven by compositor WAAPI motion -->
         <div ref="studioSurfaceRef" class="vd-tc-studio-surface">
-          <div ref="studioInnerRef" class="tc-studio-inner">
+          <div class="tc-studio-inner">
             <div class="tc-studio-header">
               <div class="tc-studio-title-wrap">
                 <i
@@ -1337,7 +1647,7 @@ defineExpose({ open, close, toggle });
                   aria-hidden="true"
                 ></i>
                 <div>
-                  <h3 class="tc-studio-title">Theme Studio</h3>
+                  <h3 class="tc-studio-title">{{ title }}</h3>
                   <p v-if="isFullStudio" class="tc-studio-subtitle">
                     Live palette, surface temperature, typography, geometry
                     &amp; Fibonacci motion

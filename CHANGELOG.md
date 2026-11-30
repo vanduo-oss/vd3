@@ -3,6 +3,25 @@
 All notable changes to `@vanduo-oss/vd3` are documented here. This file
 tracks the package only — never docs-site content.
 
+## 1.9.5 — 2026-11-30
+
+### Added
+
+- **Studio motion sequences (`studioMotion`, `studioMotionSpeed`)** — `VdThemeCustomizer` `variant="studio"` opens, closes, and switches Full ↔ Compact with compositor WAAPI tracks (`transform`, `opacity`, `clip-path`) instead of a `requestAnimationFrame` geometry morph. `StudioMotion` is `"spring"` (default), `"scale"`, `"hinge"`, `"wipe"`, or `"rise"`. `StudioMotionSpeed` is `1 | 2 | 3 | 5` (default `1`) and multiplies those durations. The surface and the Full-mode backdrop share one clock. Interrupting a running open or close reverses those animations in place. `prefers-reduced-motion` and motion off still snap.
+- **Studio glass presets (`studioGlass`)** — `StudioGlass` is `"oola-frost"` (default), `"oola-sheer"`, `"oola-smoke"`, `"tinted-frost"`, or `"solid"`, applied as `glass-*` on `.vd-theme-customizer-studio`. `oola-sheer` is the more transparent plate, `oola-smoke` stays dark in both color schemes (and sets `--vd-text-on-primary` to `#090b10` when the primary is `black`), `tinted-frost` keeps the subtle primary radial aura, and `solid` is the dense high-opacity plate.
+- **Studio size persistence (`persistStudioSize`)** — when `true` (default `false`), Full / Compact is stored under `studioSizeStorageKey` or `${getStoragePrefix()}studio-size`. A stored size is restored on mount and emitted as `update:studioSize` when it differs from the prop. User toggles write storage; later `studioSize` prop updates do not.
+- **Studio `title` prop** — sets the studio header and dialog `aria-label` (default `"Theme Customizer"`).
+- **Dual-weight swatches trigger** — swatches and studio triggers stack Phosphor regular and fill `ph-swatches` icons (`.tc-trigger-icon-outline` / `.tc-trigger-icon-fill`) and crossfade them with `aria-expanded`. The transition is removed under `prefers-reduced-motion` and `data-motion="off"` / `"reduce"`.
+
+### Changed
+
+- **Default studio glass (`oola-frost`)** — the resting surface is a neutral frost with no primary wash. Light fill is `70%` of `--vd-bg-primary` (was `90%`); dark fill is `60%` of `#050608` (was `92%` of `#0a0c11`). Blur, saturate, and shadow come from `--tc-studio-blur`, `--tc-studio-saturate`, and `--tc-studio-shadow` (default blur `22px`, saturate `1.28`). The previous primary radial image now belongs only to `tinted-frost`.
+- **Studio backdrop** — the dim stays mounted and is active only while Full mode is open. It is a flat `rgba(5, 7, 12, 0.18)` with no `backdrop-filter`, so closing does not flash a blur.
+
+### Fixed
+
+- **Studio dock placement** — the surface is limited to the open side of a top, bottom, left, or right dock via `--tc-surface-max-w` and `--tc-surface-max-h`, so it stays against the host edge instead of overlapping the bar or leaving the viewport. Left and right docks also clamp the top edge to the measured panel height.
+
 ## 1.9.4 — 2026-11-29
 
 ### Added
