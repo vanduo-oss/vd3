@@ -26,15 +26,16 @@ const getBanner = (mode) => `/*! @vanduo-oss/vd3 v${pkg.version} | ${mode} */`;
 
 /**
  * Re-emit unprefixed `backdrop-filter` alongside each `-webkit-backdrop-filter`
- * *declaration* LightningCSS left behind. Only match values terminated by `;`
- * so `@supports (…-webkit-backdrop-filter: blur(1px))` conditions are skipped.
+ * *declaration* LightningCSS left behind. Terminates on `;` or `}` (never
+ * crossing braces and skipping `@supports (-webkit-backdrop-filter: ...)`
+ * condition parentheses).
  */
 function restoreUnprefixedBackdropFilter(css) {
   return css.replace(
-    /-webkit-backdrop-filter\s*:\s*([^;]+);/g,
-    (match, value) => {
+    /-webkit-backdrop-filter\s*:\s*([^;{}()]+(?:\([^)]*\)[^;{}()]*)*)\s*([;}])/g,
+    (_match, value, terminator) => {
       const trimmed = value.trim();
-      return `-webkit-backdrop-filter:${trimmed};backdrop-filter:${trimmed};`;
+      return `-webkit-backdrop-filter:${trimmed};backdrop-filter:${trimmed}${terminator}`;
     },
   );
 }
