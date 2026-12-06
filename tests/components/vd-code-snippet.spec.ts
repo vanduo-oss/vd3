@@ -175,13 +175,13 @@ describe("VdCodeSnippet chrome mode", () => {
     );
   });
 
-  it("shows the View Code toggle and pane text while collapsed", () => {
+  it("shows the Show Code toggle and pane text while collapsed", () => {
     const wrapper = mount(VdCodeSnippet, {
       props: { html: "<p>hello pane</p>" },
     });
     const toggle = wrapper.get("button.vd-code-snippet-toggle");
     const pane = wrapper.get("pre.vd-code-snippet-pane");
-    expect(toggle.text()).toContain("View Code");
+    expect(toggle.text()).toContain("Show Code");
     expect(toggle.attributes("aria-expanded")).toBe("false");
     expect(
       wrapper.get(".vd-code-snippet-content").attributes("data-visible"),
@@ -197,7 +197,7 @@ describe("VdCodeSnippet chrome mode", () => {
     const content = wrapper.get(".vd-code-snippet-content");
     const pane = wrapper.get("pre.vd-code-snippet-pane");
 
-    expect(toggle.text()).toContain("View Code");
+    expect(toggle.text()).toContain("Show Code");
     expect(toggle.attributes("aria-expanded")).toBe("false");
     expect(root.attributes("data-expanded")).toBe("false");
     expect(content.attributes("data-visible")).toBe("false");
@@ -205,6 +205,7 @@ describe("VdCodeSnippet chrome mode", () => {
 
     await toggle.trigger("click");
 
+    expect(toggle.text()).toContain("Hide Code");
     expect(toggle.attributes("aria-expanded")).toBe("true");
     expect(root.attributes("data-expanded")).toBe("true");
     expect(content.attributes("data-visible")).toBe("true");
@@ -293,19 +294,32 @@ describe("VdCodeSnippet chrome mode", () => {
     );
   });
 
-  it("uses a custom toggle label and hides chrome copy when copyable is false", () => {
+  it("uses a custom toggle label while collapsed and hides chrome copy when copyable is false", () => {
     const wrapper = mount(VdCodeSnippet, {
       props: {
         html: "<p>x</p>",
         toggleLabel: "Show source",
         copyable: false,
-        defaultOpen: true,
       },
     });
     expect(wrapper.get("button.vd-code-snippet-toggle").text()).toContain(
       "Show source",
     );
     expect(wrapper.find("button.vd-code-snippet-copy").exists()).toBe(false);
+  });
+
+  it("shows the expanded label while expanded and honors a custom expandedLabel", async () => {
+    const wrapper = mount(VdCodeSnippet, {
+      props: { html: "<p>x</p>", defaultOpen: true },
+    });
+    const toggle = wrapper.get("button.vd-code-snippet-toggle");
+    expect(toggle.text()).toContain("Hide Code");
+
+    await wrapper.setProps({ expandedLabel: "Hide source" });
+    expect(toggle.text()).toContain("Hide source");
+
+    await toggle.trigger("click");
+    expect(toggle.text()).toContain("Show Code");
   });
 
   it("prefers chrome mode when both code and a tab prop are set", () => {

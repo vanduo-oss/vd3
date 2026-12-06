@@ -14,6 +14,7 @@ tracks the package only — never docs-site content.
   - `expanding-cards.css` / `useExpandingCards` → **Flex Deck** (`flex-deck.css`, `useFlexDeck`, `<VdFlexDeck>`, `.vd-flex-deck*`) with Fibonacci golden-track defaults and global `--vd-radius-scale` adherence.
   - `liquid-gradient.css` / `createLiquidGradient` / `useLiquidGradient` → **Water Field** (`water-field.css`, `createWaterField`, `useWaterField`, `.vd-water-field*`) with an original golden-angle harmonic domain-warped WebGL shader and GPU-native concentric ripple ring buffer.
   - `.vd-navbar-glass` → **Seemore Glass Navbar** unified on Vanduo's `137.508deg` golden-angle specular sheen and `--vd-radius-scale` capsule geometry.
+- **`<VdCodeSnippet>` toggle labels**: `toggleLabel` now defaults to `"Show Code"` (was `"View Code"`), and a new `expandedLabel` prop (default `"Hide Code"`) is shown while the snippet is expanded — the header no longer reads "View Code" when the code is already visible.
 
 ### Added
 
