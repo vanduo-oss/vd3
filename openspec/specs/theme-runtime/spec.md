@@ -2,23 +2,18 @@
 
 ## Purpose
 Theme defaults, preference persistence, `VanduoVue` plugin, and the `useThemePreference` singleton.
+
 ## Requirements
+
 ### Requirement: theme-data-from-generated-module
 
-`src/composables/useTheme.ts` MUST source its token data from the generated
-`src/theme/generated/tokens.data.ts` (no `@vanduo-oss/core` import anywhere
-in the repo) and SHALL re-export that surface so the package root exposes
-`PALETTE_OPTIONS`, `PRIMARY_COLORS`, `NEUTRAL_COLORS`, `RADIUS_OPTIONS`,
-`FONT_OPTIONS`, `THEME_MODES`, and the `ColorDef` / `FontDef` / `PaletteDef`
-/ `ThemeDefaults` / `RadiusOption` / `ThemeMode` / `Palette` types with the
-old `@vanduo-oss/core` names.
+`src/composables/useTheme.ts` MUST source its built-in token data from `src/theme/generated/tokens.data.ts` and re-export `PALETTE_OPTIONS`, `PRIMARY_COLORS`, `NEUTRAL_COLORS`, `RADIUS_OPTIONS`, `FONT_OPTIONS`, `THEME_MODES`, `BuiltinPalette`, `Palette`, `PaletteDef`, `ColorDef`, `FontDef`, `ThemeDefaults`, `RadiusOption`, and `ThemeMode` from the package root.
 
 #### Scenario: root exposes the token-data surface
 
 - **GIVEN** the built package
 - **WHEN** the root module is imported
-- **THEN** the six option arrays are non-empty, `PALETTE_OPTIONS` includes
-  `open-color` and `fibonacci`, and the type names resolve
+- **THEN** the six option arrays are non-empty, `PALETTE_OPTIONS` includes `fibonacci`, and the type names resolve
 
 #### Scenario: data is inlined, not imported
 
@@ -31,8 +26,7 @@ old `@vanduo-oss/core` names.
 - **WHEN** the remaining contract for this requirement is applied
 - **THEN** the following behavior holds
 
-The data MUST be inlined into the built lib
-bundle — `dist/index.js` SHALL NOT import any module other than `vue`.
+The data MUST be inlined into the built lib bundle — `dist/index.js` SHALL NOT import any module other than `vue`.
 
 ### Requirement: theme-preference-model
 
@@ -110,13 +104,7 @@ same `data-theme` contract.
 
 ### Requirement: vanduo-vue-plugin
 
-The package MUST export a Vue plugin named `VanduoVue` whose `install`
-applies `options.themePersistence`, `options.storagePrefix` (via `setStoragePrefix`),
-`options.fontOptions` (via `setFontOptions`), `options.themeDefaults` (via `setThemeDefaults`),
-and initializes motion (`initMotion()`, applying `options.motion` with `{ persist: false }`
-only when `themePersistence` is false or no stored user motion preference exists) synchronously.
-The old `loadVanduoRuntime` export and all IIFE-loading machinery MUST NOT exist; installing
-the plugin SHALL NOT touch `window.Vanduo*` or import `@vanduo-oss/framework`.
+`VanduoVue.install` MUST apply `options.themePersistence`, `options.storagePrefix`, `options.fontOptions`, `options.paletteOptions` (via `setPaletteOptions`), `options.iconPackOptions` (via `setIconPackOptions`), `options.defaultIconPack` (via `setDefaultIconPack`), `options.themeDefaults`, and `initMotion()` synchronously, with zero `window.Vanduo*` globals or IIFE loaders.
 
 #### Scenario: install applies theme defaults
 
@@ -134,8 +122,13 @@ the plugin SHALL NOT touch `window.Vanduo*` or import `@vanduo-oss/framework`.
 
 - **GIVEN** the built package
 - **WHEN** its exports and emitted bundle are inspected
-- **THEN** `loadVanduoRuntime` is absent and no dynamic import of any
-  framework runtime exists
+- **THEN** `loadVanduoRuntime` is absent and no dynamic import of any framework runtime exists
+
+#### Scenario: install registers external palettes and icon packs
+
+- **GIVEN** `app.use(VanduoVue, { paletteOptions, iconPackOptions, defaultIconPack })`
+- **WHEN** `getPaletteOptions()` and `getIconPackOptions()` are read
+- **THEN** the registered custom palettes and icon packs are returned
 
 ### Requirement: theme-preference-singleton
 
@@ -196,3 +189,44 @@ preference is `system`, the singleton MUST track
 refcounted (attached with the first consumer mount, detached when the
 last unmounts).
 
+### Requirement: primary-color-unified-split-mode
+
+`useThemePreference()` MUST support `primaryMode` (`"unified" | "split"`, default `"unified"`, configurable via `setThemeDefaults({ PRIMARY_MODE })` and `setPrimaryMode()`) alongside `primaryLight` and `primaryDark` fields persisted under `{prefix}primary-mode`, `{prefix}primary-color-light`, and `{prefix}primary-color-dark`.
+
+#### Scenario: unified mode shares one primary across light and dark
+
+- **GIVEN** `useThemePreference()` in default `"unified"` mode
+- **WHEN** `setPrimary("crimson")` is called in light mode and `setTheme("dark")` follows
+- **THEN** `state.primary` remains `"crimson"` in both light and dark modes
+
+#### Scenario: split mode maintains independent light and dark primaries
+
+- **GIVEN** `useThemePreference()` with `setPrimaryMode("split")`
+- **WHEN** `"black"` is set in light mode and `"cyan"` is set in dark mode
+- **THEN** switching between `"light"` and `"dark"` resolves `state.primary` and `html[data-primary]` to `"black"` and `"cyan"` respectively, and both persist independently
+
+### Requirement: theme-favicon-sync
+
+The package root MUST export `useThemeFavicon`, `sanitizeFaviconColor`, and `ThemeFaviconOptions` to synchronize `<link rel="icon">` with live theme primary colors using sanitized SVG data URIs.
+
+#### Scenario: favicon updates on primary change and rejects unsafe color strings
+
+- **GIVEN** `useThemeFavicon()` mounted against a document with `<link rel="icon">`
+- **WHEN** `data-primary` changes on `<html>` or an unsafe color string is passed to `sanitizeFaviconColor()`
+- **THEN** `<link rel="icon">` updates to a valid `data:image/svg+xml` URI for valid colors and `sanitizeFaviconColor()` rejects injected markup
+
+### Requirement: pluggable-palette-and-icon-pack-registry
+
+The package root MUST export `getPaletteOptions`, `setPaletteOptions`, `BUILTIN_ICON_PACK`, `useIconPack`, `getIconPackOptions`, `setIconPackOptions`, `getDefaultIconPack`, `setDefaultIconPack`, `setIconPack`, `resetIconPack`, and `resolveIcon` so consumers can plug in third-party palettes and icon packs without bundling third-party code in `@vanduo-oss/vd3`.
+
+#### Scenario: built-in icon pack works without configuration
+
+- **GIVEN** a clean app using `<VdIcon name="check" />` without registering any external pack
+- **WHEN** `resolveIcon("check")` runs
+- **THEN** it resolves from `BUILTIN_ICON_PACK` to a valid inline SVG descriptor
+
+#### Scenario: runtime icon pack switching updates consumers
+
+- **GIVEN** a registered custom icon pack via `setIconPackOptions`
+- **WHEN** `setIconPack("custom")` is called
+- **THEN** `useIconPack().activeIconPack.value` becomes `"custom"` and `resetIconPack()` restores the default

@@ -1435,7 +1435,9 @@ describe("VdThemeCustomizer studio variant (Full & Compact + Unified/Split)", ()
     expect(q(".tc-studio-title")!.textContent).toBe("Brand Customizer");
     expect(studioEl.classList.contains("glass-oola-smoke")).toBe(true);
     expect(
-      w1.find(".vd-theme-customizer-trigger svg.tc-trigger-icon-outline").exists(),
+      w1
+        .find(".vd-theme-customizer-trigger svg.tc-trigger-icon-outline")
+        .exists(),
     ).toBe(true);
     expect(
       w1.find(".vd-theme-customizer-trigger svg.tc-trigger-icon-fill").exists(),

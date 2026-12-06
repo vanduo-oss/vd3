@@ -47,10 +47,13 @@ watch(
     if (clamped !== index.value) index.value = clamped;
   },
 );
-watch(() => props.total, () => {
-  const clamped = clampIndex(index.value);
-  if (clamped !== index.value) index.value = clamped;
-});
+watch(
+  () => props.total,
+  () => {
+    const clamped = clampIndex(index.value);
+    if (clamped !== index.value) index.value = clamped;
+  },
+);
 
 const go = (next: number): void => {
   if (props.total <= 0) return;

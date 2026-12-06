@@ -3,7 +3,9 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { mount } from "@vue/test-utils";
-import VdFlexDeck, { type FlexDeckItem } from "../../src/components/VdFlexDeck.vue";
+import VdFlexDeck, {
+  type FlexDeckItem,
+} from "../../src/components/VdFlexDeck.vue";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -62,6 +64,8 @@ describe("VdFlexDeck", () => {
       /\.vd-flex-deck\s*\{[^}]*max-width:\s*var\(--vd-flex-deck-max-width\)[^}]*margin-inline:\s*auto[^}]*\}/,
     );
     // The base rule still lays out the horizontal strip.
-    expect(css).toMatch(/\.vd-flex-deck\s*\{[^}]*display:\s*flex[^}]*flex-direction:\s*row/);
+    expect(css).toMatch(
+      /\.vd-flex-deck\s*\{[^}]*display:\s*flex[^}]*flex-direction:\s*row/,
+    );
   });
 });

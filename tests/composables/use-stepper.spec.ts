@@ -332,11 +332,7 @@ describe("useStepper", () => {
 
 // --- Circle content swapping + directional choreography -------------------
 
-const circleStepper = (
-  opts = "",
-  activeIndex = 1,
-  count = 3,
-): string => {
+const circleStepper = (opts = "", activeIndex = 1, count = 3): string => {
   const lis = Array.from(
     { length: count },
     (_, i) =>
@@ -473,18 +469,8 @@ describe("useStepper directional choreography delays", () => {
   it("forward multi-step offsets each segment cleanly", () => {
     const { wrapper, api } = mountHost(circleStepper("", 0, 4));
     api.setStep(stepperEl(wrapper), 3); // 0 -> 3
-    expect(circleDelays(wrapper)).toEqual([
-      "0ms",
-      "160ms",
-      "320ms",
-      "540ms",
-    ]);
-    expect(railDelays(wrapper)).toEqual([
-      "80ms",
-      "240ms",
-      "400ms",
-      "0ms",
-    ]);
+    expect(circleDelays(wrapper)).toEqual(["0ms", "160ms", "320ms", "540ms"]);
+    expect(railDelays(wrapper)).toEqual(["80ms", "240ms", "400ms", "0ms"]);
   });
 
   it("caps large jumps so they stay snappy (< 650ms)", () => {
@@ -518,18 +504,8 @@ describe("useStepper directional choreography delays", () => {
   it("backward multi-step mirrors the forward sequence", () => {
     const { wrapper, api } = mountHost(circleStepper("", 3, 4));
     api.setStep(stepperEl(wrapper), 0); // 3 -> 0
-    expect(circleDelays(wrapper)).toEqual([
-      "540ms",
-      "320ms",
-      "160ms",
-      "0ms",
-    ]);
-    expect(railDelays(wrapper)).toEqual([
-      "400ms",
-      "240ms",
-      "80ms",
-      "0ms",
-    ]);
+    expect(circleDelays(wrapper)).toEqual(["540ms", "320ms", "160ms", "0ms"]);
+    expect(railDelays(wrapper)).toEqual(["400ms", "240ms", "80ms", "0ms"]);
   });
 });
 

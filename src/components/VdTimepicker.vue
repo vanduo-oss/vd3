@@ -84,11 +84,7 @@ const highlighted = ref(-1);
 const is24h = computed(() => props.format === "24h");
 const mode = computed<PickerMode>(() => props.mode);
 const resolvedStep = computed(() =>
-  props.step && props.step > 0
-    ? props.step
-    : mode.value === "columns"
-      ? 5
-      : 30,
+  props.step && props.step > 0 ? props.step : mode.value === "columns" ? 5 : 30,
 );
 
 const times = computed(() => buildTimeSlots(is24h.value, resolvedStep.value));
@@ -170,7 +166,8 @@ const onCellClick = (col: ColumnDef, opt: ColumnOption): void => {
 /* ========== List mode ========== */
 
 const isItemSelected = (t: { value: string; display: string }): boolean => {
-  if (props.modelValue === t.value || props.modelValue === t.display) return true;
+  if (props.modelValue === t.value || props.modelValue === t.display)
+    return true;
   const parsed = parseTimeValue(props.modelValue);
   return (
     !!parsed &&
@@ -194,9 +191,9 @@ const moveHighlight = (delta: number): void => {
   if (total === 0) return;
   const pos = highlighted.value;
   highlighted.value = pos < 0 ? 0 : (pos + delta + total) % total;
-  const item = popupRef.value?.querySelectorAll<HTMLElement>(".vd-timepicker-item")[
-    highlighted.value
-  ];
+  const item = popupRef.value?.querySelectorAll<HTMLElement>(
+    ".vd-timepicker-item",
+  )[highlighted.value];
   item?.scrollIntoView({ block: "nearest" });
 };
 
@@ -229,7 +226,8 @@ const onFooterAction = (): void => {
 const footerActionLabel = computed(() => (props.clearable ? "Clear" : "Done"));
 
 const showInputClear = computed(
-  () => props.clearable && !props.inline && !props.disabled && !!props.modelValue,
+  () =>
+    props.clearable && !props.inline && !props.disabled && !!props.modelValue,
 );
 
 const onClearInput = (): void => {
@@ -285,7 +283,9 @@ const onInputKeydown = (e: KeyboardEvent): void => {
   if (mode.value === "columns") {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
-      popupRef.value?.querySelector<HTMLElement>(".vd-timepicker-cell")?.focus();
+      popupRef.value
+        ?.querySelector<HTMLElement>(".vd-timepicker-cell")
+        ?.focus();
     }
     return;
   }
@@ -425,7 +425,11 @@ onBeforeUnmount(() => {
         aria-label="Choose time"
       >
         <div v-if="mode === 'columns'" class="vd-timepicker-columns">
-          <div v-for="col in columns" :key="col.key" class="vd-timepicker-col-wrap">
+          <div
+            v-for="col in columns"
+            :key="col.key"
+            class="vd-timepicker-col-wrap"
+          >
             <div class="vd-timepicker-col-header">{{ col.label }}</div>
             <div
               class="vd-timepicker-col"

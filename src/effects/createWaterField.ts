@@ -396,19 +396,31 @@ export function createWaterField(
   function syncKnobs(root?: HTMLElement): void {
     const el = resolveStyleRoot(root);
     const styles = getComputedStyle(el);
-    knobs.speed = readCssNumber(styles, "--vd-water-speed", DEFAULT_KNOBS.speed);
+    knobs.speed = readCssNumber(
+      styles,
+      "--vd-water-speed",
+      DEFAULT_KNOBS.speed,
+    );
     knobs.intensity = readCssNumber(
       styles,
       "--vd-water-intensity",
       DEFAULT_KNOBS.intensity,
     );
-    knobs.grain = readCssNumber(styles, "--vd-water-grain", DEFAULT_KNOBS.grain);
+    knobs.grain = readCssNumber(
+      styles,
+      "--vd-water-grain",
+      DEFAULT_KNOBS.grain,
+    );
     knobs.distort = readCssNumber(
       styles,
       "--vd-water-distort",
       DEFAULT_KNOBS.distort,
     );
-    knobs.scale = readCssNumber(styles, "--vd-water-scale", DEFAULT_KNOBS.scale);
+    knobs.scale = readCssNumber(
+      styles,
+      "--vd-water-scale",
+      DEFAULT_KNOBS.scale,
+    );
     knobs.primaryWeight = readCssNumber(
       styles,
       "--vd-water-primary-weight",
@@ -419,7 +431,11 @@ export function createWaterField(
       "--vd-water-neutral-weight",
       DEFAULT_KNOBS.neutralWeight,
     );
-    knobs.alpha = readCssNumber(styles, "--vd-water-alpha", DEFAULT_KNOBS.alpha);
+    knobs.alpha = readCssNumber(
+      styles,
+      "--vd-water-alpha",
+      DEFAULT_KNOBS.alpha,
+    );
   }
 
   function resize(): void {

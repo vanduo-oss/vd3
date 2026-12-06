@@ -98,12 +98,15 @@ const minDate = computed(() => parseYmdLocal(props.min || null));
 const maxDate = computed(() => parseYmdLocal(props.max || null));
 
 const isRangeModel = computed(
-  () => props.range && typeof props.modelValue !== "string" && !!props.modelValue,
+  () =>
+    props.range && typeof props.modelValue !== "string" && !!props.modelValue,
 );
 
 const selectedDate = computed<Date | null>(() => {
   if (props.range || typeof props.modelValue !== "string") return null;
-  return props.modelValue ? parseDateValue(props.modelValue, props.format) : null;
+  return props.modelValue
+    ? parseDateValue(props.modelValue, props.format)
+    : null;
 });
 
 const displayValue = computed(() => {
@@ -118,7 +121,8 @@ const displayValue = computed(() => {
 });
 
 const showInputClear = computed(
-  () => props.clearable && !props.inline && !props.disabled && !!displayValue.value,
+  () =>
+    props.clearable && !props.inline && !props.disabled && !!displayValue.value,
 );
 
 const startOfDay = (d: Date): Date =>
@@ -136,7 +140,9 @@ watch(
   () => {
     if (props.range && isRangeModel.value) {
       const mv = props.modelValue as DateRangeValue;
-      pickStart.value = mv.start ? parseDateValue(mv.start, props.format) : null;
+      pickStart.value = mv.start
+        ? parseDateValue(mv.start, props.format)
+        : null;
       pickEnd.value = mv.end ? parseDateValue(mv.end, props.format) : null;
     } else {
       pickStart.value = null;
@@ -510,7 +516,12 @@ const onDayClick = (cell: DayCell): void => {
 };
 
 const onPopupMouseover = (e: MouseEvent): void => {
-  if (!props.range || viewMode.value !== "days" || !pickStart.value || pickEnd.value)
+  if (
+    !props.range ||
+    viewMode.value !== "days" ||
+    !pickStart.value ||
+    pickEnd.value
+  )
     return;
   const btn = (e.target as HTMLElement).closest?.(
     "[data-vd-date]",
@@ -651,7 +662,8 @@ const onDocumentKeydown = (e: KeyboardEvent): void => {
 };
 
 const focusFocusedDay = (): void => {
-  if (viewMode.value !== "days" || !focusedDate.value || !popupRef.value) return;
+  if (viewMode.value !== "days" || !focusedDate.value || !popupRef.value)
+    return;
   const btn = popupRef.value.querySelector<HTMLElement>(
     '[data-vd-date="' + dateKey(focusedDate.value) + '"]',
   );
@@ -745,7 +757,10 @@ const onPopupKeydown = async (e: KeyboardEvent): Promise<void> => {
     next = addMonthsClamped(next, 1);
   }
   next = skipDisabled(next, skipDir);
-  if (next.getMonth() !== viewMonth.value || next.getFullYear() !== viewYear.value) {
+  if (
+    next.getMonth() !== viewMonth.value ||
+    next.getFullYear() !== viewYear.value
+  ) {
     viewYear.value = next.getFullYear();
     viewMonth.value = next.getMonth();
     const cl = ensureMonthInRange(viewYear.value, viewMonth.value);
@@ -908,7 +923,9 @@ onBeforeUnmount(() => {
               role="gridcell"
               :data-vd-date="cell.outside ? undefined : cell.key"
               :tabindex="dayTabindex(cell)"
-              :aria-disabled="cell.outside || cell.disabled ? 'true' : undefined"
+              :aria-disabled="
+                cell.outside || cell.disabled ? 'true' : undefined
+              "
               @click="onDayClick(cell)"
             >
               {{ cell.day }}

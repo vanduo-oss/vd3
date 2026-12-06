@@ -28,6 +28,7 @@ pnpm typecheck
 pnpm test:coverage
 pnpm build
 pnpm test:skills
+pnpm test:specs
 pnpm test:size
 ```
 

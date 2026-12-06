@@ -292,7 +292,9 @@ describe("useTimepicker — columns mode, inline, footer, trigger icon", () => {
     // Columns mode keeps the popup open for multi-column adjustment.
     expect(popupEl().classList.contains("is-open")).toBe(true);
     const selected = Array.from(
-      popupEl().querySelectorAll<HTMLElement>(".vd-timepicker-cell.is-selected"),
+      popupEl().querySelectorAll<HTMLElement>(
+        ".vd-timepicker-cell.is-selected",
+      ),
     ).map((c) => c.textContent);
     expect(selected).toEqual(["07", "30", "PM"]);
   });
@@ -320,7 +322,9 @@ describe("useTimepicker — columns mode, inline, footer, trigger icon", () => {
 
     const wrap = input.closest(".vd-timepicker-input-wrap");
     expect(wrap).not.toBeNull();
-    expect(wrap?.querySelector(".vd-timepicker-trigger-icon svg.vd-icon")).not.toBeNull();
+    expect(
+      wrap?.querySelector(".vd-timepicker-trigger-icon svg.vd-icon"),
+    ).not.toBeNull();
 
     const popup = popupEl();
     expect(popup.hidden).toBe(true);
@@ -349,7 +353,9 @@ describe("useTimepicker — columns mode, inline, footer, trigger icon", () => {
     const footer = popup.querySelector(".vd-timepicker-footer");
     expect(footer).not.toBeNull();
     const nowBtn = popup.querySelector<HTMLElement>(".vd-timepicker-now-btn")!;
-    const clearBtn = popup.querySelector<HTMLElement>(".vd-timepicker-clear-btn")!;
+    const clearBtn = popup.querySelector<HTMLElement>(
+      ".vd-timepicker-clear-btn",
+    )!;
     expect(nowBtn.textContent).toBe("Now");
     expect(clearBtn.textContent).toBe("Clear");
 

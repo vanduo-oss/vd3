@@ -69,9 +69,7 @@ describe("VdDocSearch structure + base ARIA", () => {
 
     const root = wrapper.get(".vd-doc-search");
     expect(root.find(".vd-doc-search-input-wrapper").exists()).toBe(true);
-    expect(
-      root.find("svg.vd-doc-search-icon.vd-icon").exists(),
-    ).toBe(true);
+    expect(root.find("svg.vd-doc-search-icon.vd-icon").exists()).toBe(true);
 
     const input = root.get("input.vd-doc-search-input");
     expect(input.attributes("type")).toBe("search");

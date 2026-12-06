@@ -3,12 +3,7 @@ import { computed, useId } from "vue";
 
 type Size = "sm" | "md" | "lg";
 type Variant =
-  | "primary"
-  | "secondary"
-  | "success"
-  | "warning"
-  | "danger"
-  | "info";
+  "primary" | "secondary" | "success" | "warning" | "danger" | "info";
 
 interface Props {
   modelValue: boolean;

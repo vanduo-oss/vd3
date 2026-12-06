@@ -7,35 +7,26 @@ DTCG token sources, the token build, and the CSS/DTCG value-sync gate for `@vand
 
 ### Requirement: dtcg-token-sources
 
-The repo MUST hold the DTCG token sources in `tokens/`, carried verbatim from
-the old core repo: `primitive/color.tokens.json` (Open Color palette),
-`primitive/color.fib.tokens.json` (generated Fibonacci palette, committed),
-`primitive/scale.tokens.json`, `semantic/color.tokens.json`, and
-`customizer/options.json`.
+The repo MUST hold the first-party DTCG token sources in `tokens/`: `primitive/color.fib.tokens.json`, `primitive/motion.tokens.json`, `primitive/scale.tokens.json`, `semantic/color.tokens.json`, and `customizer/options.json` (24 `primary` options, 12 `neutral` options, and the `fibonacci` built-in palette).
 
 #### Scenario: token sources are well-formed
 
 - **GIVEN** the committed files under `tokens/`
 - **WHEN** the DTCG integrity spec walks every token leaf
-- **THEN** each leaf has a non-empty `$type` and `$value`, and no token
-  reference dangles
+- **THEN** each leaf has a non-empty `$type` and `$value`, and no token reference dangles
 
 #### Scenario: customizer defaults are consistent
 
 - **GIVEN** `tokens/customizer/options.json`
-- **WHEN** its `defaults` block is checked against `palettes`, `primary`,
-  `neutral`, `radius`, `fonts`, and `themeModes`
-- **THEN** every default names an existing option, and the palette list
-  includes both `open-color` and `fibonacci`
+- **WHEN** its `defaults` block is checked against `palettes`, `primary`, `neutral`, `radius`, `fonts`, and `themeModes`
+- **THEN** `primary` contains 24 hues, `neutral` contains 12 scales, every default names an existing option, and `palettes` contains `fibonacci`
 
 #### Scenario: Extended contract
 
 - **WHEN** the remaining contract for this requirement is applied
 - **THEN** the following behavior holds
 
-Every DTCG leaf SHALL carry a non-empty `$type`
-and `$value`, every `{dot.path}` token reference SHALL resolve to an existing
-token, and every customizer default SHALL reference a declared option.
+Every DTCG leaf SHALL carry a non-empty `$type` and `$value`, every `{dot.path}` token reference SHALL resolve to an existing token, and every customizer default SHALL reference a declared option.
 
 ### Requirement: token-build-generator
 
@@ -78,98 +69,6 @@ It
 SHALL create missing output directories (`dist/`, `css/core/generated/`,
 `src/theme/generated/`) itself so it can run first on a clean checkout.
 
-### Requirement: generated-color-partials
-
-The generator MUST emit `css/core/generated/colors-fib-base.css` (raw
-palette-namespaced `--vd-oc-*` / `--vd-fib-*` scales, literal hex values)
-and `css/core/generated/colors-palette.css` (the active `--vd-*` layer
-defaulting to Open Color, plus `[data-palette="fibonacci"]` and
-`[data-palette="open-color"]` switch blocks). The emitted rule bodies SHALL
-be byte-identical to the partials the old pipeline generated into
-`framework/css/core/` — only the banner comment may differ.
-
-#### Scenario: palette switch blocks exist
-
-- **GIVEN** a completed token build
-- **WHEN** `css/core/generated/colors-palette.css` is read
-- **THEN** it contains a `[data-palette="fibonacci"]` block rebinding
-  `--vd-primary-5` to `var(--vd-fib-primary-5)` and a
-  `[data-palette="open-color"]` block rebinding it to
-  `var(--vd-oc-primary-5)`, while the `:root` active layer defaults to the
-  Open Color scale
-
-#### Scenario: golden accent track is Fibonacci-only
-
-- **GIVEN** the generated partials
-- **WHEN** the golden accent track (`--vd-golden-*`) is inspected
-- **THEN** raw values exist only in the `--vd-fib-*` namespace and the active
-  layer binds `--vd-golden-*` to `var(--vd-fib-golden-*)`
-
-#### Scenario: rule parity with the old framework partials
-
-- **GIVEN** the generated partials and the old
-  `framework/css/core/{colors-fib-base,colors-palette}.css`
-- **WHEN** both are compared ignoring the leading banner comment
-- **THEN** the remaining content is byte-identical
-
-#### Scenario: Extended contract
-
-- **WHEN** the remaining contract for this requirement is applied
-- **THEN** the following behavior holds
-
-The files are
-build output: they SHALL be gitignored and SHALL NOT be edited by hand.
-Every custom property emitted MUST use the `--vd-` prefix, and every `var()`
-reference in the pair of files MUST resolve to a property defined within
-them.
-
-### Requirement: token-data-module
-
-The generator MUST emit `src/theme/generated/tokens.data.ts` — a
-self-contained, gitignored TypeScript module carrying the exact token-data
-surface of the old `@vanduo-oss/core` package: `PALETTE_OPTIONS`,
-`PRIMARY_COLORS`, `NEUTRAL_COLORS`, `RADIUS_OPTIONS`, `FONT_OPTIONS`,
-`THEME_MODES`, `DEFAULTS`, and `tokens`, typed via the `ColorDef`,
-`FontDef`, `PaletteDef`, and `ThemeDefaults` interfaces and the
-`RadiusOption`, `ThemeMode`, and `Palette` unions derived from the
-customizer options.
-
-#### Scenario: export surface parity
-
-- **GIVEN** a completed token build
-- **WHEN** `src/theme/generated/tokens.data.ts` is imported
-- **THEN** all eight named exports exist, `PALETTE_OPTIONS` includes
-  `open-color` and `fibonacci`, `DEFAULTS` has the seven documented keys with
-  `PALETTE === "open-color"`, and `tokens` is a non-empty object
-
-#### Scenario: active scale resolves to Open Color literals
-
-- **GIVEN** the `tokens` map from the generated module
-- **WHEN** `--vd-primary-5`, `--vd-oc-primary-5`, `--vd-fib-primary-5`, and
-  `--vd-color-primary` are compared
-- **THEN** the active and semantic entries equal the Open Color literal and
-  the Fibonacci literal differs from it
-
-#### Scenario: data reaches consumers through the package root
-
-- **GIVEN** the built package
-- **WHEN** `DEFAULTS` and `tokens` are imported from the package root
-- **THEN** they match the generated module's values without any deep
-  `dist/` import
-
-#### Scenario: Extended contract
-
-- **WHEN** the remaining contract for this requirement is applied
-- **THEN** the following behavior holds
-
-`DEFAULTS.PALETTE` SHALL be `open-color`, and the
-`tokens` map SHALL contain only fully-resolved literal values (no `{ref}`
-placeholders), with active-scale entries equal to their Open Color literals
-for shared families. The module is consumed by `useTheme` and re-exported
-from the package root, which SHALL be the only supported JS import surface
-for token data (excluded from ESLint/Prettier as generated output, included
-in typecheck as source).
-
 ### Requirement: tokens-json-artifact
 
 The generator MUST emit `dist/tokens.json` matching the old
@@ -188,13 +87,7 @@ file backs the package's `./tokens.json` export.
 
 ### Requirement: fibonacci-palette-generator
 
-The repo MUST carry the Fibonacci palette generator as
-`scripts/generate-fib-palette.mjs`, trimmed to write only
-`tokens/primitive/color.fib.tokens.json`. Regenerating SHALL reproduce the
-committed file byte-identically, every shade SHALL be a valid in-gamut
-6-digit sRGB hex, per-family lightness SHALL decrease monotonically from
-step 0 to step 9, and step-9/step-0 shades of the core families SHALL keep
-at least 4.5:1 WCAG contrast against white/black respectively.
+`scripts/generate-fib-palette.mjs` MUST generate `tokens/primitive/color.fib.tokens.json` with `FAMILIES.secondary` set to `goldenHue(5)` (seafoam teal), 0–9 monotonic lightness scales, valid in-gamut 6-digit hex colors, and at least 4.5:1 WCAG contrast for step-9/step-0 against white/black respectively.
 
 #### Scenario: committed palette is reproducible
 
@@ -206,9 +99,7 @@ at least 4.5:1 WCAG contrast against white/black respectively.
 
 - **GIVEN** the committed Fibonacci palette
 - **WHEN** the palette-contract spec checks every family
-- **THEN** each Open Color family has a 0–9 Fibonacci counterpart plus the
-  golden accent track, all values are 6-digit hex, and lightness decreases
-  monotonically per scale
+- **THEN** every family has a 0–9 scale plus the golden accent track, all values are 6-digit hex, and lightness decreases monotonically per scale
 
 ### Requirement: token-value-sync-gate
 
@@ -269,21 +160,13 @@ MUST change no token value, no `--vd-*` custom property, and no `VD3_VERSION`.
 
 ### Requirement: on-fill-foreground-tokens
 
-The semantic token source and `css/core/tokens.css` MUST define three on-fill
-foregrounds:
-- `--vd-text-on-primary` — ink on a rest primary fill
-- `--vd-text-on-primary-hover` — ink on a primary-dark / hover fill
-- `--vd-text-on-status` — ink on secondary, success, warning, error, and info
-fills
-`:root` defaults MUST be black / white / black respectively (matching default
-indigo: rest step 5 fails 4.5:1 against white; hover step 7 passes).
+The semantic token source and `css/core/tokens.css` MUST define `--vd-text-on-primary`, `--vd-text-on-primary-hover`, and `--vd-text-on-status`, guaranteeing at least 4.5:1 WCAG contrast across all 24 `PRIMARY_COLORS` in light and dark themes.
 
 #### Scenario: default indigo rest uses dark ink
 
 - **GIVEN** `:root` with no `data-primary` (indigo)
 - **WHEN** `--vd-text-on-primary` is resolved
-- **THEN** it is `--vd-color-black` and contrast against `--vd-color-primary`
-  is at least 4.5:1
+- **THEN** contrast against `--vd-color-primary` is at least 4.5:1
 
 #### Scenario: yellow stays dark-ink in dark theme
 
@@ -295,21 +178,55 @@ indigo: rest step 5 fails 4.5:1 against white; hover step 7 passes).
 
 - **GIVEN** the shipped success, warning, error, info, and secondary fills
 - **WHEN** `--vd-text-on-status` is resolved
-- **THEN** it is black or near-black and each pair meets ≥4.5:1
+- **THEN** it is black or near-black and each pair meets >= 4.5:1
+
+#### Scenario: deep vivid primaries use crisp white ink in light mode
+
+- **GIVEN** `html[data-primary="crimson"]`, `html[data-primary="forest"]`, `html[data-primary="cobalt"]`, or `html[data-primary="deep-purple"]` in light mode
+- **WHEN** `--vd-text-on-primary` is resolved against `--vd-color-primary`
+- **THEN** it resolves to `--vd-color-white` and achieves at least 4.5:1 contrast
+
+#### Scenario: all 24 primaries meet AA contrast in dark and light themes
+
+- **GIVEN** every hue in `PRIMARY_COLORS` in the built-in `fibonacci` palette
+- **WHEN** rest and hover primary fills are evaluated in light and dark modes
+- **THEN** every combination meets at least 4.5:1 WCAG contrast
 
 #### Scenario: Extended contract
 
 - **WHEN** the remaining contract for this requirement is applied
 - **THEN** the following behavior holds
 
-Hue and
-theme overrides MUST be token-driven (`html[data-primary="…"]` and
-`[data-theme="dark"]`) so components do not special-case hues.
-Bright primaries (yellow, orange, lime, and any other rest fill that fails
-4.5:1 against white) MUST resolve `--vd-text-on-primary` to black or
-near-black in both light and dark. Dark theme MUST NOT reset a bright fill's
-on-primary ink to white. Light `data-primary="black"` MAY use white ink.
-`--vd-text-inverse` MUST remain the dark-surface inverse token and MUST NOT
-be the on-fill contract.
-Consumers MAY override the three custom properties for custom primaries.
+Hue and theme overrides MUST be token-driven (`html[data-primary="…"]` and `[data-theme="dark"]`). Bright primaries MUST resolve `--vd-text-on-primary` to black or near-black in both light and dark. Dark theme MUST NOT reset a bright fill's on-primary ink to white. `--vd-text-inverse` MUST remain the dark-surface inverse token and MUST NOT be the on-fill contract.
 
+### Requirement: fibonacci-color-partials
+
+`scripts/build-tokens.mjs` MUST emit `css/core/generated/colors-fib-base.css` (raw `--vd-fib-*` 0–9 scales as literal hex values) and `css/core/generated/colors-palette.css` (the active `--vd-*` layer defaulting to Fibonacci, plus a `[data-palette="fibonacci"]` selector block).
+
+#### Scenario: Fibonacci palette block exists and is default
+
+- **GIVEN** a completed token build
+- **WHEN** `css/core/generated/colors-palette.css` is read
+- **THEN** the `:root` active layer binds `--vd-primary-5` to `var(--vd-fib-primary-5)` and `[data-palette="fibonacci"]` declares the matching scale bindings
+
+#### Scenario: golden accent track is Fibonacci-only
+
+- **GIVEN** the generated partials
+- **WHEN** the golden accent track (`--vd-golden-*`) is inspected
+- **THEN** raw values exist in the `--vd-fib-*` namespace and the active layer binds `--vd-golden-*` to `var(--vd-fib-golden-*)`
+
+### Requirement: fibonacci-token-data-module
+
+`scripts/build-tokens.mjs` MUST emit `src/theme/generated/tokens.data.ts` exporting `PALETTE_OPTIONS`, `PRIMARY_COLORS`, `NEUTRAL_COLORS`, `RADIUS_OPTIONS`, `FONT_OPTIONS`, `THEME_MODES`, `DEFAULTS`, and `tokens`, with `DEFAULTS.PALETTE === "fibonacci"` and `PALETTE_OPTIONS` containing `fibonacci`.
+
+#### Scenario: export surface parity
+
+- **GIVEN** a completed token build
+- **WHEN** `src/theme/generated/tokens.data.ts` is imported
+- **THEN** all named exports exist, `PALETTE_OPTIONS` includes `fibonacci`, `DEFAULTS.PALETTE === "fibonacci"`, and `tokens` contains only resolved literal values
+
+#### Scenario: active scale resolves to Fibonacci literals
+
+- **GIVEN** the `tokens` map from the generated module
+- **WHEN** `--vd-primary-5` and `--vd-fib-primary-5` are compared
+- **THEN** `--vd-primary-5` equals `--vd-fib-primary-5`

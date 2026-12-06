@@ -177,9 +177,7 @@ const { reduced: reducedMotion, off: motionOff } = useReducedMotion();
 const fontList = computed(() => props.fonts ?? getFontOptions());
 const paletteList = computed(() => props.palettes ?? getPaletteOptions());
 const iconPackEngine = useIconPack();
-const iconPackList = computed(
-  () => props.iconPacks ?? getIconPackOptions(),
-);
+const iconPackList = computed(() => props.iconPacks ?? getIconPackOptions());
 const activeIconPackKey = computed(() => iconPackEngine.activePackKey.value);
 
 const resolvedStudioSizeKey = computed(
@@ -2255,7 +2253,10 @@ defineExpose({ open, close, toggle });
             </button>
           </div>
           <div class="tc-body">
-            <div v-if="showPalette && paletteList.length > 1" class="tc-section">
+            <div
+              v-if="showPalette && paletteList.length > 1"
+              class="tc-section"
+            >
               <label class="tc-label">Palette</label>
               <div class="tc-palette-group">
                 <button

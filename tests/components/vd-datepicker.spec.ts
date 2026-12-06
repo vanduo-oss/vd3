@@ -45,7 +45,9 @@ const popup = (): HTMLElement => {
 };
 
 const click = async (el: Element): Promise<void> => {
-  el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+  el.dispatchEvent(
+    new MouseEvent("click", { bubbles: true, cancelable: true }),
+  );
   await nextTick();
 };
 
@@ -86,7 +88,11 @@ afterEach(() => {
 
 describe("VdDatepicker", () => {
   it("renders label, input with calendar trigger icon, and a hidden popup teleported to body", async () => {
-    const wrapper = await factory({ id: "bd", label: "Birth date", placeholder: "Pick a date" });
+    const wrapper = await factory({
+      id: "bd",
+      label: "Birth date",
+      placeholder: "Pick a date",
+    });
 
     const label = wrapper.get("label.vd-form-label");
     expect(label.attributes("for")).toBe("bd");
@@ -101,7 +107,9 @@ describe("VdDatepicker", () => {
     expect(input.attributes("aria-expanded")).toBe("false");
     expect(input.attributes("readonly")).toBeDefined();
     expect(input.attributes("placeholder")).toBe("Pick a date");
-    expect(wrap.find(".vd-datepicker-trigger-icon svg.vd-icon").exists()).toBe(true);
+    expect(wrap.find(".vd-datepicker-trigger-icon svg.vd-icon").exists()).toBe(
+      true,
+    );
 
     const pop = popup();
     expect(pop.getAttribute("role")).toBe("dialog");
@@ -280,11 +288,16 @@ describe("VdDatepicker", () => {
     expect(wrapper.emitted("update:modelValue")).toEqual([[""]]);
 
     await openPicker(wrapper);
-    await click(popup().querySelector<HTMLElement>(".vd-datepicker-today-btn")!);
+    await click(
+      popup().querySelector<HTMLElement>(".vd-datepicker-today-btn")!,
+    );
     expect(wrapper.emitted("update:modelValue")![1]).toEqual([ymd(new Date())]);
 
     wrapper.unmount();
-    const wrapper2 = await factory({ modelValue: "2026-07-15", showFooter: false });
+    const wrapper2 = await factory({
+      modelValue: "2026-07-15",
+      showFooter: false,
+    });
     await openPicker(wrapper2);
     expect(popup().querySelector(".vd-datepicker-footer")).toBeNull();
   });
@@ -297,7 +310,10 @@ describe("VdDatepicker", () => {
     expect(wrapper.emitted("update:modelValue")).toEqual([[""]]);
 
     wrapper.unmount();
-    const wrapper2 = await factory({ modelValue: "2026-07-15", clearable: false });
+    const wrapper2 = await factory({
+      modelValue: "2026-07-15",
+      clearable: false,
+    });
     expect(wrapper2.find(".vd-datepicker-input-clear").exists()).toBe(false);
   });
 

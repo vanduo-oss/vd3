@@ -3,12 +3,7 @@ import { computed, useId } from "vue";
 
 type SliderSize = "sm" | "md" | "lg";
 type SliderVariant =
-  | "primary"
-  | "secondary"
-  | "success"
-  | "warning"
-  | "danger"
-  | "info";
+  "primary" | "secondary" | "success" | "warning" | "danger" | "info";
 
 interface Props {
   modelValue: number | [number, number];
@@ -53,15 +48,11 @@ const emit = defineEmits<{
 const autoId = useId();
 const fieldId = (): string => props.id || props.name || autoId;
 
-const isRange = computed(
-  () => Array.isArray(props.modelValue) || props.range,
-);
+const isRange = computed(() => Array.isArray(props.modelValue) || props.range);
 
 const lowId = computed(() => `${fieldId()}-min`);
 const highId = computed(() => `${fieldId()}-max`);
-const labelFor = computed(() =>
-  isRange.value ? lowId.value : fieldId(),
-);
+const labelFor = computed(() => (isRange.value ? lowId.value : fieldId()));
 
 const clampToStep = (raw: number): number => {
   const step = props.step > 0 ? props.step : 1;
@@ -190,7 +181,9 @@ const onHighInput = (event: Event): void => {
 
 <template>
   <div class="vd-slider-field" :class="fieldSizeClass">
-    <label v-if="label" :for="labelFor" class="vd-form-label">{{ label }}</label>
+    <label v-if="label" :for="labelFor" class="vd-form-label">{{
+      label
+    }}</label>
     <div v-if="!isRange" class="vd-slider-row">
       <div class="vd-slider-control">
         <input

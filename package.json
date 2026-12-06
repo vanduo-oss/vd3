@@ -77,7 +77,8 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:skills": "node scripts/check-skills.mjs",
-    "test:size": "node scripts/check-size.mjs"
+    "test:size": "node scripts/check-size.mjs",
+    "test:specs": "node scripts/check-specs.mjs"
   },
   "peerDependencies": {
     "vue": ">=3.3.0"

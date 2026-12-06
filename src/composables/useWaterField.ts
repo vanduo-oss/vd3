@@ -147,23 +147,21 @@ export function useWaterField(
     const scope = root.value;
     if (!scope) return;
 
-    scope
-      .querySelectorAll<HTMLElement>(".vd-water-field")
-      .forEach((host) => {
-        const canvas = ensureCanvas(host);
-        const engine = createWaterField(canvas, {
-          reducedMotion: reducedMotion(),
-          styleRoot: host,
-        });
-        const binding: HostBinding = {
-          host,
-          canvas,
-          engine,
-          active: false,
-        };
-        bindings.push(binding);
-        syncActive(binding);
+    scope.querySelectorAll<HTMLElement>(".vd-water-field").forEach((host) => {
+      const canvas = ensureCanvas(host);
+      const engine = createWaterField(canvas, {
+        reducedMotion: reducedMotion(),
+        styleRoot: host,
       });
+      const binding: HostBinding = {
+        host,
+        canvas,
+        engine,
+        active: false,
+      };
+      bindings.push(binding);
+      syncActive(binding);
+    });
 
     themeObserver = new MutationObserver(() => syncAllThemes());
     themeObserver.observe(document.documentElement, {

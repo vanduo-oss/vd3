@@ -119,7 +119,12 @@ const itemStyle = (item: FlexDeckItem): Record<string, string> => {
       @click="selectItem(index, true)"
       @keydown="onKeydown($event, index)"
     >
-      <slot name="item" :item="item" :index="index" :active="index === activeIndex">
+      <slot
+        name="item"
+        :item="item"
+        :index="index"
+        :active="index === activeIndex"
+      >
         <div class="vd-flex-deck-scrim" aria-hidden="true" />
         <div class="vd-flex-deck-header">
           <div v-if="item.icon || $slots.icon" class="vd-flex-deck-badge">

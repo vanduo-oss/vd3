@@ -211,9 +211,9 @@ describe("VdSlider", () => {
     });
     const ticks = w.findAll(".vd-slider-tick");
     expect(ticks).toHaveLength(4);
-    expect(
-      ticks.filter((t) => t.classes().includes("is-active")),
-    ).toHaveLength(3);
+    expect(ticks.filter((t) => t.classes().includes("is-active"))).toHaveLength(
+      3,
+    );
   });
 
   it("hides tick labels when there are more than 11 ticks", () => {
@@ -271,10 +271,7 @@ describe("VdSlider", () => {
 
       // low thumb can never push past the high thumb
       await inputs[0].setValue("95");
-      expect(w.emitted("update:modelValue")).toEqual([
-        [[40, 80]],
-        [[80, 80]],
-      ]);
+      expect(w.emitted("update:modelValue")).toEqual([[[40, 80]], [[80, 80]]]);
 
       await inputs[1].setValue("10");
       const emitted = w.emitted("update:modelValue");

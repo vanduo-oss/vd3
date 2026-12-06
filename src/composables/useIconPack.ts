@@ -159,8 +159,7 @@ export const setIconPackOptions = (
     defaultIconPackKey = packs[0].key;
   }
   const stored = getThemePersistence() ? readStoredPack() : null;
-  const target =
-    stored && findPack(stored) ? stored : defaultIconPackKey;
+  const target = stored && findPack(stored) ? stored : defaultIconPackKey;
   activeIconPackKey.value = target;
   const active = findPack(target);
   if (active) triggerPackLoad(active);
@@ -183,9 +182,8 @@ export const setIconPack = (
   return activeIconPackKey.value;
 };
 
-export const resetIconPack = (
-  options: { persist?: boolean } = {},
-): string => setIconPack(defaultIconPackKey, options);
+export const resetIconPack = (options: { persist?: boolean } = {}): string =>
+  setIconPack(defaultIconPackKey, options);
 
 export const resolveIcon = (
   name: string,

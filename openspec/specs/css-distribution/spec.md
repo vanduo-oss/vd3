@@ -5,153 +5,28 @@ Authored CSS tree, lightningcss bundles, and class-level distribution contract f
 
 ## Requirements
 
-### Requirement: authored-css-tree
-
-The repo MUST carry the authored CSS tree from the old framework repo under
-`css/`, preserving every partial's path — and its content except where
-explicitly noted — with five deliberate exceptions.
-
-#### Scenario: entry import order preserved
-
-- **GIVEN** `css/vd3.css` and the old `framework/css/vanduo.css`
-- **WHEN** their `@import` lists are compared
-- **THEN** they are identical except that `core/colors-fib-base.css` and
-  `core/colors-palette.css` read `core/generated/colors-fib-base.css` and
-  `core/generated/colors-palette.css`, and `core/fonts.css` is not imported
-
-#### Scenario: authored partials lint clean
-
-- **GIVEN** the carried `css/**` tree
-- **WHEN** `pnpm stylelint` runs (no `--allow-empty-input`)
-- **THEN** it exits 0, with `css/core/generated/**` excluded as build output
-
-#### Scenario: Full contract
-
-- **WHEN** the remaining contract for this requirement is applied
-- **THEN** the following behavior holds
-
-The repo MUST carry the authored CSS tree from the old framework repo under
-`css/`, preserving every partial's path — and its content except where
-explicitly noted — with five deliberate exceptions: `core/colors-fib-base.css`
-and `core/colors-palette.css` are not carried (they are generated into
-`css/core/generated/`); `core/fonts.css` is not carried (text fonts are
-host-supplied; `core/typography.css` keeps the `data-font` stacks);
-`icons/icons-all.css` is not carried (vd3 ships only
-the default icon weights); and `effects/glass.css` is carried at its original
-path but with its `.vd-glass::after` noise `data:image/svg+xml` URI
-restructured — per the `glass-noise-fragment-integrity` requirement — so
-lightningcss's `url()` rebasing cannot corrupt the SVG's internal filter
-reference in the built bundle (the rendered texture is unchanged; only the
-authored encoding differs from the donor). The entry SHALL be `css/vd3.css`
-(renamed from `vanduo.css`), identical to the old entry except that the two
-generated-color `@import`s point at `core/generated/` and `core/fonts.css` is
-not imported; every other `@import` MUST keep its original path and order so
-the cascade is unchanged.
-
-### Requirement: css-bundles
-
-`scripts/build-css.mjs` MUST bundle `css/vd3.css` (inlining all `@import`s
-in order and rewriting asset `url()`s for the dist layout) and emit, via
-lightningcss, both development and production variants: `dist/vd3.css`,
-`dist/vd3.min.css`, `dist/vd3-core.css`, and `dist/vd3-core.min.css`, each
-with a source map and a leading `/*! @vanduo-oss/vd3 v<version> | <mode> */`
-banner containing no timestamp or commit hash (deterministic output).
-
-#### Scenario: build emits all four bundles
-
-- **GIVEN** a completed token build
-- **WHEN** `node scripts/build-css.mjs` runs
-- **THEN** `dist/` contains `vd3.css`, `vd3.min.css`, `vd3-core.css`, and
-  `vd3-core.min.css`, each non-empty with a matching `.map` file
-
-#### Scenario: core variant has no icon rules
-
-- **GIVEN** the emitted `dist/vd3-core.min.css`
-- **WHEN** it is searched for the Phosphor `@font-face` sources
-- **THEN** no `icons/phosphor` reference appears, while `dist/vd3.min.css`
-  contains them
-
-#### Scenario: Extended contract
-
-- **WHEN** the remaining contract for this requirement is applied
-- **THEN** the following behavior holds
-
-The
-core variant SHALL strip the icon-entry `@import` from the entry source
-before bundling — the same no-icons rule set as the old `vanduo-core`
-bundle. These files back the package's `./css` and `./css/core` exports.
-
-### Requirement: bundled-assets
-
-The CSS build MUST NOT copy a `fonts/` directory into `dist/` and MUST NOT
-emit `url()` references to `./fonts/`. Text faces are host-supplied.
-The build MUST copy the Phosphor icon weights referenced by the bundled
-icon entry — regular and fill, plus the Phosphor `LICENSE` file — into
-`dist/` at paths matching the rewritten `url()` references, so
-`dist/vd3.min.css` resolves every non-data `url()` relative to `dist/`.
-Third-party attribution (`THIRD-PARTY-LICENSES`) SHALL ship with the
-package.
-
-#### Scenario: asset urls resolve from dist
-
-- **GIVEN** the emitted `dist/vd3.min.css` and `dist/vd3-core.min.css`
-- **WHEN** every non-data `url()` reference is resolved relative to `dist/`
-- **THEN** none reference `fonts/`, and each referenced icon file exists
-  under `dist/icons/phosphor/{regular,fill}/…`
-
-#### Scenario: text fonts are not packaged
-
-- **GIVEN** a completed CSS build
-- **WHEN** `dist/` is listed
-- **THEN** `dist/fonts/` does not exist
-
-### Requirement: icon-weight-policy
-
-vd3 SHALL ship only the Phosphor regular and fill weights (the
-`css/icons/icons.css` defaults). The bold, light, thin, and duotone weights
-and the `icons-all.css` aggregate entry MUST NOT be present in the repo or
-in `dist/`; consumers needing other weights self-host them (the docs site
-serves its own static copy).
-
-#### Scenario: only default weights ship
-
-- **GIVEN** a completed build
-- **WHEN** `icons/phosphor/` and `dist/icons/phosphor/` are listed
-- **THEN** each contains exactly `LICENSE`, `regular/`, and `fill/`
-
 ### Requirement: build-chain-ordering
 
-The `pnpm build` script MUST run, in order: `scripts/clean-dist.mjs` (reset
-`dist/`), `scripts/build-tokens.mjs`, `scripts/build-css.mjs`, `vite build`,
-then `vue-tsc -p tsconfig.build.json`. `vite.config.ts` SHALL set
-`build.emptyOutDir: false` so the vite step cannot clobber the token and CSS
-artifacts emitted before it.
+The `pnpm build` script MUST run, in order: `scripts/clean-dist.mjs`, `scripts/build-tokens.mjs`, `scripts/check-motion-tokens.mjs`, `scripts/build-css.mjs`, `vite build`, `vue-tsc -p tsconfig.build.json`, and `scripts/check-class-coverage.mjs`. `vite.config.ts` SHALL set `build.emptyOutDir: false` so the vite step preserves earlier token and CSS artifacts.
 
 #### Scenario: full build produces every declared export target
 
 - **GIVEN** a clean checkout with dependencies installed
 - **WHEN** `pnpm build` runs
-- **THEN** it exits 0 and `dist/` contains `index.js`, `index.cjs`,
-  `index.d.ts`, `highlight.js`, `highlight.cjs`, `highlight.d.ts`, `vd3.css`, `vd3.min.css`, `vd3-core.css`,
-  `vd3-core.min.css`, `tokens.js`, `tokens.d.ts`, and `tokens.json`
+- **THEN** it exits 0 and `dist/` contains `index.js`, `index.cjs`, `index.d.ts`, `highlight.js`, `highlight.cjs`, `highlight.d.ts`, `vd3.css`, `vd3.min.css`, and `tokens.json`
 
 #### Scenario: vite step preserves earlier artifacts
 
 - **GIVEN** the build chain has emitted tokens and CSS into `dist/`
 - **WHEN** the `vite build` step runs
-- **THEN** `dist/tokens.js`, `dist/tokens.json`, and the CSS bundles still
-  exist unchanged afterwards
+- **THEN** `dist/tokens.json` and the CSS bundles still exist unchanged afterwards
 
 #### Scenario: Extended contract
 
 - **WHEN** the remaining contract for this requirement is applied
 - **THEN** the following behavior holds
 
-After a full build, `dist/` MUST contain every
-artifact declared in the exports map: `index.js`, `index.cjs`, `index.d.ts`,
-`highlight.js`, `highlight.cjs`, `highlight.d.ts`, `vd3.min.css`,
-`vd3-core.min.css`, and `tokens.json` (plus `tokens.js`,
-`tokens.d.ts`, dev CSS variants, maps, and icons).
+After a full build, `dist/` MUST contain every artifact declared in the exports map: `index.js`, `index.cjs`, `index.d.ts`, `highlight.js`, `highlight.cjs`, `highlight.d.ts`, `vd3.min.css`, and `tokens.json`.
 
 ### Requirement: glass-noise-fragment-integrity
 
@@ -336,12 +211,7 @@ neutrals without changing the fib step.
 
 ### Requirement: decorative-surfaces-effect-css
 
-Layer 5 of the authored CSS tree MUST import `effects/surfaces.css`. That
-file MUST define base `.vd-surface` plus variant classes
-`.vd-surface-mesh`, `.vd-surface-stripe`, `.vd-surface-noise`,
-`.vd-surface-aurora`, `.vd-surface-dots`, and `.vd-surface-grid`, and
-Fibonacci intensity modifiers `.vd-surface-3`, `.vd-surface-5`, and
-`.vd-surface-8` that adjust pattern-layer opacity/contrast (not blur).
+Layer 5 MUST import `effects/surfaces.css` after glass. The file MUST define `.vd-surface`, the six original variants, and the eight Fibonacci variants. Intensity steps 2, 3, 5, 8, and 13 MUST set φ-power opacity and contrast, not blur. New primary mixes MUST use `oklab` and MUST NOT use `oklch`.
 
 #### Scenario: Layer 5 import
 
@@ -353,126 +223,54 @@ Fibonacci intensity modifiers `.vd-surface-3`, `.vd-surface-5`, and
 
 - **GIVEN** the built `vd3.css`
 - **WHEN** searched for surface variant selectors
-- **THEN** mesh, stripe, noise, aurora, dots, and grid classes are defined
+- **THEN** mesh, stripe, noise, aurora, dots, grid, phi-radial, golden-wave, fib-lattice, golden-prism, phyllotaxis, spiral, vortex, and caustic classes are defined
 
-### Requirement: liquid-gradient-effect-css
+#### Scenario: phi intensity steps
 
-Layer 5 of the authored CSS tree MUST import
-`effects/liquid-gradient.css`.
+- **GIVEN** `css/effects/surfaces.css`
+- **WHEN** the intensity modifiers are read
+- **THEN** step 2 is `0.382` / `0.618`, step 3 is `0.618` / `0.786`, step 5 is `1` / `1`, step 8 is `1.272` / `1.272`, and step 13 is `1.618` / `1.382`
 
-#### Scenario: Layer 5 import
+#### Scenario: reduced transparency covers the new variants
 
-- **GIVEN** `css/vd3.css`
-- **WHEN** Layer 5 Effects imports are listed
-- **THEN** `effects/liquid-gradient.css` is included
-
-#### Scenario: customization tokens present
-
-- **GIVEN** the built `vd3.min.css`
-- **WHEN** searched for `--vd-liquid-speed` and related tokens
-- **THEN** each documented `--vd-liquid-*` token is defined
-
-#### Scenario: third-party notice
-
-- **GIVEN** `THIRD-PARTY-LICENSES`
-- **WHEN** read
-- **THEN** it lists Cameron Knight’s Interactive Liquid Gradient CodePen
-  as MIT with the CodePen URL and adapted-in paths
-
-#### Scenario: Extended contract
-
-- **WHEN** the remaining contract for this requirement is applied
-- **THEN** the following behavior holds
-
-That file MUST define:
-- Host `.vd-liquid-gradient` with default `--vd-liquid-*` customization
-variables (speed, intensity, grain, distort, gradient-size,
-primary-weight, neutral-weight, alpha) matching Labs defaults.
-- Canvas child `.vd-liquid-gradient-canvas` filling the host.
-- Active visibility helper `.vd-liquid-gradient-active`.
-- Optional layout modifiers `.vd-liquid-gradient-fixed` (viewport fill)
-and `.vd-liquid-gradient-fill` (absolute inset fill of a positioned
-parent).
-- Host `pointer-events: none` so the decorative layer does not intercept
-clicks.
-MIT attribution for the inspired CodePen MUST appear in the CSS/JS headers
-and in `THIRD-PARTY-LICENSES`.
+- **GIVEN** `@media (prefers-reduced-transparency: reduce)` in `surfaces.css`
+- **WHEN** the selector list is read
+- **THEN** all eight new surface variants set intensity `0.55` and contrast `0.7`
 
 ### Requirement: native-select-chevron-longhands
 
-Every non-multi native select caret rule that sets a chevron
-`background-image` (base, `:focus`, `:disabled`, and
-`[data-theme="dark"]` variants for `select.vd-input`, bare `select`,
-`.select-input`, `.custom-select-input`, and `.custom-select-button`)
-MUST also set `background-repeat: no-repeat`,
-`background-position: right 0.75rem center`, and
-`background-size` matching the control size (default
-`var(--vd-select-arrow-size) 12px`).
+Every non-multi native select caret rule that sets a chevron `background-image` (base, `:focus`, `:disabled`, and `[data-theme="dark"]` variants for `select.vd-input`, bare `select`, `.select-input`, `.custom-select-input`, and `.custom-select-button`) MUST also set `background-repeat: no-repeat`, `background-position: right 0.75rem center`, and `background-size` matching the control size (default `var(--vd-select-arrow-size) 12px`).
 
 #### Scenario: Focus re-applies caret longhands
 
-- **GIVEN** the authored select `:focus` rule that swaps the chevron
-  `background-image`
+- **GIVEN** the authored select `:focus` rule that swaps the chevron `background-image`
 - **WHEN** the rule is inspected
-- **THEN** it MUST also declare `background-repeat: no-repeat`,
-  `background-position: right 0.75rem center`, and the default caret
-  `background-size`
+- **THEN** it MUST also declare `background-repeat: no-repeat`, `background-position: right 0.75rem center`, and the default caret `background-size`
 
 #### Scenario: Dark theme caret states re-apply longhands
 
-- **GIVEN** `[data-theme="dark"]` select / custom-select-button rules
-  (default, `:focus`, and `:disabled`) that set a chevron
-  `background-image`
+- **GIVEN** `[data-theme="dark"]` select / custom-select-button rules (default, `:focus`, and `:disabled`) that set a chevron `background-image`
 - **WHEN** each rule is inspected
-- **THEN** each MUST also declare `background-repeat: no-repeat`,
-  `background-position: right 0.75rem center`, and the default caret
-  `background-size`
+- **THEN** each MUST also declare `background-repeat: no-repeat`, `background-position: right 0.75rem center`, and the default caret `background-size`
 
 #### Scenario: Disabled caret keeps longhands
 
-- **GIVEN** the authored select `:disabled` rule that sets a muted
-  chevron `background-image`
+- **GIVEN** the authored select `:disabled` rule that sets a muted chevron `background-image`
 - **WHEN** the rule is inspected
-- **THEN** it MUST also declare `background-repeat: no-repeat`,
-  `background-position: right 0.75rem center`, and the default caret
-  `background-size`
+- **THEN** it MUST also declare `background-repeat: no-repeat`, `background-position: right 0.75rem center`, and the default caret `background-size`
 
 #### Scenario: Built bundles keep longhands with caret images
 
 - **GIVEN** a completed CSS build
-- **WHEN** `dist/vd3.min.css` is searched for select caret state
-  overrides that embed a chevron SVG `background-image`
-- **THEN** those overrides MUST also carry `background-repeat:no-repeat`
-  (minified form) alongside position and size so the tiling regression
-  cannot ship
+- **WHEN** `dist/vd3.min.css` is searched for select caret state overrides that embed a chevron SVG `background-image`
+- **THEN** those overrides MUST also carry `background-repeat:no-repeat` (minified form) alongside position and size so the tiling regression cannot ship
 
 #### Scenario: Extended contract
 
 - **WHEN** the remaining contract for this requirement is applied
 - **THEN** the following behavior holds
 
-Multi-select rules that clear the
-caret with `background-image: none` MUST keep no caret image and are
-exempt from the longhand co-declaration requirement. This MUST hold in
-authored `css/components/forms.css` and in the built `dist/vd3.min.css`
-/ `dist/vd3-core.min.css` bundles so a consumer `background` shorthand
-cannot leave a tiling chevron when a later state rule re-applies only
-the image.
-
-### Requirement: tailwind-coexistence-layer
-
-The built stylesheets (`dist/vd3.css`, `dist/vd3.min.css`, `dist/vd3-core.css`,
-and `dist/vd3-core.min.css`) MUST wrap the bundled rule set in `@layer vd3`.
-Authored `css/vd3.css` import order MUST stay unchanged. Column gutters MUST
-match `[class*="vd-col-"]` so Tailwind classes such as `col-span-*` are not
-treated as Vanduo columns.
-
-#### Scenario: bundles are layered and columns are prefixed
-
-- **GIVEN** a completed CSS build
-- **WHEN** `dist/vd3.min.css` is searched
-- **THEN** it contains `@layer vd3` and `[class*=vd-col-]`
-- **AND** it does not contain an unprefixed `[class*=col-]` column rule
+Multi-select rules that clear the caret with `background-image: none` MUST keep no caret image and are exempt from the longhand co-declaration requirement. This MUST hold in authored `css/components/forms.css` and in `dist/vd3.min.css`.
 
 ### Requirement: filled-surfaces-use-on-fill-ink
 
@@ -517,3 +315,106 @@ Light `.vd-btn-ink:hover` MUST stay white on `--vd-color-black`. Intentional
 white-on-dark treatments (`.vd-badge-dark`, `.vd-table-dark`, tooltips,
 `.vd-spinner-light`, image-box close/caption) MUST keep light ink.
 
+### Requirement: golden-angle-surface-tokens
+
+The root helper stylesheet MUST define `--vd-golden-angle: 137.508deg`, `--vd-golden-angle-conj: 222.492deg`, `--vd-surface-focal-x` and `--vd-surface-focal-y-alt` from `--vd-phi-percent-major`, and `--vd-surface-focal-y` and `--vd-surface-focal-x-alt` from `--vd-phi-percent-minor`.
+
+#### Scenario: focal tokens ship in the built CSS
+
+- **GIVEN** the built `vd3.css`
+- **WHEN** it is searched
+- **THEN** `--vd-golden-angle` is `137.508deg` and `--vd-surface-focal-x` references `--vd-phi-percent-major`
+
+### Requirement: seemore-glass-phi-upgrades
+
+Glass highlight, caustic, and obsidian modifiers MUST follow the golden-angle light vector. Obsidian MUST stay opt-in. Caustic and obsidian MUST join the reduced-transparency solid fallback.
+
+#### Scenario: sheen uses the golden angle
+
+- **GIVEN** `css/effects/glass.css`
+- **WHEN** the `::before` highlight is read
+- **THEN** it uses `--vd-golden-angle` and does not use `linear-gradient(to bottom, …)`
+
+#### Scenario: caustic and obsidian are solid under reduced transparency
+
+- **GIVEN** the reduced-transparency rule in `glass.css`
+- **WHEN** its selector list is read
+- **THEN** `.vd-glass-caustic` and `.vd-glass-obsidian` are included
+
+### Requirement: studio-customizer-classes
+
+`css/components/theme-customizer.css` MUST define `.vd-theme-customizer-studio`, `.vd-tc-studio-surface`, `.vd-tc-studio-wheel`, `.vd-tc-studio-card`, and `.vd-tc-studio-slider` using Fibonacci `--vd-duration-*` tokens and reduced-motion guards.
+
+#### Scenario: studio classes ship in built CSS and pass motion token check
+
+- **GIVEN** a completed `pnpm build`
+- **WHEN** `dist/vd3.min.css` and `scripts/check-motion-tokens.mjs` are inspected
+- **THEN** `.vd-theme-customizer-studio`, `.vd-tc-studio-surface`, `.vd-tc-studio-wheel`, `.vd-tc-studio-card`, and `.vd-tc-studio-slider` are present and zero untokenized transition durations exist
+
+#### Scenario: reduced motion suppresses rotational unfold transitions
+
+- **GIVEN** `@media (prefers-reduced-motion: reduce)`, `[data-motion="reduce"]`, or `[data-motion="off"]`
+- **WHEN** `.vd-theme-customizer-studio` rules are inspected
+- **THEN** rotational morph styling and continuous demo animations are suppressed
+
+### Requirement: first-party-css-tree
+
+The authored CSS tree under `css/` SHALL contain strictly first-party CSS, with `css/vd3.css` importing `core/reset`, generated Fibonacci palette partials, typography, tokens, motion, grid, layout primitives, helpers, `components/icon.css` (inline SVG sizing, zero `@font-face` icon rules), utilities, components (including `components/flex-deck.css`), and Layer 5 effects (`parallax`, `glass`, `surfaces`, `morph`, `water-field`).
+
+#### Scenario: authored partials lint clean
+
+- **GIVEN** the `css/**` tree
+- **WHEN** `pnpm stylelint` runs (no `--allow-empty-input`)
+- **THEN** it exits 0, with `css/core/generated/**` excluded as build output
+
+#### Scenario: no icon font imports
+
+- **GIVEN** `css/vd3.css`
+- **WHEN** its `@import` statements are inspected
+- **THEN** `core/fonts.css` and third-party icon stylesheets are absent and `components/icon.css` is imported in Layer 2
+
+### Requirement: single-css-bundle
+
+`scripts/build-css.mjs` MUST bundle `css/vd3.css` (inlining all `@import`s in order) and emit, via lightningcss, development and production variants: `dist/vd3.css` and `dist/vd3.min.css`, each with a source map and a leading `/*! @vanduo-oss/vd3 v<version> | <mode> */` banner containing no timestamp or commit hash.
+
+#### Scenario: build emits single CSS bundle family
+
+- **GIVEN** a completed token build
+- **WHEN** `node scripts/build-css.mjs` runs
+- **THEN** `dist/` contains `vd3.css` and `vd3.min.css` with `.map` files, and legacy core-only CSS bundles do not exist
+
+#### Scenario: bundles are layered under @layer vd3 and columns are prefixed
+
+- **GIVEN** a completed CSS build
+- **WHEN** `dist/vd3.min.css` is searched
+- **THEN** it wraps rules in `@layer vd3`, matches columns via `[class*=vd-col-]`, and contains zero `fonts/` or external icon font references
+
+### Requirement: water-field-effect-css
+
+Layer 5 of the authored CSS tree MUST import `effects/water-field.css`. It SHALL define `.vd-water-field`, `.vd-water-field-canvas`, `.vd-water-field-active`, `.vd-water-field-fixed`, and `.vd-water-field-fill` with `--vd-water-*` customization tokens and `pointer-events: none` on the host.
+
+#### Scenario: water-field classes ship in built CSS
+
+- **GIVEN** a completed CSS build
+- **WHEN** `dist/vd3.min.css` is searched for `.vd-water-field` selectors
+- **THEN** `.vd-water-field`, `.vd-water-field-canvas`, `.vd-water-field-active`, `.vd-water-field-fixed`, and `.vd-water-field-fill` are present
+
+### Requirement: flex-deck-css
+
+Layer 4 of the authored CSS tree MUST import `components/flex-deck.css`. It SHALL define `.vd-flex-deck` and `.vd-flex-deck-item` (`.is-active`) with Fibonacci golden-track defaults and global `--vd-radius-scale` adherence.
+
+#### Scenario: flex-deck classes ship in built CSS
+
+- **GIVEN** a completed CSS build
+- **WHEN** `dist/vd3.min.css` is searched for `.vd-flex-deck` selectors
+- **THEN** `.vd-flex-deck` and `.vd-flex-deck-item` are present
+
+### Requirement: dist-purity
+
+The repository root and `dist/` MUST contain zero third-party license notices, zero bundled font files, and zero external palette tokens.
+
+#### Scenario: purity test verifies clean package artifacts
+
+- **GIVEN** a completed build
+- **WHEN** `tests/dist-purity.spec.ts` runs
+- **THEN** legacy attribution files, `icons/`, `dist/icons/`, and legacy core-only CSS bundles are absent and `dist/vd3.min.css` and `dist/tokens.json` contain zero external palette prefixes

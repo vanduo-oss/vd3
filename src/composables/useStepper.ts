@@ -73,7 +73,9 @@ export function computeStepperDelays(
     const span = prev - next;
     for (let s = 0; s < span; s++) {
       circle[prev - s] = cap(s * STEPPER_STEP_SPAN_MS);
-      rail[prev - 1 - s] = cap(s * STEPPER_STEP_SPAN_MS + STEPPER_RAIL_OFFSET_MS);
+      rail[prev - 1 - s] = cap(
+        s * STEPPER_STEP_SPAN_MS + STEPPER_RAIL_OFFSET_MS,
+      );
     }
     circle[next] = cap(span * STEPPER_STEP_SPAN_MS + STEPPER_DEST_OFFSET_MS);
   }
@@ -150,7 +152,9 @@ const buildIconElement = (name: string): Element => {
 const readStepMeta = (item: HTMLElement, index: number): StepMeta => {
   const circle = item.querySelector<HTMLElement>(".vd-stepper-circle");
   const wasError = item.classList.contains("is-error");
-  const clonedError = wasError ? circle?.querySelector("svg, i")?.cloneNode(true) : null;
+  const clonedError = wasError
+    ? circle?.querySelector("svg, i")?.cloneNode(true)
+    : null;
   const errorIcon = clonedError instanceof Element ? clonedError : null;
   let stepNumber = circle?.getAttribute("data-step-number") ?? "";
   if (!stepNumber && circle) {
@@ -341,7 +345,8 @@ export function useStepper(
       // Clear the pop animation once it finishes so it can re-trigger.
       metas.forEach((meta) => {
         if (!meta.circle) return;
-        const onEnd = (): void => meta.circle?.classList.remove("vd-stepper-pop");
+        const onEnd = (): void =>
+          meta.circle?.classList.remove("vd-stepper-pop");
         meta.circle.addEventListener("animationend", onEnd);
         cleanups.push(() =>
           meta.circle?.removeEventListener("animationend", onEnd),

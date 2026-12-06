@@ -205,7 +205,11 @@ export function parseYmdLocal(ymd: string | null): Date | null {
 }
 
 /** True when `d` (local day) falls outside the [min, max] bounds. */
-export function isDateDisabled(d: Date, min: Date | null, max: Date | null): boolean {
+export function isDateDisabled(
+  d: Date,
+  min: Date | null,
+  max: Date | null,
+): boolean {
   const t = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   if (min && t < min.getTime()) return true;
   if (max && t > max.getTime()) return true;
@@ -295,8 +299,10 @@ function initInstance(hostEl: HTMLElement, cleanups: Array<() => void>): void {
   const input = hostEl instanceof HTMLInputElement ? hostEl : null;
   const isInline = !input || hostEl.hasAttribute("data-vd-datepicker-inline");
   const rangeMode = hostEl.hasAttribute("data-vd-datepicker-range");
-  const showFooter = hostEl.getAttribute("data-vd-datepicker-footer") === "true";
-  const format = hostEl.getAttribute("data-vd-datepicker-format") || "YYYY-MM-DD";
+  const showFooter =
+    hostEl.getAttribute("data-vd-datepicker-footer") === "true";
+  const format =
+    hostEl.getAttribute("data-vd-datepicker-format") || "YYYY-MM-DD";
   const minDate = parseYmdLocal(hostEl.getAttribute("data-vd-datepicker-min"));
   const maxDate = parseYmdLocal(hostEl.getAttribute("data-vd-datepicker-max"));
   // Events fire on the input when there is one, else on the inline container.
@@ -481,23 +487,21 @@ function initInstance(hostEl: HTMLElement, cleanups: Array<() => void>): void {
     const s = rangeStart ? startOfDay(rangeStart).getTime() : null;
     const e = rangeEnd ? startOfDay(rangeEnd).getTime() : null;
     const h = hoverDate ? startOfDay(hoverDate).getTime() : null;
-    popup
-      .querySelectorAll<HTMLElement>("[data-vd-date]")
-      .forEach((btn) => {
-        btn.classList.remove("is-range-start", "is-range-end", "is-in-range");
-        const t = keyToTime(btn.getAttribute("data-vd-date") ?? "");
-        if (Number.isNaN(t)) return;
-        if (s !== null && t === s) btn.classList.add("is-range-start");
-        if (e !== null && t === e) btn.classList.add("is-range-end");
-        if (s !== null && e !== null && t > s && t < e) {
-          btn.classList.add("is-in-range");
-        } else if (s !== null && e === null && h !== null && h !== s) {
-          const lo = Math.min(s, h);
-          const hi = Math.max(s, h);
-          if (t > lo && t < hi) btn.classList.add("is-in-range");
-          if (t === h && h !== s) btn.classList.add("is-range-end");
-        }
-      });
+    popup.querySelectorAll<HTMLElement>("[data-vd-date]").forEach((btn) => {
+      btn.classList.remove("is-range-start", "is-range-end", "is-in-range");
+      const t = keyToTime(btn.getAttribute("data-vd-date") ?? "");
+      if (Number.isNaN(t)) return;
+      if (s !== null && t === s) btn.classList.add("is-range-start");
+      if (e !== null && t === e) btn.classList.add("is-range-end");
+      if (s !== null && e !== null && t > s && t < e) {
+        btn.classList.add("is-in-range");
+      } else if (s !== null && e === null && h !== null && h !== s) {
+        const lo = Math.min(s, h);
+        const hi = Math.max(s, h);
+        if (t > lo && t < hi) btn.classList.add("is-in-range");
+        if (t === h && h !== s) btn.classList.add("is-range-end");
+      }
+    });
   };
 
   const pickDate = (date: Date): void => {
@@ -543,7 +547,10 @@ function initInstance(hostEl: HTMLElement, cleanups: Array<() => void>): void {
     eventTarget.dispatchEvent(
       new CustomEvent("datepicker:select", {
         bubbles: true,
-        detail: { date, formatted: input ? input.value : formatDate(date, format) },
+        detail: {
+          date,
+          formatted: input ? input.value : formatDate(date, format),
+        },
       }),
     );
     eventTarget.dispatchEvent(new Event("change", { bubbles: true }));
@@ -553,7 +560,8 @@ function initInstance(hostEl: HTMLElement, cleanups: Array<() => void>): void {
   const onToday = (): void => {
     let target = startOfDay(new Date());
     if (isDisabled(target)) {
-      if (minDate && target.getTime() < minDate.getTime()) target = startOfDay(minDate);
+      if (minDate && target.getTime() < minDate.getTime())
+        target = startOfDay(minDate);
       else if (maxDate && target.getTime() > maxDate.getTime())
         target = startOfDay(maxDate);
       if (isDisabled(target)) return;
@@ -622,7 +630,8 @@ function initInstance(hostEl: HTMLElement, cleanups: Array<() => void>): void {
     btn.setAttribute("data-vd-date", dateKey(date));
 
     if (isSameDay(date, today)) btn.classList.add("is-today");
-    if (!rangeMode && isSameDay(date, selectedDate)) btn.classList.add("is-selected");
+    if (!rangeMode && isSameDay(date, selectedDate))
+      btn.classList.add("is-selected");
     if (rangeMode && rangeStart && isSameDay(date, rangeStart) && !rangeEnd)
       btn.classList.add("is-range-start");
     if (isDisabled(date)) {

@@ -29,7 +29,9 @@ const popup = (): HTMLElement => {
 };
 
 const click = async (el: Element): Promise<void> => {
-  el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+  el.dispatchEvent(
+    new MouseEvent("click", { bubbles: true, cancelable: true }),
+  );
   await nextTick();
 };
 
@@ -73,7 +75,11 @@ afterEach(() => {
 
 describe("VdTimepicker", () => {
   it("renders label, input with clock trigger icon, and a hidden popup teleported to body", async () => {
-    const wrapper = await factory({ id: "t1", label: "Meeting time", placeholder: "Select time" });
+    const wrapper = await factory({
+      id: "t1",
+      label: "Meeting time",
+      placeholder: "Select time",
+    });
 
     const label = wrapper.get("label.vd-form-label");
     expect(label.attributes("for")).toBe("t1");
@@ -87,7 +93,9 @@ describe("VdTimepicker", () => {
     expect(input.attributes("aria-expanded")).toBe("false");
     expect(input.attributes("readonly")).toBeDefined();
     expect(input.attributes("placeholder")).toBe("Select time");
-    expect(wrap.find(".vd-timepicker-trigger-icon svg.vd-icon").exists()).toBe(true);
+    expect(wrap.find(".vd-timepicker-trigger-icon svg.vd-icon").exists()).toBe(
+      true,
+    );
 
     const pop = popup();
     expect(pop.hidden).toBe(true);
@@ -150,9 +158,9 @@ describe("VdTimepicker", () => {
     ).map((h) => h.textContent);
     expect(headers).toEqual(["Hr", "Min"]);
     expect(
-      popup().querySelectorAll(".vd-timepicker-col")[0]!.querySelectorAll(
-        ".vd-timepicker-cell",
-      ),
+      popup()
+        .querySelectorAll(".vd-timepicker-col")[0]!
+        .querySelectorAll(".vd-timepicker-cell"),
     ).toHaveLength(24);
 
     await click(cellIn(0, "09"));
@@ -191,9 +199,7 @@ describe("VdTimepicker", () => {
   it("list mode honours the step prop (60 -> 24 slots)", async () => {
     const wrapper = await factory({ mode: "list", step: 60 });
     await openPicker(wrapper);
-    expect(
-      popup().querySelectorAll(".vd-timepicker-item"),
-    ).toHaveLength(24);
+    expect(popup().querySelectorAll(".vd-timepicker-item")).toHaveLength(24);
   });
 
   it("list keyboard: ArrowDown opens, arrows move highlight, Enter selects", async () => {
@@ -228,7 +234,9 @@ describe("VdTimepicker", () => {
     const expected = formatTimeSlot(snapped.hours, snapped.minutes, false);
     expect(wrapper.emitted("update:modelValue")!.at(-1)).toEqual([expected]);
 
-    await click(popup().querySelector<HTMLElement>(".vd-timepicker-clear-btn")!);
+    await click(
+      popup().querySelector<HTMLElement>(".vd-timepicker-clear-btn")!,
+    );
     expect(wrapper.emitted("update:modelValue")!.at(-1)).toEqual([""]);
 
     wrapper.unmount();

@@ -57,7 +57,9 @@ onMounted(() => {
   if (!props.animated) return;
   const el = root.value;
   if (!el) return;
-  const items = Array.from(el.querySelectorAll<HTMLElement>(".vd-stepper-item"));
+  const items = Array.from(
+    el.querySelectorAll<HTMLElement>(".vd-stepper-item"),
+  );
   const staggerMs = 140;
   const maxStaggerIndex = 6;
   items.forEach((item, i) => {

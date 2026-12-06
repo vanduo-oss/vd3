@@ -198,7 +198,8 @@ function initInstance(hostEl: HTMLElement, cleanups: Array<() => void>): void {
     hostEl.getAttribute("data-vd-timepicker-mode") === "columns"
       ? "columns"
       : "list";
-  const showFooter = hostEl.getAttribute("data-vd-timepicker-footer") === "true";
+  const showFooter =
+    hostEl.getAttribute("data-vd-timepicker-footer") === "true";
   const is24h = hostEl.getAttribute("data-vd-timepicker-format") === "24h";
   const stepAttr = parseInt(
     hostEl.getAttribute("data-vd-timepicker-step") || "",
@@ -263,7 +264,11 @@ function initInstance(hostEl: HTMLElement, cleanups: Array<() => void>): void {
 
   const times: TimeSlot[] = buildTimeSlots(is24h, step);
 
-  const dispatchSelect = (display: string, hours: number, minutes: number): void => {
+  const dispatchSelect = (
+    display: string,
+    hours: number,
+    minutes: number,
+  ): void => {
     eventTarget.dispatchEvent(
       new CustomEvent("timepicker:select", {
         bubbles: true,
@@ -304,7 +309,8 @@ function initInstance(hostEl: HTMLElement, cleanups: Array<() => void>): void {
     if (index >= 0 && index < itemEls.length) {
       highlighted = index;
       itemEls[index]!.classList.add("is-highlighted");
-      if (input) input.setAttribute("aria-activedescendant", itemEls[index]!.id);
+      if (input)
+        input.setAttribute("aria-activedescendant", itemEls[index]!.id);
       itemEls[index]!.scrollIntoView({ block: "nearest" });
     } else {
       highlighted = -1;
@@ -360,14 +366,16 @@ function initInstance(hostEl: HTMLElement, cleanups: Array<() => void>): void {
     }
     if (is24h) {
       const hourOptions: ColumnOption[] = [];
-      for (let h = 0; h < 24; h++) hourOptions.push({ label: pad2(h), value: h });
+      for (let h = 0; h < 24; h++)
+        hourOptions.push({ label: pad2(h), value: h });
       return [
         { key: "hour", label: "Hr", options: hourOptions },
         { key: "minute", label: "Min", options: minuteOptions },
       ];
     }
     const hourOptions: ColumnOption[] = [];
-    for (let h = 1; h <= 12; h++) hourOptions.push({ label: pad2(h), value: h });
+    for (let h = 1; h <= 12; h++)
+      hourOptions.push({ label: pad2(h), value: h });
     return [
       { key: "hour", label: "Hr", options: hourOptions },
       { key: "minute", label: "Min", options: minuteOptions },
@@ -384,8 +392,7 @@ function initInstance(hostEl: HTMLElement, cleanups: Array<() => void>): void {
 
   const isCellSelected = (col: ColumnDef, opt: ColumnOption): boolean => {
     if (col.key === "minute") return opt.value === currentM;
-    if (col.key === "period")
-      return (currentH < 12 ? 0 : 12) === opt.value;
+    if (col.key === "period") return (currentH < 12 ? 0 : 12) === opt.value;
     if (is24h) return opt.value === currentH;
     const h12 = currentH % 12 === 0 ? 12 : currentH % 12;
     return opt.value === h12;

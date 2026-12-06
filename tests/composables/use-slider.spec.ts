@@ -5,14 +5,9 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { defineComponent, h, ref, type VNode } from "vue";
 import { mount, type VueWrapper } from "@vue/test-utils";
-import {
-  syncSliderElement,
-  useSlider,
-} from "../../src/composables/useSlider";
+import { syncSliderElement, useSlider } from "../../src/composables/useSlider";
 
-const makeInput = (
-  attrs: Record<string, string> = {},
-): HTMLInputElement => {
+const makeInput = (attrs: Record<string, string> = {}): HTMLInputElement => {
   const el = document.createElement("input");
   el.type = "range";
   el.className = "vd-slider";
@@ -105,8 +100,20 @@ describe("syncSliderElement", () => {
 describe("useSlider", () => {
   it("syncs every matching range input on mount", () => {
     const wrapper = mountSlider(() => [
-      h("input", { type: "range", class: "vd-slider", min: "0", max: "100", value: "30" }),
-      h("input", { type: "range", class: "vd-slider", min: "0", max: "100", value: "70" }),
+      h("input", {
+        type: "range",
+        class: "vd-slider",
+        min: "0",
+        max: "100",
+        value: "30",
+      }),
+      h("input", {
+        type: "range",
+        class: "vd-slider",
+        min: "0",
+        max: "100",
+        value: "70",
+      }),
     ]);
     const inputs = wrapper.findAll("input.vd-slider");
     expect(inputs).toHaveLength(2);
@@ -124,7 +131,13 @@ describe("useSlider", () => {
 
   it("re-syncs on input and change events", async () => {
     const wrapper = mountSlider(() => [
-      h("input", { type: "range", class: "vd-slider", min: "0", max: "100", value: "0" }),
+      h("input", {
+        type: "range",
+        class: "vd-slider",
+        min: "0",
+        max: "100",
+        value: "0",
+      }),
     ]);
     const el = wrapper.get("input.vd-slider").element as HTMLInputElement;
     el.value = "40";
@@ -137,7 +150,13 @@ describe("useSlider", () => {
 
   it("refresh() wires sliders added after mount without double-listening", async () => {
     const wrapper = mountSlider(() => [
-      h("input", { type: "range", class: "vd-slider", min: "0", max: "100", value: "10" }),
+      h("input", {
+        type: "range",
+        class: "vd-slider",
+        min: "0",
+        max: "100",
+        value: "10",
+      }),
     ]);
     const el = wrapper.get("input.vd-slider").element as HTMLInputElement;
 
@@ -155,7 +174,13 @@ describe("useSlider", () => {
 
   it("stops syncing after the host component unmounts", async () => {
     const wrapper = mountSlider(() => [
-      h("input", { type: "range", class: "vd-slider", min: "0", max: "100", value: "0" }),
+      h("input", {
+        type: "range",
+        class: "vd-slider",
+        min: "0",
+        max: "100",
+        value: "0",
+      }),
     ]);
     const el = wrapper.get("input.vd-slider").element as HTMLInputElement;
     wrapper.unmount();

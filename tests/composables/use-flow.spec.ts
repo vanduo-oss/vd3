@@ -406,7 +406,8 @@ describe("useFlow", () => {
       '<button type="button" class="vd-flow-prev"><span class="custom">back</span></button>',
     );
     const { wrapper } = mountHost(html);
-    const prevBtn = flowEl(wrapper).querySelector<HTMLElement>(".vd-flow-prev")!;
+    const prevBtn =
+      flowEl(wrapper).querySelector<HTMLElement>(".vd-flow-prev")!;
 
     expect(prevBtn.querySelector("span.custom")?.textContent).toBe("back");
     expect(prevBtn.querySelector("svg")).toBeNull();
@@ -417,9 +418,8 @@ describe("useFlow", () => {
     const { wrapper } = mountHost(
       threeSlides('data-vd-autoplay data-vd-interval="100"'),
     );
-    const pause = flowEl(wrapper).querySelector<HTMLButtonElement>(
-      ".vd-flow-pause",
-    );
+    const pause =
+      flowEl(wrapper).querySelector<HTMLButtonElement>(".vd-flow-pause");
 
     expect(pause).not.toBeNull();
     expect(pause!.getAttribute("type")).toBe("button");

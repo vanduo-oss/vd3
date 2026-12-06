@@ -4,7 +4,9 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { nextTick } from "vue";
 import { mount } from "@vue/test-utils";
-import VdStepper, { type StepperStep } from "../../src/components/VdStepper.vue";
+import VdStepper, {
+  type StepperStep,
+} from "../../src/components/VdStepper.vue";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -75,9 +77,9 @@ describe("VdStepper", () => {
     // Completed: resolved svg check icon from the built-in pack.
     const completedCircle = els[0]!.find(".vd-stepper-circle");
     expect(completedCircle.find("svg.vd-icon-svg").exists()).toBe(true);
-    expect(
-      completedCircle.find("svg.vd-icon-svg path").attributes("d"),
-    ).toBe("M20 6 9 17l-5-5");
+    expect(completedCircle.find("svg.vd-icon-svg path").attributes("d")).toBe(
+      "M20 6 9 17l-5-5",
+    );
 
     // Active with a custom step icon.
     const activeCircle = els[1]!.find(".vd-stepper-circle");
@@ -92,9 +94,7 @@ describe("VdStepper", () => {
 
     // Plain active step without icon shows its number.
     const plain = factory({ modelValue: 0 });
-    expect(
-      itemEls(plain)[0]!.find(".vd-stepper-circle").text(),
-    ).toBe("1");
+    expect(itemEls(plain)[0]!.find(".vd-stepper-circle").text()).toBe("1");
   });
 
   it("renders the description as a .vd-stepper-description span inside the label", () => {
@@ -207,11 +207,7 @@ describe("VdStepper", () => {
       props: {
         modelValue: 0,
         clickable: true,
-        steps: [
-          { label: "A" },
-          { label: "B", disabled: true },
-          { label: "C" },
-        ],
+        steps: [{ label: "A" }, { label: "B", disabled: true }, { label: "C" }],
       },
     });
 
