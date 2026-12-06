@@ -1,6 +1,6 @@
 ---
 name: vanduo-vd3
-description: Use when building, styling, or debugging Vue 3 applications with @vanduo-oss/vd3 (v2.0.0+) — standalone Fibonacci color system, 73 components, 45 composables, Seemore Glass, 14 surfaces, motion tokens, and golden layouts.
+description: Use when building, styling, or debugging Vue 3 applications with @vanduo-oss/vd3 (v2.0.0+) — standalone Fibonacci color system, 85 components, 47 composables, Seemore Glass, 14 surfaces, motion tokens, and golden layouts.
 ---
 
 # `@vanduo-oss/vd3` v2.0.0 — Agent Skill Index
@@ -19,7 +19,7 @@ import { VdButton, VdGoldenSection, useToast } from "@vanduo-oss/vd3";
 import { highlightCode } from "@vanduo-oss/vd3/highlight";
 ```
 
-- `"."` — 73 Vue components, 45 composables, theme/icon-pack/palette runtime APIs, and `tokens` metadata.
+- `"."` — 85 Vue components, 47 composables, theme/icon-pack/palette runtime APIs, and `tokens` metadata.
 - `"./css"` — Full compiled CSS bundle (`dist/vd3.min.css`, layered tokens + components + surfaces + glass).
 - `"./highlight"` — Lightweight syntax highlighter (`highlightCode`, `highlight`).
 - `"./tokens.json"` — DTCG design tokens JSON.
@@ -45,8 +45,9 @@ import { highlightCode } from "@vanduo-oss/vd3/highlight";
 | Golden Sections | Row & tile golden-ratio cards, bento spiral layouts | [golden-sections.md](skills/recipes/golden-sections.md) | [golden-section-row.vue](recipes/golden-section-row.vue), [golden-bento.vue](recipes/golden-bento.vue) |
 | Modal + Toast | Accessible dialog confirmation triggering `useToast()` | [modal-toast.md](skills/recipes/modal-toast.md) | [modal-toast.vue](recipes/modal-toast.vue) |
 | Tooltips | Triggered & directional tooltips with keyboard focus | [tooltip.md](skills/recipes/tooltip.md) | [tooltip.vue](recipes/tooltip.vue) |
+| AI Chat | `useChat` + `VdChat`/`VdChatMessages`/`VdChatPrompt` with a mock streaming transport | [ai-chat.md](skills/recipes/ai-chat.md) | [ai-chat.vue](recipes/ai-chat.vue) |
 
-## Components Index (73)
+## Components Index (85)
 
 | Export | Skill File | Agent Docs (`.md`) |
 | :--- | :--- | :--- |
@@ -60,6 +61,18 @@ import { highlightCode } from "@vanduo-oss/vd3/highlight";
 | `VdButton` | [vd-button.md](skills/components/vd-button.md) | https://vd3.vanduo.dev/components/button.md |
 | `VdButtonGroup` | [vd-button-group.md](skills/components/vd-button-group.md) | https://vd3.vanduo.dev/components/button-groups.md |
 | `VdCard` | [vd-card.md](skills/components/vd-card.md) | https://vd3.vanduo.dev/components/card.md |
+| `VdChat` | [vd-chat.md](skills/components/vd-chat.md) | https://vd3.vanduo.dev/components/chat.md |
+| `VdChatAttachment` | [vd-chat-attachment.md](skills/components/vd-chat-attachment.md) | https://vd3.vanduo.dev/components/chat.md |
+| `VdChatMessage` | [vd-chat-message.md](skills/components/vd-chat-message.md) | https://vd3.vanduo.dev/components/chat.md |
+| `VdChatMessages` | [vd-chat-messages.md](skills/components/vd-chat-messages.md) | https://vd3.vanduo.dev/components/chat.md |
+| `VdChatPalette` | [vd-chat-palette.md](skills/components/vd-chat-palette.md) | https://vd3.vanduo.dev/components/chat.md |
+| `VdChatPrompt` | [vd-chat-prompt.md](skills/components/vd-chat-prompt.md) | https://vd3.vanduo.dev/components/chat.md |
+| `VdChatPromptSubmit` | [vd-chat-prompt-submit.md](skills/components/vd-chat-prompt-submit.md) | https://vd3.vanduo.dev/components/chat.md |
+| `VdChatReasoning` | [vd-chat-reasoning.md](skills/components/vd-chat-reasoning.md) | https://vd3.vanduo.dev/components/chat.md |
+| `VdChatShimmer` | [vd-chat-shimmer.md](skills/components/vd-chat-shimmer.md) | https://vd3.vanduo.dev/components/chat.md |
+| `VdChatTool` | [vd-chat-tool.md](skills/components/vd-chat-tool.md) | https://vd3.vanduo.dev/components/chat.md |
+| `VdChatTyping` | [vd-chat-typing.md](skills/components/vd-chat-typing.md) | https://vd3.vanduo.dev/components/chat.md |
+| `VdMarkdown` | [vd-markdown.md](skills/components/vd-markdown.md) | https://vd3.vanduo.dev/components/chat.md |
 | `VdCenter` | [vd-center.md](skills/components/vd-center.md) | https://vd3.vanduo.dev/components/primitives.md |
 | `VdCheckbox` | [vd-checkbox.md](skills/components/vd-checkbox.md) | https://vd3.vanduo.dev/components/forms.md |
 | `VdCheckboxGroup` | [vd-checkbox-group.md](skills/components/vd-checkbox-group.md) | https://vd3.vanduo.dev/components/forms.md |
@@ -124,11 +137,13 @@ import { highlightCode } from "@vanduo-oss/vd3/highlight";
 | `VdTree` | [vd-tree.md](skills/components/vd-tree.md) | https://vd3.vanduo.dev/components/tree.md |
 | `VdTreeNode` | [vd-tree-node.md](skills/components/vd-tree-node.md) | https://vd3.vanduo.dev/components/tree.md |
 
-## Composables Index (45 Modules)
+## Composables Index (47 Modules)
 
 | Module / Primary Export | Skill File | Agent Docs (`.md`) |
 | :--- | :--- | :--- |
 | `useAffix.ts` | [use-affix.md](skills/composables/use-affix.md) | https://vd3.vanduo.dev/guides/vd3-ecosystem.md |
+| `useChat.ts` | [use-chat.md](skills/composables/use-chat.md) | https://vd3.vanduo.dev/components/chat.md |
+| `useChatWindow.ts` | [use-chat-window.md](skills/composables/use-chat-window.md) | https://vd3.vanduo.dev/components/chat.md |
 | `useClickOutside.ts` | [use-click-outside.md](skills/composables/use-click-outside.md) | https://vd3.vanduo.dev/guides/vd3-ecosystem.md |
 | `useDatepicker.ts` | [use-datepicker.md](skills/composables/use-datepicker.md) | https://vd3.vanduo.dev/components/datepicker.md |
 | `useDocSearch.ts` | [use-doc-search.md](skills/composables/use-doc-search.md) | https://vd3.vanduo.dev/components/doc-search.md |

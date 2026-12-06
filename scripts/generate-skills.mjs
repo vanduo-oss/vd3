@@ -58,6 +58,18 @@ const COMPONENT_DOCS_OVERRIDE = {
   VdForgotPassword: "/components/login.md",
   VdSignUp: "/components/login.md",
   VdImageBox: "/media/image-box.md",
+  VdChat: "/components/chat.md",
+  VdChatAttachment: "/components/chat.md",
+  VdChatMessage: "/components/chat.md",
+  VdChatMessages: "/components/chat.md",
+  VdChatPalette: "/components/chat.md",
+  VdChatPrompt: "/components/chat.md",
+  VdChatPromptSubmit: "/components/chat.md",
+  VdChatReasoning: "/components/chat.md",
+  VdChatShimmer: "/components/chat.md",
+  VdChatTool: "/components/chat.md",
+  VdChatTyping: "/components/chat.md",
+  VdMarkdown: "/components/chat.md",
 };
 
 const COMPOSABLE_DOCS_OVERRIDE = {
@@ -106,6 +118,8 @@ const COMPOSABLE_DOCS_OVERRIDE = {
   useValidate: "/components/form-validation.md",
   useWaterField: "/effects/water-field.md",
   useWaypoint: "/guides/vd3-ecosystem.md",
+  useChat: "/components/chat.md",
+  useChatWindow: "/components/chat.md",
 };
 
 function toKebab(name) {
