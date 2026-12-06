@@ -49,7 +49,7 @@ import { VdButton, VdCard } from "@vanduo-oss/vd3";
 
 Named exports only.
 
-- **71 components** — 64 `Vd*` components plus 7 layout primitives (`VdBox`, `VdCenter`, `VdCover`, `VdFrame`, `VdInline`, `VdStack`, `VdSwitcher`).
+- **73 components** — 66 `Vd*` components plus 7 layout primitives (`VdBox`, `VdCenter`, `VdCover`, `VdFrame`, `VdInline`, `VdStack`, `VdSwitcher`).
 - **45 composable modules** — the theme & icon-pack API (`setThemeDefaults`, `setPaletteOptions`, `setIconPackOptions`, `useIconPack`, `useThemeBridge`, and `useThemePreference`), motion system (`useMotion`), surface focal drift (`useSurface`), plus form (`useSlider`, `useStepper`, `useDatepicker`, `useTimepicker`), overlay, and layout helpers. `sanitizeHtml` is exported too.
 
 Per-component props are in [SKILL.md](./SKILL.md) and the [docs](https://vd3.vanduo.dev/).

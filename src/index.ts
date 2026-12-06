@@ -39,6 +39,15 @@ export type { FlexDeckItem } from "./components/VdFlexDeck.vue";
 export { default as VdFlow } from "./components/VdFlow.vue";
 export { default as VdFooter } from "./components/VdFooter.vue";
 export { default as VdForgotPassword } from "./components/VdForgotPassword.vue";
+export { default as VdGoldenBento } from "./components/VdGoldenBento.vue";
+export type { GoldenBentoDirection } from "./components/VdGoldenBento.vue";
+export { default as VdGoldenSection } from "./components/VdGoldenSection.vue";
+export type {
+  GoldenSectionAspect,
+  GoldenSectionOrientation,
+  GoldenSectionVariant,
+  GoldenSurfaceName,
+} from "./components/VdGoldenSection.vue";
 export { default as VdIcon } from "./components/VdIcon.vue";
 export { default as VdImageBox } from "./components/VdImageBox.vue";
 export type { VdImageItem } from "./components/VdImageBox.vue";

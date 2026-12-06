@@ -39,6 +39,10 @@ app.use(VanduoVue, {
 
 ## Tasks
 
+- [Golden Section row](recipes/golden-section-row.vue): 1 : 1.618 split stage with
+  Seemore Glass panels floating over a decorative surface backdrop.
+- [Golden Bento](recipes/golden-bento.vue): 13×8 Fibonacci-square spiral grid
+  composing `VdGoldenSection` `variant="tile"` cards.
 - [Modal and toast](recipes/modal-toast.vue): complete component with local
   `v-model:open` state, a Save action, and a toast container. Mount one toast
   container per app. Verify Save closes the dialog, announces success, and
@@ -99,7 +103,7 @@ Components are named imports; the plugin does not register them. See the
 
 **Components A–F:** `VdAccordion`, `VdAlert`, `VdAuthCard`, `VdAvatar`, `VdBadge`, `VdBreadcrumb`, `VdButton` (supports `neutral` variant, `circle`, `active`, `pressed`, `value`), `VdButtonGroup` (supports `modelValue` segmented toggle & `toolbar` roving keyboard nav), `VdCard`, `VdCheckbox`, `VdCheckboxGroup`, `VdChip`, `VdCodeSnippet`, `VdColorRosette` (with type `ColorRosetteOption`), `VdCollection`, `VdCustomSelect`, `VdDataTable`, `VdDatepicker` (with type `DateRangeValue`), `VdDocSearch`, `VdDock`, `VdDockItem`, `VdEmptyState`, `VdExpandTransition`, `VdFab`, `VdFlexDeck` (with type `FlexDeckItem`), `VdFlow`, `VdFooter`, `VdForgotPassword`.
 
-**Components G–P:** `VdGlobalSearch`, `VdIcon`, `VdImageBox` (with type `VdImageItem`), `VdInput`, `VdLogin`, `VdMenu`, `VdModal`, `VdNavbar`, `VdOffcanvas`, `VdOtpInput`, `VdPagination`, `VdPreloader`, `VdProgress`.
+**Components G–P:** `VdGlobalSearch`, `VdGoldenBento`, `VdGoldenSection`, `VdIcon`, `VdImageBox` (with type `VdImageItem`), `VdInput`, `VdLogin`, `VdMenu`, `VdModal`, `VdNavbar`, `VdOffcanvas`, `VdOtpInput`, `VdPagination`, `VdPreloader`, `VdProgress`.
 
 **Components R–T:** `VdRadioGroup`, `VdRating`, `VdSelect`, `VdSeparator`, `VdSidenav`, `VdSignUp`, `VdSkeleton`, `VdSlider`, `VdSpinner`, `VdStepper` (with type `StepperStep`), `VdSwitch`, `VdTable`, `VdTabs`, `VdThemeCustomizer`, `VdThemeSwitcher`, `VdTimepicker`, `VdToast`, `VdToastContainer`, `VdTransition`, `VdTooltip`, `VdTransfer`, `VdTree`, `VdTreeNode`.
 

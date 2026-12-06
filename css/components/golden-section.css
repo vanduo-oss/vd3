@@ -1,0 +1,437 @@
+/**
+ * Vanduo Framework - Golden Sections & Fibonacci Bento
+ * Floating Seemore Glass stages over decorative .vd-surface-* backdrops,
+ * supporting wide 1 : 1.618 split rows, standalone golden/square tiles,
+ * and 13x8 Fibonacci-square spiral bento grids.
+ */
+
+.vd-golden-section {
+  width: 100%;
+}
+
+.vd-golden-section-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  border-radius: var(--vd-radius-fib-21, 1.3125rem);
+  border: 1px solid var(--vd-border-color);
+  box-shadow: var(--vd-shadow-xl);
+}
+
+.vd-golden-section-row .vd-golden-section-card {
+  min-height: 610px;
+}
+
+.vd-golden-section-tile .vd-golden-section-card {
+  aspect-ratio: 1.618 / 1;
+  min-height: 0;
+}
+
+.vd-golden-section-tile.is-portrait .vd-golden-section-card {
+  aspect-ratio: 1 / 1.618;
+}
+
+.vd-golden-section-tile.is-square .vd-golden-section-card {
+  aspect-ratio: 1 / 1;
+}
+
+.vd-golden-section-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.vd-golden-section-backdrop.vd-parallax-bg {
+  height: 120%;
+}
+
+.vd-golden-section-grid {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr);
+  gap: var(--vd-space-fib-34, 2.125rem);
+  align-items: stretch;
+  padding: clamp(1.5rem, 3.8vw, var(--vd-space-fib-55, 3.4375rem));
+}
+
+.vd-golden-section-grid.is-reversed {
+  grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr);
+}
+
+.vd-golden-section-grid.is-single {
+  grid-template-columns: minmax(0, 1fr);
+  padding: clamp(1.25rem, 3vw, var(--vd-space-fib-34, 2.125rem));
+}
+
+.vd-golden-section-tile .vd-golden-section-grid {
+  padding: clamp(0.875rem, 2vw, var(--vd-space-fib-21, 1.3125rem));
+}
+
+/* Floating Seemore Glass panels */
+.vd-golden-section-panel {
+  min-width: 0;
+  border-radius: var(--vd-radius-fib-13, 0.875rem);
+  padding: clamp(1.25rem, 2.8vw, 2.25rem);
+  background: color-mix(in srgb, var(--vd-bg-primary) 92%, transparent);
+  backdrop-filter: blur(var(--vd-glass-blur-8, 16px)) saturate(165%);
+  -webkit-backdrop-filter: blur(var(--vd-glass-blur-8, 16px)) saturate(165%);
+  border: 1px solid
+    color-mix(in oklab, var(--vd-border-color) 70%, rgb(255 255 255 / 45%));
+  box-shadow:
+    var(--vd-shadow-xl),
+    0 1px 0 0 rgb(255 255 255 / 22%) inset;
+  color: var(--vd-text-primary);
+}
+
+.vd-golden-section-tile .vd-golden-section-panel {
+  padding: clamp(0.875rem, 1.8vw, 1.5rem);
+}
+
+[data-theme="dark"] .vd-golden-section-panel {
+  background: color-mix(in srgb, var(--vd-bg-primary) 90%, transparent);
+  border-color: color-mix(
+    in oklab,
+    var(--vd-border-color) 75%,
+    rgb(255 255 255 / 20%)
+  );
+  box-shadow:
+    var(--vd-shadow-xl),
+    0 1px 0 0 rgb(255 255 255 / 10%) inset;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .vd-golden-section-panel {
+    background: color-mix(in srgb, var(--vd-bg-primary) 90%, transparent);
+    border-color: color-mix(
+      in oklab,
+      var(--vd-border-color) 75%,
+      rgb(255 255 255 / 20%)
+    );
+    box-shadow:
+      var(--vd-shadow-xl),
+      0 1px 0 0 rgb(255 255 255 / 10%) inset;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .vd-golden-section-panel {
+    background: var(--vd-bg-primary);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+.vd-golden-section-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.vd-golden-section-header {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vd-space-fib-8, 0.75rem);
+  margin-bottom: var(--vd-space-fib-13, 0.8125rem);
+}
+
+.vd-golden-section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--vd-border-color);
+  background-color: var(--vd-bg-secondary);
+  color: var(--vd-text-primary);
+  font-family: var(--vd-font-family-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.vd-golden-section-eyebrow .vd-icon {
+  color: var(--vd-color-primary);
+}
+
+.vd-golden-section-tag {
+  font-family: var(--vd-font-family-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.22rem 0.55rem;
+  border-radius: var(--vd-radius-fib-3, 4px);
+  border: 1px solid var(--vd-border-color);
+  background-color: var(--vd-bg-secondary);
+  color: var(--vd-text-secondary);
+}
+
+.vd-golden-section-title {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.35rem, 2.2vw, 2.15rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: var(--vd-text-primary);
+}
+
+.vd-golden-section-lead {
+  margin: 0 0 1rem;
+  font-size: 0.975rem;
+  line-height: 1.65;
+  color: var(--vd-text-secondary);
+}
+
+.vd-golden-section-body {
+  width: 100%;
+  min-width: 0;
+  margin-bottom: 1rem;
+}
+
+.vd-golden-section-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.vd-golden-section-list li {
+  position: relative;
+  padding-left: 1.25rem;
+  font-size: 0.89rem;
+  line-height: 1.55;
+  color: var(--vd-text-secondary);
+}
+
+.vd-golden-section-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.58em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--vd-color-primary);
+}
+
+.vd-golden-section-list strong {
+  color: var(--vd-text-primary);
+}
+
+.vd-golden-section-actions {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-top: 0.35rem;
+  overflow: visible;
+}
+
+.vd-golden-section-actions .vd-btn {
+  padding-inline: 1rem;
+  white-space: nowrap;
+}
+
+.vd-golden-section-actions .vd-btn + .vd-btn {
+  margin-left: 0;
+}
+
+.vd-golden-section-aside {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--vd-space-fib-21, 1.3125rem);
+}
+
+.vd-golden-section-spec-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.vd-golden-section-spec-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.vd-golden-section-divider {
+  border: 0;
+  height: 1px;
+  width: 100%;
+  margin: 0;
+  background-color: var(--vd-border-color);
+}
+
+/* ── Golden Bento: 13x8 Fibonacci-Square Spiral Grid ───────────────── */
+.vd-golden-bento {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  aspect-ratio: 13 / 8;
+  gap: var(--vd-space-fib-13, 0.8125rem);
+  width: 100%;
+}
+
+.vd-golden-bento > * {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+.vd-golden-bento > .vd-golden-section-tile .vd-golden-section-card {
+  aspect-ratio: auto;
+  height: 100%;
+}
+
+/* Clockwise Fibonacci spiral: 8x8, 5x5, 3x3, 2x2, 1x1, 1x1 */
+.vd-golden-bento > :nth-child(1) {
+  grid-area: 1 / 1 / 9 / 9;
+}
+
+.vd-golden-bento > :nth-child(2) {
+  grid-area: 1 / 9 / 6 / 14;
+}
+
+.vd-golden-bento > :nth-child(3) {
+  grid-area: 6 / 11 / 9 / 14;
+}
+
+.vd-golden-bento > :nth-child(4) {
+  grid-area: 7 / 9 / 9 / 11;
+}
+
+.vd-golden-bento > :nth-child(5) {
+  grid-area: 6 / 9 / 7 / 10;
+}
+
+.vd-golden-bento > :nth-child(6) {
+  grid-area: 6 / 10 / 7 / 11;
+}
+
+/* Tight cell fills for 1..5 child counts (CW) */
+.vd-golden-bento[data-count="1"] > :nth-child(1) {
+  grid-area: 1 / 1 / 9 / 14;
+}
+
+.vd-golden-bento[data-count="2"] > :nth-child(2) {
+  grid-area: 1 / 9 / 9 / 14;
+}
+
+.vd-golden-bento[data-count="3"] > :nth-child(3) {
+  grid-area: 6 / 9 / 9 / 14;
+}
+
+.vd-golden-bento[data-count="4"] > :nth-child(4) {
+  grid-area: 6 / 9 / 9 / 11;
+}
+
+.vd-golden-bento[data-count="5"] > :nth-child(5) {
+  grid-area: 6 / 9 / 7 / 11;
+}
+
+/* Counter-clockwise mirrored spiral */
+.vd-golden-bento.is-ccw > :nth-child(1) {
+  grid-area: 1 / 6 / 9 / 14;
+}
+
+.vd-golden-bento.is-ccw > :nth-child(2) {
+  grid-area: 1 / 1 / 6 / 6;
+}
+
+.vd-golden-bento.is-ccw > :nth-child(3) {
+  grid-area: 6 / 1 / 9 / 4;
+}
+
+.vd-golden-bento.is-ccw > :nth-child(4) {
+  grid-area: 7 / 4 / 9 / 6;
+}
+
+.vd-golden-bento.is-ccw > :nth-child(5) {
+  grid-area: 6 / 5 / 7 / 6;
+}
+
+.vd-golden-bento.is-ccw > :nth-child(6) {
+  grid-area: 6 / 4 / 7 / 5;
+}
+
+.vd-golden-bento.is-ccw[data-count="1"] > :nth-child(1) {
+  grid-area: 1 / 1 / 9 / 14;
+}
+
+.vd-golden-bento.is-ccw[data-count="2"] > :nth-child(2) {
+  grid-area: 1 / 1 / 9 / 6;
+}
+
+.vd-golden-bento.is-ccw[data-count="3"] > :nth-child(3) {
+  grid-area: 6 / 1 / 9 / 6;
+}
+
+.vd-golden-bento.is-ccw[data-count="4"] > :nth-child(4) {
+  grid-area: 6 / 4 / 9 / 6;
+}
+
+.vd-golden-bento.is-ccw[data-count="5"] > :nth-child(5) {
+  grid-area: 6 / 4 / 7 / 6;
+}
+
+@media (max-width: 991px) {
+  .vd-golden-section-row .vd-golden-section-card {
+    min-height: 0;
+  }
+
+  .vd-golden-section-grid,
+  .vd-golden-section-grid.is-reversed {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--vd-space-fib-21, 1.3125rem);
+    padding: clamp(1rem, 3vw, 1.5rem);
+  }
+
+  .vd-golden-bento,
+  .vd-golden-bento.is-ccw {
+    aspect-ratio: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+  }
+
+  .vd-golden-bento > *,
+  .vd-golden-bento[data-count] > *,
+  .vd-golden-bento.is-ccw > *,
+  .vd-golden-bento.is-ccw[data-count] > * {
+    grid-area: auto;
+    height: auto;
+  }
+
+  .vd-golden-bento > :first-child,
+  .vd-golden-bento.is-ccw > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .vd-golden-bento,
+  .vd-golden-bento.is-ccw {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vd-golden-section-tile .vd-golden-section-card {
+    aspect-ratio: auto;
+  }
+}
