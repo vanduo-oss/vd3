@@ -69,7 +69,8 @@ const n = 1;
     // Regression: a "/" inside a tag that is not part of "/>" used to make the
     // tokenizer push zero-length tokens forever (RangeError: Invalid array
     // length). These must return promptly.
-    const vueEscaped = '<script setup>const a = 1;<\/script>\n<template><div /></template>';
+    const vueEscaped =
+      "<script setup>const a = 1;<\/script>\n<template><div /></template>";
     expect(highlightCode(vueEscaped, "vue")).toContain("vd-tk-tag");
     expect(highlightCode("<a href=/x>hi</a>", "html")).toContain("vd-tk-tag");
     expect(highlightCode("<br/>", "html")).toContain("vd-tk-tag");

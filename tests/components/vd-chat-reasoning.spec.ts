@@ -20,10 +20,14 @@ describe("VdChatReasoning", () => {
     const toggle = wrapper.get(".vd-chat-reasoning-toggle");
     expect(toggle.attributes("aria-expanded")).toBe("false");
     await toggle.trigger("click");
-    expect(wrapper.get(".vd-chat-reasoning-toggle").attributes("aria-expanded")).toBe("true");
+    expect(
+      wrapper.get(".vd-chat-reasoning-toggle").attributes("aria-expanded"),
+    ).toBe("true");
     expect(wrapper.emitted("update:open")![0]).toEqual([true]);
     await toggle.trigger("click");
-    expect(wrapper.get(".vd-chat-reasoning-toggle").attributes("aria-expanded")).toBe("false");
+    expect(
+      wrapper.get(".vd-chat-reasoning-toggle").attributes("aria-expanded"),
+    ).toBe("false");
   });
 
   it("switching back to streaming re-opens", async () => {
@@ -31,16 +35,18 @@ describe("VdChatReasoning", () => {
       props: { text: "x", state: "done" },
     });
     await wrapper.setProps({ state: "streaming" });
-    expect(wrapper.get(".vd-chat-reasoning-toggle").attributes("aria-expanded")).toBe("true");
+    expect(
+      wrapper.get(".vd-chat-reasoning-toggle").attributes("aria-expanded"),
+    ).toBe("true");
   });
 
   it("renders the text as markdown in the body", () => {
     const wrapper = mount(VdChatReasoning, {
       props: { text: "**deep** thought", state: "streaming" },
     });
-    expect(wrapper.get(".vd-chat-reasoning-body .vd-markdown").html()).toContain(
-      "<strong>deep</strong>",
-    );
+    expect(
+      wrapper.get(".vd-chat-reasoning-body .vd-markdown").html(),
+    ).toContain("<strong>deep</strong>");
   });
 
   it("shows duration when done", async () => {

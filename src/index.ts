@@ -130,11 +130,7 @@ export type {
   ChatWindowResizeResult,
   ChatWindowSize,
 } from "./chat/window";
-export {
-  chatId,
-  chatText,
-  createTextMessage,
-} from "./chat/types";
+export { chatId, chatText, createTextMessage } from "./chat/types";
 export type {
   ChatFilePart,
   ChatMessage,

@@ -33,16 +33,29 @@ const state = computed(() => {
   switch (props.status) {
     case "submitted":
     case "streaming":
-      return { icon: "stop", label: props.label || "Stop", event: "stop" as const };
+      return {
+        icon: "stop",
+        label: props.label || "Stop",
+        event: "stop" as const,
+      };
     case "error":
-      return { icon: "reset", label: props.label || "Retry", event: "reload" as const };
+      return {
+        icon: "reset",
+        label: props.label || "Retry",
+        event: "reload" as const,
+      };
     default:
-      return { icon: "arrow-up", label: props.label || "Send", event: "submit" as const };
+      return {
+        icon: "arrow-up",
+        label: props.label || "Send",
+        event: "submit" as const,
+      };
   }
 });
 
 const onClick = (): void => {
-  if (props.status === "submitted" || props.status === "streaming") emit("stop");
+  if (props.status === "submitted" || props.status === "streaming")
+    emit("stop");
   else if (props.status === "error") emit("reload");
   else emit("submit");
 };

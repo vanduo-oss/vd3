@@ -33,8 +33,10 @@ const resolved = computed(() => ({
   progress: props.file?.progress ?? props.progress,
 }));
 
-const isImage = computed(() =>
-  resolved.value.mediaType.startsWith("image/") || /\.(png|jpe?g|gif|webp|avif|svg)$/i.test(resolved.value.name),
+const isImage = computed(
+  () =>
+    resolved.value.mediaType.startsWith("image/") ||
+    /\.(png|jpe?g|gif|webp|avif|svg)$/i.test(resolved.value.name),
 );
 
 const uploading = computed(
@@ -56,9 +58,16 @@ const percent = computed(() =>
       class="vd-chat-attachment-thumb"
       :src="resolved.url"
       :alt="resolved.name"
-    >
-    <VdIcon v-else :name="isImage ? 'image' : 'file-text'" size="sm" class="vd-chat-attachment-icon" />
-    <span class="vd-chat-attachment-name" :title="resolved.name">{{ resolved.name }}</span>
+    />
+    <VdIcon
+      v-else
+      :name="isImage ? 'image' : 'file-text'"
+      size="sm"
+      class="vd-chat-attachment-icon"
+    />
+    <span class="vd-chat-attachment-name" :title="resolved.name">{{
+      resolved.name
+    }}</span>
     <span
       v-if="uploading"
       class="vd-chat-attachment-progress"
@@ -68,7 +77,10 @@ const percent = computed(() =>
       aria-valuemax="100"
       :aria-label="`Uploading ${resolved.name}`"
     >
-      <span class="vd-chat-attachment-progress-bar" :style="{ width: `${percent}%` }" />
+      <span
+        class="vd-chat-attachment-progress-bar"
+        :style="{ width: `${percent}%` }"
+      />
     </span>
     <button
       v-if="removable"

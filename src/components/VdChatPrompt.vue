@@ -114,7 +114,9 @@ const onFileChange = (event: Event): void => {
   const input = event.target as HTMLInputElement;
   const picked = Array.from(input.files ?? []);
   if (picked.length === 0) return;
-  const next = props.multiple ? [...props.files, ...picked] : picked.slice(0, 1);
+  const next = props.multiple
+    ? [...props.files, ...picked]
+    : picked.slice(0, 1);
   emit("update:files", next);
   emit("attach", picked);
   input.value = "";
@@ -135,7 +137,6 @@ const removeFile = (file: File): void => {
 const openFilePicker = (): void => {
   fileInput.value?.click();
 };
-
 </script>
 
 <template>
@@ -188,7 +189,7 @@ const openFilePicker = (): void => {
             tabindex="-1"
             aria-hidden="true"
             @change="onFileChange"
-          >
+          />
         </slot>
       </div>
       <slot name="footer" :status="status">

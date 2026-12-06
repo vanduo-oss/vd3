@@ -22,10 +22,7 @@ export interface ChatReasoningPart {
 }
 
 export type ChatToolState =
-  | "input-streaming"
-  | "input-available"
-  | "output-available"
-  | "output-error";
+  "input-streaming" | "input-available" | "output-available" | "output-error";
 
 export interface ChatToolPart {
   type: "tool";

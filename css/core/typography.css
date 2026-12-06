@@ -241,7 +241,7 @@ code {
   padding: 0.125em 0.1875em;
   /* 2px 3px - fib pair */
   border-radius: var(--vd-radius-fib-3);
-  color: var(--vd-color-primary-dark);
+  color: var(--vd-text-accent);
 }
 
 pre {

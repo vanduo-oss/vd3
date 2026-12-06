@@ -201,10 +201,10 @@ const titleText = computed(() =>
 
 const titleLabel = computed(() =>
   viewMode.value === "days"
-    ? "Switch to month view"
+    ? `${titleText.value}, Switch to month view`
     : viewMode.value === "months"
-      ? "Switch to year view"
-      : "Return to day view",
+      ? `${titleText.value}, Switch to year view`
+      : `${titleText.value}, Return to day view`,
 );
 
 const monthOutOfRange = (y: number, m: number): boolean => {

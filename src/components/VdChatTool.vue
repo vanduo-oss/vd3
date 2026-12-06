@@ -81,14 +81,24 @@ const regionId = `vd-chat-tool-${Math.random().toString(36).slice(2, 9)}`;
       :aria-controls="regionId"
       @click="toggle"
     >
-      <VdSpinner v-if="!terminal" size="sm" class="vd-chat-tool-icon" label="" />
+      <VdSpinner
+        v-if="!terminal"
+        size="sm"
+        class="vd-chat-tool-icon"
+        label=""
+      />
       <VdIcon
         v-else-if="state === 'output-available'"
         name="check-circle"
         size="sm"
         class="vd-chat-tool-icon is-done"
       />
-      <VdIcon v-else name="warning" size="sm" class="vd-chat-tool-icon is-error" />
+      <VdIcon
+        v-else
+        name="warning"
+        size="sm"
+        class="vd-chat-tool-icon is-error"
+      />
       <span class="vd-chat-tool-name">{{ tool }}</span>
       <span class="vd-chat-tool-caption">{{ caption }}</span>
       <VdIcon
@@ -99,7 +109,10 @@ const regionId = `vd-chat-tool-${Math.random().toString(36).slice(2, 9)}`;
       />
     </button>
     <div v-show="isOpen()" :id="regionId" class="vd-chat-tool-body">
-      <pre v-if="bodyJson" class="vd-chat-tool-json"><code v-html="bodyJson" /></pre>
+      <pre
+        v-if="bodyJson"
+        class="vd-chat-tool-json"
+      ><code v-html="bodyJson" /></pre>
     </div>
   </div>
 </template>

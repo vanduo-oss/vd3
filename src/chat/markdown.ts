@@ -56,12 +56,15 @@ function isSafeLinkDestination(href: string): boolean {
 }
 
 function formatLinksAndEscape(text: string): string {
-  const segments: Array<{ type: "t"; v: string } | { type: "a"; label: string; href: string }> = [];
+  const segments: Array<
+    { type: "t"; v: string } | { type: "a"; label: string; href: string }
+  > = [];
   const re = new RegExp(LINK_RE.source, "g");
   let last = 0;
   let m: RegExpExecArray | null;
   while ((m = re.exec(text)) !== null) {
-    if (m.index > last) segments.push({ type: "t", v: text.slice(last, m.index) });
+    if (m.index > last)
+      segments.push({ type: "t", v: text.slice(last, m.index) });
     segments.push({ type: "a", label: m[1], href: m[2] });
     last = m.index + m[0].length;
   }
@@ -138,7 +141,9 @@ function formatInlineNoCode(text: string): string {
     struck,
     ITALIC_RE,
     (m) =>
-      m[2] !== undefined ? m[1] + "<em>" + m[2] + "</em>" : m[3] + "<em>" + m[4] + "</em>",
+      m[2] !== undefined
+        ? m[1] + "<em>" + m[2] + "</em>"
+        : m[3] + "<em>" + m[4] + "</em>",
     (s) => s,
   );
 }
@@ -184,7 +189,10 @@ function isTableSeparatorRow(line: string): boolean {
   return cells.every((c) => /^:?-{3,}:?$/.test(c));
 }
 
-function parseTable(lines: string[], start: number): { html: string; next: number } {
+function parseTable(
+  lines: string[],
+  start: number,
+): { html: string; next: number } {
   const rows: string[] = [];
   let i = start;
   while (i < lines.length && isTableRow(lines[i])) {
@@ -196,12 +204,15 @@ function parseTable(lines: string[], start: number): { html: string; next: numbe
   if (sepIdx < 1) return { html: "", next: start };
 
   const headerCells = splitTableRow(rows[0]);
-  let h = '<div class="vd-table-responsive"><table class="vd-table vd-markdown-table"><thead><tr>';
-  for (const cell of headerCells) h += "<th>" + formatInlineText(cell) + "</th>";
+  let h =
+    '<div class="vd-table-responsive"><table class="vd-table vd-markdown-table"><thead><tr>';
+  for (const cell of headerCells)
+    h += "<th>" + formatInlineText(cell) + "</th>";
   h += "</tr></thead><tbody>";
   for (const row of rows.slice(sepIdx + 1)) {
     h += "<tr>";
-    for (const cell of splitTableRow(row)) h += "<td>" + formatInlineText(cell) + "</td>";
+    for (const cell of splitTableRow(row))
+      h += "<td>" + formatInlineText(cell) + "</td>";
     h += "</tr>";
   }
   h += "</tbody></table></div>";
@@ -220,7 +231,10 @@ interface ListItem {
  * Indent-stack list parser: items are collected first, then rendered with one
  * `<ul>`/`<ol>` per indent level (2 spaces per level, tabs = 2 spaces).
  */
-function parseList(lines: string[], start: number): { html: string; next: number } {
+function parseList(
+  lines: string[],
+  start: number,
+): { html: string; next: number } {
   const items: ListItem[] = [];
   let i = start;
   while (i < lines.length) {
@@ -305,7 +319,9 @@ function parseBlockLines(lines: string[], breaks: boolean): string {
     if (heading) {
       flushParagraph(para, out, breaks);
       const tag = "h" + heading[1].length;
-      out.push("<" + tag + ">" + formatInlineText(heading[2]) + "</" + tag + ">");
+      out.push(
+        "<" + tag + ">" + formatInlineText(heading[2]) + "</" + tag + ">",
+      );
       i += 1;
       continue;
     }
@@ -324,7 +340,9 @@ function parseBlockLines(lines: string[], breaks: boolean): string {
         quote.push(lines[i].trim().slice(1).trim());
         i += 1;
       }
-      out.push("<blockquote>" + parseBlockLines(quote, breaks) + "</blockquote>");
+      out.push(
+        "<blockquote>" + parseBlockLines(quote, breaks) + "</blockquote>",
+      );
       continue;
     }
 

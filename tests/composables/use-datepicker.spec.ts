@@ -521,7 +521,9 @@ describe("useDatepicker — 5-control header, range, inline, footer, trigger ico
     }
     // Title is a real <button> so keyboard users can Tab + Enter to drill up.
     expect(title?.tagName).toBe("BUTTON");
-    expect(title?.getAttribute("aria-label")).toBe("Switch to month view");
+    expect(title?.getAttribute("aria-label")).toBe(
+      "July 2026, Switch to month view",
+    );
     expect(prev?.getAttribute("aria-label")).toBe("Previous month");
     expect(next?.getAttribute("aria-label")).toBe("Next month");
     expect(prevYear?.getAttribute("aria-label")).toBe("Previous year");
@@ -544,7 +546,7 @@ describe("useDatepicker — 5-control header, range, inline, footer, trigger ico
     expect(title()).toBe("2026");
     expect(
       popup.querySelector(".vd-datepicker-title")?.getAttribute("aria-label"),
-    ).toBe("Switch to year view");
+    ).toBe("2026, Switch to year view");
     clickEl(popup.querySelector(".vd-datepicker-next")!); // +1 year
     expect(title()).toBe("2027");
     clickEl(popup.querySelector(".vd-datepicker-next-year")!); // +10 years
@@ -554,7 +556,7 @@ describe("useDatepicker — 5-control header, range, inline, footer, trigger ico
     expect(title()).toBe("2030 - 2039");
     expect(
       popup.querySelector(".vd-datepicker-title")?.getAttribute("aria-label"),
-    ).toBe("Return to day view");
+    ).toBe("2030 - 2039, Return to day view");
     clickEl(popup.querySelector(".vd-datepicker-prev")!); // -10 years
     expect(title()).toBe("2020 - 2029");
     clickEl(popup.querySelector(".vd-datepicker-prev-year")!); // -100 years

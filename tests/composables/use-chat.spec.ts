@@ -211,4 +211,139 @@ describe("useChat lifecycle", () => {
     expect(chat.messages.value).toHaveLength(1);
     expect(chat.status.value).toBe("ready");
   });
+
+  it("applies pendingAbort when stop() is called while status=submitted before transport starts", async () => {
+    let signalAbortedAtStart: boolean | undefined;
+    const chat = useChat({
+      transport: async (_messages, ctx) => {
+        signalAbortedAtStart = ctx.signal.aborted;
+      },
+    });
+    const done = chat.send("hi");
+    // Flush microtask so doSend enters status="submitted" before setTimeout(0) starts runTransport
+    await Promise.resolve();
+    expect(chat.status.value).toBe("submitted");
+    chat.stop();
+    await done;
+    expect(signalAbortedAtStart).toBe(true);
+    expect(chat.status.value).toBe("ready");
+    expect(chat.error.value).toBeNull();
+  });
+
+  it("supports idFactory, onFinish, synchronous transport, non-Error throws, and clear() resetting error status", async () => {
+    let seq = 0;
+    const onFinish = vi.fn();
+    const chat = useChat({
+      idFactory: () => `custom-${++seq}`,
+      onFinish,
+      transport: (_messages, ctx) => {
+        ctx.onDelta("sync-reply");
+      },
+    });
+    await chat.send({ parts: [{ type: "text", text: "hi" }] });
+    expect(chat.messages.value.map((m) => m.id)).toEqual([
+      "custom-1",
+      "custom-2",
+    ]);
+    expect(onFinish).toHaveBeenCalledTimes(1);
+    expect(textOf(lastAssistant(chat.messages.value))).toBe("sync-reply");
+
+    // Non-Error throw is normalized into Error and clear() resets status="error" -> "ready"
+    const failing = useChat({
+      transport: async () => {
+        throw "plain string failure";
+      },
+    });
+    await failing.send("boom");
+    expect(failing.status.value).toBe("error");
+    expect(failing.error.value?.message).toBe("plain string failure");
+    failing.clear();
+    expect(failing.status.value).toBe("ready");
+    expect(failing.error.value).toBeNull();
+  });
+
+  it("handles regenerate() edge cases (no user turn, busy guard, and aborted async-iterable stream)", async () => {
+    const emptyChat = useChat({ transport: async () => {} });
+    await emptyChat.regenerate();
+    expect(emptyChat.messages.value).toHaveLength(0);
+
+    // Busy guard: regenerate() while streaming returns the active chain without duplicating turns
+    let calls = 0;
+    const busy = useChat({
+      transport: async (_messages, ctx) => {
+        calls += 1;
+        await new Promise((r) => setTimeout(r, 15));
+        ctx.onDelta("done");
+      },
+    });
+    const firstSend = busy.send("hello");
+    for (let i = 0; i < 50 && busy.status.value !== "streaming"; i += 1) {
+      await new Promise((r) => setTimeout(r, 2));
+    }
+    const regenWhileBusy = busy.regenerate();
+    await Promise.all([firstSend, regenWhileBusy]);
+    expect(calls).toBe(1);
+
+    // Async iterable stops reading chunks when aborted mid-stream
+    const streamed = useChat({
+      transport: async function* () {
+        yield "first";
+        await new Promise((r) => setTimeout(r, 15));
+        yield "second";
+      },
+    });
+    const streamRun = streamed.send("go");
+    for (let i = 0; i < 50 && streamed.status.value !== "streaming"; i += 1) {
+      await new Promise((r) => setTimeout(r, 2));
+    }
+    streamed.stop();
+    await streamRun;
+    expect(streamed.status.value).toBe("ready");
+  });
+
+  it("stop() while streaming does not self-abort a subsequent queued send()", async () => {
+    const signals: boolean[] = [];
+    let turn = 0;
+    const chat = useChat({
+      transport: async (messages, ctx) => {
+        turn += 1;
+        const currentTurn = turn;
+        if (currentTurn === 1) {
+          await new Promise<void>((_resolve, reject) => {
+            ctx.signal.addEventListener("abort", () => {
+              signals.push(ctx.signal.aborted);
+              reject(new DOMException("Stopped", "AbortError"));
+            });
+          });
+          return;
+        }
+        signals.push(ctx.signal.aborted);
+        const lastUser = messages[messages.length - 1];
+        ctx.onDelta(`reply:${textOf(lastUser)}`);
+      },
+    });
+
+    const first = chat.send("first");
+    for (let i = 0; i < 50 && chat.status.value !== "streaming"; i += 1) {
+      await new Promise((r) => setTimeout(r, 2));
+    }
+    expect(chat.status.value).toBe("streaming");
+
+    chat.stop();
+    const next = chat.send("next");
+    await Promise.all([first, next]);
+
+    expect(signals).toEqual([true, false]);
+    expect(chat.status.value).toBe("ready");
+    expect(chat.error.value).toBeNull();
+    expect(textOf(lastAssistant(chat.messages.value))).toBe("reply:next");
+
+    // Calling stop() while already ready must also not arm pendingAbort for the next send
+    chat.stop();
+    await chat.send("after-idle-stop");
+    expect(chat.status.value).toBe("ready");
+    expect(textOf(lastAssistant(chat.messages.value))).toBe(
+      "reply:after-idle-stop",
+    );
+  });
 });

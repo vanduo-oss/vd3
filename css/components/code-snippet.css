@@ -30,7 +30,7 @@
   --vd-code-tag: #be123c; /* HTML tags - rose */
   --vd-code-attr: #7c3aed; /* Attributes - violet */
   --vd-code-string: #15803d; /* Strings - green */
-  --vd-code-comment: #64748b; /* Comments - slate */
+  --vd-code-comment: #475569; /* Comments - slate */
   --vd-code-selector: #be123c; /* CSS selectors - rose */
   --vd-code-property: #2563eb; /* CSS properties - blue */
   --vd-code-value: #15803d; /* CSS values - green */
@@ -38,8 +38,8 @@
   --vd-code-keyword: #7c3aed; /* JS keywords - violet */
   --vd-code-function: #2563eb; /* JS functions - blue */
   --vd-code-number: #92400e; /* Numbers - amber */
-  --vd-code-operator: #64748b; /* Operators - slate */
-  --vd-code-punctuation: #64748b; /* Punctuation - slate */
+  --vd-code-operator: #475569; /* Operators - slate */
+  --vd-code-punctuation: #475569; /* Punctuation - slate */
 }
 
 /* Dark Theme Overrides */

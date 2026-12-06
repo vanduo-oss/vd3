@@ -73,6 +73,54 @@ describe("useIconPack", () => {
     resetIconPack();
     expect(window.localStorage.getItem("vanduo-icon-pack")).toBe("vanduo");
   });
+
+  it("validates setIconPackOptions input, handles unknown keys, packOverride, and fallback resolution", async () => {
+    expect(() => setIconPackOptions([])).toThrow();
+    expect(() =>
+      setIconPackOptions([{ key: "", name: "Bad", resolve: () => null }]),
+    ).toThrow();
+
+    const syncLoad = vi.fn();
+    const failLoad = vi.fn().mockRejectedValue(new Error("network"));
+    const syncPack: IconPackDef = {
+      key: "sync",
+      name: "Sync Pack",
+      load: syncLoad,
+      resolve: () => null,
+    };
+    const failPack: IconPackDef = {
+      key: "fail",
+      name: "Fail Pack",
+      load: failLoad,
+      resolve: (name) => ({ tag: "span", text: name }),
+    };
+
+    setDefaultIconPack("missing-default");
+    expect(getDefaultIconPack()).toBe("vanduo");
+
+    setIconPackOptions([syncPack, failPack]);
+    expect(getDefaultIconPack()).toBe("sync");
+    expect(syncLoad).toHaveBeenCalledTimes(1);
+
+    // Null resolve falls back to BUILTIN_ICON_PACK
+    const fallback = resolveIcon("search");
+    expect(fallback.svg).toBeDefined();
+
+    // Unknown pack key leaves active pack unchanged
+    expect(setIconPack("does-not-exist")).toBe("sync");
+
+    // packOverride resolves with another pack and triggers its load
+    const overridden = resolveIcon("home", {}, "fail");
+    expect(overridden.text).toBe("home");
+    await Promise.resolve();
+    expect(failLoad).toHaveBeenCalledTimes(1);
+
+    // useIconPack syncs from localStorage when persisted pack differs from active
+    window.localStorage.setItem("vanduo-icon-pack", "fail");
+    const api = useIconPack();
+    expect(api.activePackKey.value).toBe("fail");
+    expect(api.activePack.value.key).toBe("fail");
+  });
 });
 
 describe("built-in flow/media icons", () => {

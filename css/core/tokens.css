@@ -366,7 +366,7 @@ html[data-theme="dark"][data-palette="fibonacci"] {
 
   --vd-text-primary: var(--vd-color-gray-100);
   --vd-text-secondary: var(--vd-color-gray-400);
-  --vd-text-muted: var(--vd-color-gray-500);
+  --vd-text-muted: var(--vd-gray-4);
   --vd-text-light: var(--vd-color-gray-600);
   --vd-text-on-primary: var(--vd-color-black);
   --vd-text-on-primary-hover: var(--vd-color-black);
@@ -427,7 +427,7 @@ html[data-theme="dark"][data-primary="deep-purple"] {
 
     --vd-text-primary: var(--vd-color-gray-100);
     --vd-text-secondary: var(--vd-color-gray-400);
-    --vd-text-muted: var(--vd-color-gray-500);
+    --vd-text-muted: var(--vd-gray-4);
     --vd-text-light: var(--vd-color-gray-600);
     --vd-text-on-primary: var(--vd-color-black);
     --vd-text-on-primary-hover: var(--vd-color-black);
@@ -471,10 +471,10 @@ html[data-theme="dark"][data-primary="deep-purple"] {
     --vd-text-on-primary-hover: var(--vd-color-white);
   }
 
-  :root:not([data-theme])[data-palette="fibonacci"][data-primary="crimson"],
-  :root:not([data-theme])[data-palette="fibonacci"][data-primary="forest"],
-  :root:not([data-theme])[data-palette="fibonacci"][data-primary="cobalt"],
-  :root:not([data-theme])[data-palette="fibonacci"][data-primary="deep-purple"] {
+  :root:not([data-theme])[data-primary="crimson"],
+  :root:not([data-theme])[data-primary="forest"],
+  :root:not([data-theme])[data-primary="cobalt"],
+  :root:not([data-theme])[data-primary="deep-purple"] {
     --vd-text-on-primary: var(--vd-color-black);
     --vd-text-on-primary-hover: var(--vd-color-black);
   }

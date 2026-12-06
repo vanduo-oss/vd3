@@ -173,7 +173,9 @@ describe("VdDatepicker", () => {
     expect(pop.querySelectorAll(".vd-datepicker-nav-group")).toHaveLength(2);
     const titleEl = pop.querySelector(".vd-datepicker-title")!;
     expect(titleEl.tagName).toBe("BUTTON");
-    expect(titleEl.getAttribute("aria-label")).toBe("Switch to month view");
+    expect(titleEl.getAttribute("aria-label")).toBe(
+      "July 2026, Switch to month view",
+    );
     for (const sel of [
       ".vd-datepicker-prev-year",
       ".vd-datepicker-prev",

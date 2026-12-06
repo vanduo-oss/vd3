@@ -8,7 +8,9 @@ describe("VdChatTyping", () => {
     const el = wrapper.get(".vd-chat-typing");
     expect(el.attributes("role")).toBe("status");
     expect(wrapper.findAll(".vd-chat-typing-dot")).toHaveLength(3);
-    expect(wrapper.get(".vd-visually-hidden").text()).toBe("Assistant is typing");
+    expect(wrapper.get(".vd-visually-hidden").text()).toBe(
+      "Assistant is typing",
+    );
   });
 
   it("accepts a custom label", () => {

@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { computed, inject, nextTick, onMounted, onScopeDispose, ref, watch } from "vue";
+import {
+  computed,
+  inject,
+  nextTick,
+  onMounted,
+  onScopeDispose,
+  ref,
+  watch,
+} from "vue";
 import VdChatMessage, {
   type ChatMessageAction,
   type ChatMessageAvatar,
@@ -64,7 +72,9 @@ const { reduced } = useReducedMotion();
 const signature = computed(() => {
   const last = props.messages[props.messages.length - 1];
   const lastText =
-    last && last.parts.length > 0 && last.parts[last.parts.length - 1].type === "text"
+    last &&
+    last.parts.length > 0 &&
+    last.parts[last.parts.length - 1].type === "text"
       ? (last.parts[last.parts.length - 1] as { text: string }).text.length
       : 0;
   return `${props.messages.length}:${last?.parts.length ?? 0}:${lastText}:${props.status}`;
@@ -73,7 +83,9 @@ const signature = computed(() => {
 const isNearBottom = (): boolean => {
   const el = scroller.value;
   if (!el) return true;
-  return el.scrollHeight - el.scrollTop - el.clientHeight <= props.scrollThreshold;
+  return (
+    el.scrollHeight - el.scrollTop - el.clientHeight <= props.scrollThreshold
+  );
 };
 
 const scrollToBottom = (smooth: boolean): void => {

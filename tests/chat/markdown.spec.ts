@@ -3,7 +3,7 @@ import { renderMarkdown } from "../../src/chat/markdown";
 
 describe("renderMarkdown security", () => {
   it("escapes raw HTML so no script element survives", () => {
-    const html = renderMarkdown('<script>alert(1)</script>');
+    const html = renderMarkdown("<script>alert(1)</script>");
     expect(html).not.toContain("<script>");
     expect(html).toContain("&lt;script&gt;");
   });

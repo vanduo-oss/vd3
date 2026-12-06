@@ -46,7 +46,10 @@ const regionId = `vd-chat-reasoning-${Math.random().toString(36).slice(2, 9)}`;
 </script>
 
 <template>
-  <div class="vd-chat-reasoning" :class="{ 'is-open': isOpen(), 'is-streaming': state === 'streaming' }">
+  <div
+    class="vd-chat-reasoning"
+    :class="{ 'is-open': isOpen(), 'is-streaming': state === 'streaming' }"
+  >
     <button
       type="button"
       class="vd-chat-reasoning-toggle"
@@ -57,7 +60,9 @@ const regionId = `vd-chat-reasoning-${Math.random().toString(36).slice(2, 9)}`;
       <VdIcon name="sparkles" size="sm" class="vd-chat-reasoning-icon" />
       <span class="vd-chat-reasoning-label">
         {{ state === "streaming" ? `${label}…` : label }}
-        <template v-if="duration != null && state === 'done'"> ({{ duration }}s)</template>
+        <template v-if="duration != null && state === 'done'">
+          ({{ duration }}s)</template
+        >
       </span>
       <VdIcon
         name="chevron-down"

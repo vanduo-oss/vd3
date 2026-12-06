@@ -614,7 +614,7 @@ const positionPanel = (): void => {
 const FAN_SPREAD = 120;
 const FAN_SPREAD_MIN = 30;
 const HINGE_GAP = 26;
-const VIEWPORT_GAP = 14;
+const VIEWPORT_GAP = 8;
 const FAN_BLADE_FALLBACK = 96;
 
 const FAN_BASE_ANGLES: Record<SwatchFanDirection, number> = {

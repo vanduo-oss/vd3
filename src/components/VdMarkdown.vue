@@ -19,7 +19,9 @@ const props = withDefaults(defineProps<Props>(), {
 
 // v-html is safe here: renderMarkdown escapes all source HTML first and only
 // emits its own tags (see src/chat/markdown.ts).
-const html = computed(() => renderMarkdown(props.source, { breaks: props.breaks }));
+const html = computed(() =>
+  renderMarkdown(props.source, { breaks: props.breaks }),
+);
 </script>
 
 <template>

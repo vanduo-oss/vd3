@@ -9,7 +9,10 @@ import {
 
 describe("clampChatWindowPoint", () => {
   it("keeps points inside the viewport margin", () => {
-    expect(clampChatWindowPoint(100, 100, 1280, 800)).toEqual({ x: 100, y: 100 });
+    expect(clampChatWindowPoint(100, 100, 1280, 800)).toEqual({
+      x: 100,
+      y: 100,
+    });
     expect(clampChatWindowPoint(-50, -50, 1280, 800)).toEqual({
       x: CHAT_WINDOW_VIEWPORT_MARGIN,
       y: CHAT_WINDOW_VIEWPORT_MARGIN,
@@ -30,7 +33,9 @@ describe("clampChatWindowPoint", () => {
 
 describe("clampChatWindowSize", () => {
   it("enforces the minimum size", () => {
-    expect(clampChatWindowSize(10, 10, 1280, 800)).toEqual(CHAT_WINDOW_MIN_SIZE);
+    expect(clampChatWindowSize(10, 10, 1280, 800)).toEqual(
+      CHAT_WINDOW_MIN_SIZE,
+    );
   });
 
   it("clamps to the viewport minus position and margin", () => {
@@ -44,7 +49,13 @@ describe("resizeChatWindowBox", () => {
   const origin = { x: 100, y: 100, width: 420, height: 580 };
 
   it("se grows width/height without moving pos", () => {
-    const r = resizeChatWindowBox("se", origin, { dx: 200, dy: 100 }, 1280, 800);
+    const r = resizeChatWindowBox(
+      "se",
+      origin,
+      { dx: 200, dy: 100 },
+      1280,
+      800,
+    );
     expect(r.movedPos).toBe(false);
     expect(r.pos).toEqual({ x: 100, y: 100 });
     expect(r.size).toEqual({ width: 620, height: 680 });
@@ -71,9 +82,19 @@ describe("resizeChatWindowBox", () => {
   });
 
   it("clamps growth to the viewport", () => {
-    const r = resizeChatWindowBox("se", origin, { dx: 99999, dy: 99999 }, 1280, 800);
-    expect(r.size.width).toBeLessThanOrEqual(1280 - 100 - CHAT_WINDOW_VIEWPORT_MARGIN);
-    expect(r.size.height).toBeLessThanOrEqual(800 - 100 - CHAT_WINDOW_VIEWPORT_MARGIN);
+    const r = resizeChatWindowBox(
+      "se",
+      origin,
+      { dx: 99999, dy: 99999 },
+      1280,
+      800,
+    );
+    expect(r.size.width).toBeLessThanOrEqual(
+      1280 - 100 - CHAT_WINDOW_VIEWPORT_MARGIN,
+    );
+    expect(r.size.height).toBeLessThanOrEqual(
+      800 - 100 - CHAT_WINDOW_VIEWPORT_MARGIN,
+    );
   });
 
   it("nw combines both edge behaviors", () => {

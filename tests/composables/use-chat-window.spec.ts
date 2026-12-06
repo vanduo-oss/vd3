@@ -4,11 +4,7 @@ import type { ChatWindowBox } from "../../src/chat/window";
 
 const box: ChatWindowBox = { x: 100, y: 100, width: 420, height: 580 };
 
-const pointerEvent = (
-  type: string,
-  x: number,
-  y: number,
-): Event => {
+const pointerEvent = (type: string, x: number, y: number): Event => {
   const ev = new MouseEvent(type, { clientX: x, clientY: y, button: 0 });
   return ev;
 };
@@ -41,7 +37,11 @@ describe("useChatWindow", () => {
 
   it("ignores non-primary buttons", () => {
     const { win, onPos } = setup();
-    const ev = new MouseEvent("pointerdown", { clientX: 150, clientY: 150, button: 2 });
+    const ev = new MouseEvent("pointerdown", {
+      clientX: 150,
+      clientY: 150,
+      button: 2,
+    });
     win.startDrag(ev as PointerEvent);
     window.dispatchEvent(pointerEvent("pointermove", 200, 200));
     expect(onPos).not.toHaveBeenCalled();
@@ -49,7 +49,10 @@ describe("useChatWindow", () => {
 
   it("se resize emits size and keeps pos", () => {
     const { win, onSize, onPos } = setup();
-    win.startResize("se", pointerEvent("pointerdown", 500, 600) as PointerEvent);
+    win.startResize(
+      "se",
+      pointerEvent("pointerdown", 500, 600) as PointerEvent,
+    );
     window.dispatchEvent(pointerEvent("pointermove", 700, 700)); // dx=200 dy=100
     expect(onSize).toHaveBeenLastCalledWith({ width: 620, height: 680 });
     expect(onPos).not.toHaveBeenCalled();
@@ -88,5 +91,59 @@ describe("useChatWindow", () => {
     const { win, onSize } = setup();
     win.handleKeydown(new KeyboardEvent("keydown", { key: "Enter" }));
     expect(onSize).not.toHaveBeenCalled();
+  });
+
+  it("supports ArrowLeft and ArrowUp keyboard resizing and default window viewport", () => {
+    const onPos = vi.fn();
+    const onSize = vi.fn();
+    const win = useChatWindow({
+      getBox: () => ({ ...box }),
+      onPos,
+      onSize,
+    });
+    win.handleKeydown(new KeyboardEvent("keydown", { key: "ArrowLeft" }));
+    expect(onSize).toHaveBeenLastCalledWith({ width: 396, height: 580 });
+    win.handleKeydown(new KeyboardEvent("keydown", { key: "ArrowUp" }));
+    expect(onSize).toHaveBeenLastCalledWith({ width: 420, height: 556 });
+  });
+
+  it("handles pointercancel cleanup, non-primary resize button, and nw edge movedPos", () => {
+    const { win, onPos, onSize } = setup();
+    const rightClick = new MouseEvent("pointerdown", {
+      clientX: 100,
+      clientY: 100,
+      button: 2,
+    });
+    win.startResize("se", rightClick as PointerEvent);
+    window.dispatchEvent(pointerEvent("pointermove", 200, 200));
+    expect(onSize).not.toHaveBeenCalled();
+
+    win.startResize(
+      "nw",
+      pointerEvent("pointerdown", 100, 100) as PointerEvent,
+    );
+    window.dispatchEvent(pointerEvent("pointermove", 120, 130));
+    expect(onPos).toHaveBeenLastCalledWith({ x: 120, y: 130 });
+    expect(onSize).toHaveBeenLastCalledWith({ width: 400, height: 550 });
+    window.dispatchEvent(pointerEvent("pointercancel", 120, 130));
+    onSize.mockClear();
+    window.dispatchEvent(pointerEvent("pointermove", 150, 160));
+    expect(onSize).not.toHaveBeenCalled();
+  });
+
+  it("clamps keyboard se resize at viewport edge without moving pos", () => {
+    const onPos = vi.fn();
+    const onSize = vi.fn();
+    const win = useChatWindow({
+      getBox: () => ({ x: 900, y: 300, width: 360, height: 480 }),
+      onPos,
+      onSize,
+      viewport: () => ({ width: 1280, height: 800 }),
+    });
+    win.handleKeydown(
+      new KeyboardEvent("keydown", { key: "ArrowRight", shiftKey: true }),
+    );
+    expect(onPos).not.toHaveBeenCalled();
+    expect(onSize).toHaveBeenLastCalledWith({ width: 372, height: 480 });
   });
 });

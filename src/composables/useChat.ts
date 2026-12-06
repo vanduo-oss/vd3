@@ -85,13 +85,20 @@ export function useChat(options: UseChatOptions): UseChatReturn {
     };
     try {
       const result = options.transport(history, ctx);
-      if (result && typeof (result as AsyncIterable<unknown>)[Symbol.asyncIterator] === "function") {
+      if (
+        result &&
+        typeof (result as AsyncIterable<unknown>)[Symbol.asyncIterator] ===
+          "function"
+      ) {
         for await (const chunk of result as AsyncIterable<string | ChatPart>) {
           if (ctx.signal.aborted) break;
           if (typeof chunk === "string") ctx.onDelta(chunk);
           else ctx.onPart(chunk);
         }
-      } else if (result && typeof (result as Promise<void>).then === "function") {
+      } else if (
+        result &&
+        typeof (result as Promise<void>).then === "function"
+      ) {
         await result;
       }
       if (ctx.signal.aborted) {
@@ -115,7 +122,10 @@ export function useChat(options: UseChatOptions): UseChatReturn {
     }
   };
 
-  const doSend = async (input: string | { parts: ChatPart[] }): Promise<void> => {
+  const doSend = async (
+    input: string | { parts: ChatPart[] },
+  ): Promise<void> => {
+    pendingAbort = false;
     const userMessage: ChatMessage =
       typeof input === "string"
         ? createTextMessage("user", input, options.idFactory?.() ?? chatId())
@@ -144,12 +154,17 @@ export function useChat(options: UseChatOptions): UseChatReturn {
   };
 
   const stop = (): void => {
-    pendingAbort = true;
-    controller?.abort();
+    if (controller) {
+      pendingAbort = false;
+      controller.abort();
+    } else if (status.value === "submitted") {
+      pendingAbort = true;
+    }
   };
 
   const regenerate = (): Promise<void> => {
-    if (status.value === "submitted" || status.value === "streaming") return chain;
+    if (status.value === "submitted" || status.value === "streaming")
+      return chain;
     let lastUserIdx = -1;
     for (let i = messages.value.length - 1; i >= 0; i -= 1) {
       if (messages.value[i].role === "user") {
@@ -161,6 +176,7 @@ export function useChat(options: UseChatOptions): UseChatReturn {
     messages.value = messages.value.slice(0, lastUserIdx + 1);
     const userMessage = messages.value[messages.value.length - 1];
     const run = chain.then(async () => {
+      pendingAbort = false;
       messages.value.push(newAssistantMessage());
       const assistant = messages.value[messages.value.length - 1];
       status.value = "submitted";

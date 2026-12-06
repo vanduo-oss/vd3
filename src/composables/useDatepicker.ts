@@ -714,8 +714,9 @@ function initInstance(hostEl: HTMLElement, cleanups: Array<() => void>): void {
     nextYearBtn.appendChild(createIcon("chevrons-right"));
 
     if (viewMode === "days") {
-      title.textContent = MONTHS[viewMonth] + " " + viewYear;
-      title.setAttribute("aria-label", "Switch to month view");
+      const titleText = MONTHS[viewMonth] + " " + viewYear;
+      title.textContent = titleText;
+      title.setAttribute("aria-label", `${titleText}, Switch to month view`);
       prevBtn.setAttribute("aria-label", "Previous month");
       nextBtn.setAttribute("aria-label", "Next month");
       prevYearBtn.setAttribute("aria-label", "Previous year");
@@ -733,8 +734,9 @@ function initInstance(hostEl: HTMLElement, cleanups: Array<() => void>): void {
       prevYearBtn.addEventListener("click", () => stepYears(-1));
       nextYearBtn.addEventListener("click", () => stepYears(1));
     } else if (viewMode === "months") {
-      title.textContent = String(viewYear);
-      title.setAttribute("aria-label", "Switch to year view");
+      const titleText = String(viewYear);
+      title.textContent = titleText;
+      title.setAttribute("aria-label", `${titleText}, Switch to year view`);
       prevBtn.setAttribute("aria-label", "Previous year");
       nextBtn.setAttribute("aria-label", "Next year");
       prevYearBtn.setAttribute("aria-label", "Previous decade");
@@ -753,8 +755,9 @@ function initInstance(hostEl: HTMLElement, cleanups: Array<() => void>): void {
       nextYearBtn.addEventListener("click", () => stepYears(10));
     } else {
       const decadeStart = decadeOf(viewYear);
-      title.textContent = decadeStart + " - " + (decadeStart + 9);
-      title.setAttribute("aria-label", "Return to day view");
+      const titleText = decadeStart + " - " + (decadeStart + 9);
+      title.textContent = titleText;
+      title.setAttribute("aria-label", `${titleText}, Return to day view`);
       prevBtn.setAttribute("aria-label", "Previous decade");
       nextBtn.setAttribute("aria-label", "Next decade");
       prevYearBtn.setAttribute("aria-label", "Previous century");

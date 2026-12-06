@@ -50,14 +50,15 @@ const emit = defineEmits<{
 }>();
 
 const paletteCompact = inject(CHAT_COMPACT_KEY, undefined);
-const compact = computed(() => props.compact || (paletteCompact?.value ?? false));
+const compact = computed(
+  () => props.compact || (paletteCompact?.value ?? false),
+);
 
 const side = computed<ChatMessageSide>(
   () => props.side ?? (props.message.role === "user" ? "right" : "left"),
 );
 const variant = computed<ChatMessageVariant>(
-  () =>
-    props.variant ?? (props.message.role === "user" ? "soft" : "naked"),
+  () => props.variant ?? (props.message.role === "user" ? "soft" : "naked"),
 );
 
 const fileParts = computed(
@@ -75,7 +76,9 @@ const timeLabel = computed(() => {
   return `${hh}:${mm}`;
 });
 const isoTime = computed(() =>
-  props.message.createdAt ? new Date(props.message.createdAt).toISOString() : "",
+  props.message.createdAt
+    ? new Date(props.message.createdAt).toISOString()
+    : "",
 );
 
 const onAction = (action: ChatMessageAction): void => {
@@ -116,7 +119,8 @@ const onAction = (action: ChatMessageAction): void => {
           v-if="timeLabel"
           class="vd-chat-message-time"
           :datetime="isoTime || undefined"
-        >{{ timeLabel }}</time>
+          >{{ timeLabel }}</time
+        >
       </header>
       <div v-if="fileParts.length" class="vd-chat-message-files">
         <slot name="files" :files="fileParts">
@@ -155,12 +159,18 @@ const onAction = (action: ChatMessageAction): void => {
                 <VdIcon name="external-link" size="sm" />
                 <span>{{ part.title ?? part.url }}</span>
               </a>
-              <VdMarkdown v-else-if="part.type === 'text'" :source="part.text" />
+              <VdMarkdown
+                v-else-if="part.type === 'text'"
+                :source="part.text"
+              />
             </slot>
           </template>
         </slot>
       </div>
-      <div v-if="!compact && (actions.length > 0 || $slots.actions)" class="vd-chat-message-actions">
+      <div
+        v-if="!compact && (actions.length > 0 || $slots.actions)"
+        class="vd-chat-message-actions"
+      >
         <slot name="actions" :message="message">
           <button
             v-for="(action, i) in actions"

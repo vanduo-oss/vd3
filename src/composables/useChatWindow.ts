@@ -22,7 +22,10 @@ export interface UseChatWindowReturn {
   /** Begin a header drag. Call from a pointerdown handler. */
   startDrag: (event: PointerEvent | MouseEvent) => void;
   /** Begin an edge resize. Call from a pointerdown handler on an edge. */
-  startResize: (dir: ChatWindowResizeDir, event: PointerEvent | MouseEvent) => void;
+  startResize: (
+    dir: ChatWindowResizeDir,
+    event: PointerEvent | MouseEvent,
+  ) => void;
   /** Keyboard resize for the focusable handle (arrows; Shift = large step). */
   handleKeydown: (event: KeyboardEvent) => void;
 }
@@ -41,7 +44,9 @@ interface PointerLike {
  * to the viewport. Listeners attach to `window` only for the gesture duration,
  * so the composable is SSR-safe (call handlers from event handlers only).
  */
-export function useChatWindow(options: UseChatWindowOptions): UseChatWindowReturn {
+export function useChatWindow(
+  options: UseChatWindowOptions,
+): UseChatWindowReturn {
   const viewport = (): { width: number; height: number } =>
     options.viewport?.() ??
     (typeof window !== "undefined"
@@ -84,7 +89,10 @@ export function useChatWindow(options: UseChatWindowOptions): UseChatWindowRetur
     });
   };
 
-  const startResize = (dir: ChatWindowResizeDir, event: PointerEvent | MouseEvent): void => {
+  const startResize = (
+    dir: ChatWindowResizeDir,
+    event: PointerEvent | MouseEvent,
+  ): void => {
     if (typeof window === "undefined") return;
     event.stopPropagation?.();
     const origin = options.getBox();
@@ -105,7 +113,9 @@ export function useChatWindow(options: UseChatWindowOptions): UseChatWindowRetur
   };
 
   const handleKeydown = (event: KeyboardEvent): void => {
-    const step = event.shiftKey ? CHAT_WINDOW_KEY_STEP_LARGE : CHAT_WINDOW_KEY_STEP;
+    const step = event.shiftKey
+      ? CHAT_WINDOW_KEY_STEP_LARGE
+      : CHAT_WINDOW_KEY_STEP;
     let dx = 0;
     let dy = 0;
     if (event.key === "ArrowRight") dx = step;

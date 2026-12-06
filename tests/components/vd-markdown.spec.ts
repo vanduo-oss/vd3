@@ -27,6 +27,8 @@ describe("VdMarkdown", () => {
   it("re-renders when source changes", async () => {
     const wrapper = mount(VdMarkdown, { props: { source: "one" } });
     await wrapper.setProps({ source: "**two**" });
-    expect(wrapper.get(".vd-markdown").html()).toContain("<strong>two</strong>");
+    expect(wrapper.get(".vd-markdown").html()).toContain(
+      "<strong>two</strong>",
+    );
   });
 });

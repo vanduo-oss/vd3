@@ -20,14 +20,7 @@ export interface ChatWindowSize {
 export interface ChatWindowBox extends ChatWindowPoint, ChatWindowSize {}
 
 export type ChatWindowResizeDir =
-  | "n"
-  | "s"
-  | "e"
-  | "w"
-  | "nw"
-  | "ne"
-  | "sw"
-  | "se";
+  "n" | "s" | "e" | "w" | "nw" | "ne" | "sw" | "se";
 
 export const CHAT_WINDOW_RESIZE_DIRS: readonly ChatWindowResizeDir[] = [
   "n",
@@ -41,7 +34,10 @@ export const CHAT_WINDOW_RESIZE_DIRS: readonly ChatWindowResizeDir[] = [
 ];
 
 export const CHAT_WINDOW_MIN_SIZE: ChatWindowSize = { width: 280, height: 320 };
-export const CHAT_WINDOW_MAX_SIZE: ChatWindowSize = { width: 2400, height: 2000 };
+export const CHAT_WINDOW_MAX_SIZE: ChatWindowSize = {
+  width: 2400,
+  height: 2000,
+};
 export const CHAT_WINDOW_VIEWPORT_MARGIN = 8;
 export const DEFAULT_CHAT_WINDOW_POS: ChatWindowPoint = { x: 116, y: 80 };
 export const DEFAULT_CHAT_WINDOW_SIZE: ChatWindowSize = {
@@ -98,10 +94,22 @@ export function clampChatWindowSize(
   );
   return {
     width: Math.round(
-      Math.min(maxW, Math.max(CHAT_WINDOW_MIN_SIZE.width, num(width, CHAT_WINDOW_MIN_SIZE.width))),
+      Math.min(
+        maxW,
+        Math.max(
+          CHAT_WINDOW_MIN_SIZE.width,
+          num(width, CHAT_WINDOW_MIN_SIZE.width),
+        ),
+      ),
     ),
     height: Math.round(
-      Math.min(maxH, Math.max(CHAT_WINDOW_MIN_SIZE.height, num(height, CHAT_WINDOW_MIN_SIZE.height))),
+      Math.min(
+        maxH,
+        Math.max(
+          CHAT_WINDOW_MIN_SIZE.height,
+          num(height, CHAT_WINDOW_MIN_SIZE.height),
+        ),
+      ),
     ),
   };
 }
@@ -127,8 +135,12 @@ export function resizeChatWindowBox(
 ): ChatWindowResizeResult {
   const originX = Math.round(num(origin?.x, DEFAULT_CHAT_WINDOW_POS.x));
   const originY = Math.round(num(origin?.y, DEFAULT_CHAT_WINDOW_POS.y));
-  const originW = Math.round(num(origin?.width, DEFAULT_CHAT_WINDOW_SIZE.width));
-  const originH = Math.round(num(origin?.height, DEFAULT_CHAT_WINDOW_SIZE.height));
+  const originW = Math.round(
+    num(origin?.width, DEFAULT_CHAT_WINDOW_SIZE.width),
+  );
+  const originH = Math.round(
+    num(origin?.height, DEFAULT_CHAT_WINDOW_SIZE.height),
+  );
   const originRight = originX + originW;
   const originBottom = originY + originH;
   const dx = num(delta?.dx, 0);
@@ -157,7 +169,13 @@ export function resizeChatWindowBox(
 
   return {
     movedPos,
-    pos: clampChatWindowPoint(nextX, nextY, viewportWidth, viewportHeight, margin),
+    pos: clampChatWindowPoint(
+      nextX,
+      nextY,
+      viewportWidth,
+      viewportHeight,
+      margin,
+    ),
     size: clampChatWindowSize(
       nextW,
       nextH,

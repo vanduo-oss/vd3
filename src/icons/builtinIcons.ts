@@ -183,7 +183,8 @@ export const BUILTIN_ICONS: Readonly<Record<string, BuiltinIconDef>> = {
   },
   stop: {
     body: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
-    filledBody: '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>',
+    filledBody:
+      '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>',
   },
   paperclip: {
     body: '<path d="m21 12-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8L13 4.4a3.7 3.7 0 0 1 5.2 5.2l-8.3 8.3a1.8 1.8 0 0 1-2.6-2.6l7.8-7.7"/>',
