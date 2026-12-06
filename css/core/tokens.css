@@ -6,7 +6,7 @@
 :root {
   /* ============================================
    * COLOR TOKENS
-   * Based on Open Color with semantic mapping
+   * Fibonacci palette with semantic mapping
    * ============================================ */
 
   /* Primary Colors */
@@ -168,7 +168,7 @@
     transparent
   );
 
-  /* Neutral Colors (Open Color) */
+  /* Neutral Colors (Fibonacci gray scale) */
   --vd-color-white: #ffffff;
   --vd-color-black: #000000;
   --vd-color-gray-50: var(--vd-gray-0);
@@ -331,49 +331,25 @@
   /* 2xl: 1400px */
 }
 
-/* On-fill ink: default indigo rest fails 4.5:1 against white. Light hover
- * (step 7) is dark enough for white except the bright mid-tones below. */
-html[data-primary="black"],
-html[data-primary="crimson"],
-html[data-primary="forest"],
-html[data-primary="cobalt"],
-html[data-primary="deep-purple"] {
+/* On-fill ink: Fibonacci step-5 rest fills use black ink except black primary;
+ * step-7 hover fills are dark enough for white ink except bright yellow-green cusp hues. */
+html[data-primary="black"] {
   --vd-text-on-primary: var(--vd-color-white);
   --vd-text-on-primary-hover: var(--vd-color-white);
 }
 
-html[data-primary="red"],
-html[data-primary="orange"],
-html[data-primary="gold"],
-html[data-primary="yellow"],
-html[data-primary="lime"],
-html[data-primary="green"],
-html[data-primary="teal"],
-html[data-primary="cyan"],
-html[data-primary="blue"] {
-  --vd-text-on-primary-hover: var(--vd-color-black);
-}
-
-/* Fibonacci step-5 fills for jewel hues are brighter than Open Color, using dark rest ink;
- * step-7 hover fills are dark enough for white ink except bright yellow-green cusp hues. */
-html[data-palette="fibonacci"][data-primary="crimson"],
-html[data-palette="fibonacci"][data-primary="forest"],
-html[data-palette="fibonacci"][data-primary="cobalt"],
-html[data-palette="fibonacci"][data-primary="deep-purple"] {
+html[data-primary="crimson"],
+html[data-primary="forest"],
+html[data-primary="cobalt"],
+html[data-primary="deep-purple"] {
   --vd-text-on-primary: var(--vd-color-black);
   --vd-text-on-primary-hover: var(--vd-color-white);
 }
 
-html[data-palette="fibonacci"][data-primary="red"],
-html[data-palette="fibonacci"][data-primary="orange"],
-html[data-palette="fibonacci"][data-primary="green"],
-html[data-palette="fibonacci"][data-primary="teal"],
-html[data-palette="fibonacci"][data-primary="cyan"],
-html[data-palette="fibonacci"][data-primary="blue"] {
-  --vd-text-on-primary-hover: var(--vd-color-white);
-}
-
-html[data-palette="fibonacci"][data-primary="amber"] {
+html[data-primary="amber"],
+html[data-primary="gold"],
+html[data-primary="yellow"],
+html[data-primary="lime"] {
   --vd-text-on-primary-hover: var(--vd-color-black);
 }
 
@@ -425,20 +401,16 @@ html[data-theme="dark"][data-palette="fibonacci"] {
   --vd-glass-highlight-alpha: 0.16;
 }
 
-/* Dark + black/jewel primaries: rest fill (step 4) passes with black; Open Color hover (step 5) needs white, while Fibonacci hover (step 5) passes with black. */
-html[data-theme="dark"][data-primary="black"],
-html[data-theme="dark"][data-primary="crimson"],
-html[data-theme="dark"][data-primary="forest"],
-html[data-theme="dark"][data-primary="cobalt"],
-html[data-theme="dark"][data-primary="deep-purple"] {
+/* Dark + black primary: rest fill (step 4) passes with black; hover (step 5) needs white. */
+html[data-theme="dark"][data-primary="black"] {
   --vd-text-on-primary: var(--vd-color-black);
   --vd-text-on-primary-hover: var(--vd-color-white);
 }
 
-html[data-theme="dark"][data-palette="fibonacci"][data-primary="crimson"],
-html[data-theme="dark"][data-palette="fibonacci"][data-primary="forest"],
-html[data-theme="dark"][data-palette="fibonacci"][data-primary="cobalt"],
-html[data-theme="dark"][data-palette="fibonacci"][data-primary="deep-purple"] {
+html[data-theme="dark"][data-primary="crimson"],
+html[data-theme="dark"][data-primary="forest"],
+html[data-theme="dark"][data-primary="cobalt"],
+html[data-theme="dark"][data-primary="deep-purple"] {
   --vd-text-on-primary: var(--vd-color-black);
   --vd-text-on-primary-hover: var(--vd-color-black);
 }

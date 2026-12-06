@@ -257,7 +257,7 @@ onScopeDispose(cleanup);
               aria-label="Close"
               @click="close"
             >
-              <VdIcon name="x" />
+              <VdIcon name="close" />
             </button>
           </header>
           <div class="vd-modal-body">

@@ -145,4 +145,62 @@ describe("VdButton", () => {
     const busy = mount(VdButton, { props: { loading: true } });
     expect(busy.attributes("aria-busy")).toBe("true");
   });
+
+  it("icon is opt-in; circle composes with it (and works standalone)", () => {
+    const plain = mount(VdButton).classes();
+    expect(plain).not.toContain("vd-btn-icon");
+    expect(plain).not.toContain("vd-btn-circle");
+
+    const iconBtn = mount(VdButton, { props: { icon: true } });
+    expect(iconBtn.classes()).toContain("vd-btn-icon");
+    expect(iconBtn.classes()).not.toContain("vd-btn-circle");
+
+    const circleBtn = mount(VdButton, { props: { icon: true, circle: true } });
+    expect(circleBtn.classes()).toContain("vd-btn-icon");
+    expect(circleBtn.classes()).toContain("vd-btn-circle");
+
+    expect(mount(VdButton, { props: { circle: true } }).classes()).toContain(
+      "vd-btn-circle",
+    );
+  });
+
+  it("neutral variant maps to vd-btn-ghost-subtle (no outline)", () => {
+    const wrapper = mount(VdButton, { props: { variant: "neutral" } });
+    expect(wrapper.classes()).toContain("vd-btn-ghost-subtle");
+    expect(wrapper.classes()).not.toContain("vd-btn-neutral");
+    expect(wrapper.classes()).not.toContain("vd-btn-outline");
+  });
+
+  it("outline + neutral keeps only the neutral vd-btn-outline class", () => {
+    const wrapper = mount(VdButton, {
+      props: { variant: "neutral", outline: true },
+    });
+    expect(wrapper.classes()).toContain("vd-btn-outline");
+    expect(wrapper.classes()).not.toContain("vd-btn-outline-neutral");
+    expect(wrapper.classes()).not.toContain("vd-btn-outline-primary");
+    expect(wrapper.classes()).not.toContain("vd-btn-ghost-subtle");
+  });
+
+  it("active adds is-active; it is absent by default", () => {
+    expect(mount(VdButton).classes()).not.toContain("is-active");
+    expect(mount(VdButton, { props: { active: true } }).classes()).toContain(
+      "is-active",
+    );
+  });
+
+  it("pressed renders aria-pressed; absent by default, false is explicit", () => {
+    expect(mount(VdButton).attributes("aria-pressed")).toBeUndefined();
+    expect(
+      mount(VdButton, { props: { pressed: true } }).attributes("aria-pressed"),
+    ).toBe("true");
+    expect(
+      mount(VdButton, { props: { pressed: false } }).attributes("aria-pressed"),
+    ).toBe("false");
+  });
+
+  it("value is a matching token only — never a rendered attribute", () => {
+    expect(
+      mount(VdButton, { props: { value: "day" } }).attributes("value"),
+    ).toBeUndefined();
+  });
 });

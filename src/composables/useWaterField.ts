@@ -1,10 +1,10 @@
 import { onMounted, onUnmounted, type Ref } from "vue";
 import {
-  createLiquidGradient,
-  type LiquidGradientEngine,
-} from "../effects/createLiquidGradient";
+  createWaterField,
+  type WaterFieldEngine,
+} from "../effects/createWaterField";
 
-export interface UseLiquidGradientOptions {
+export interface UseWaterFieldOptions {
   /**
    * Force reduced-motion behavior. When omitted, follows
    * `prefers-reduced-motion: reduce`.
@@ -15,7 +15,7 @@ export interface UseLiquidGradientOptions {
 interface HostBinding {
   host: HTMLElement;
   canvas: HTMLCanvasElement;
-  engine: LiquidGradientEngine | null;
+  engine: WaterFieldEngine | null;
   active: boolean;
 }
 
@@ -27,34 +27,33 @@ function prefersReducedMotion(): boolean {
 }
 
 function isHostActive(host: HTMLElement): boolean {
-  if (host.classList.contains("vd-liquid-gradient-active")) return true;
-  const attr = host.getAttribute("data-vd-liquid-active");
+  if (host.classList.contains("vd-water-field-active")) return true;
+  const attr = host.getAttribute("data-vd-water-active");
   if (attr === null) return false;
   return attr !== "false";
 }
 
 function ensureCanvas(host: HTMLElement): HTMLCanvasElement {
   let canvas = host.querySelector<HTMLCanvasElement>(
-    "canvas.vd-liquid-gradient-canvas",
+    "canvas.vd-water-field-canvas",
   );
   if (!canvas) {
     canvas = document.createElement("canvas");
-    canvas.className = "vd-liquid-gradient-canvas";
+    canvas.className = "vd-water-field-canvas";
     host.appendChild(canvas);
   }
   return canvas;
 }
 
 /**
- * Scans `.vd-liquid-gradient` hosts under `root` and drives each with a
- * vanilla WebGL liquid-gradient engine. Theme tokens and `--vd-liquid-*`
- * knobs are re-read on `data-theme` / style mutations. Engines start only
- * while the host is active (`.vd-liquid-gradient-active` or
- * `data-vd-liquid-active`). Cleanup on unmount.
+ * Scans `.vd-water-field` hosts under `root` and drives each with a vanilla
+ * WebGL Water Field engine. Theme tokens and `--vd-water-*` knobs re-read on
+ * `data-theme` / style mutations. Engines run only while active
+ * (`.vd-water-field-active` or `data-vd-water-active`).
  */
-export function useLiquidGradient(
+export function useWaterField(
   root: Ref<HTMLElement | null>,
-  options: UseLiquidGradientOptions = {},
+  options: UseWaterFieldOptions = {},
 ): void {
   const bindings: HostBinding[] = [];
   let themeObserver: MutationObserver | null = null;
@@ -121,7 +120,7 @@ export function useLiquidGradient(
     for (const b of bindings) {
       const wasActive = b.active;
       b.engine?.destroy();
-      b.engine = createLiquidGradient(b.canvas, {
+      b.engine = createWaterField(b.canvas, {
         reducedMotion: reducedMotion(),
         styleRoot: b.host,
       });
@@ -149,10 +148,10 @@ export function useLiquidGradient(
     if (!scope) return;
 
     scope
-      .querySelectorAll<HTMLElement>(".vd-liquid-gradient")
+      .querySelectorAll<HTMLElement>(".vd-water-field")
       .forEach((host) => {
         const canvas = ensureCanvas(host);
-        const engine = createLiquidGradient(canvas, {
+        const engine = createWaterField(canvas, {
           reducedMotion: reducedMotion(),
           styleRoot: host,
         });
@@ -185,19 +184,20 @@ export function useLiquidGradient(
     for (const b of bindings) {
       attrObserver.observe(b.host, {
         attributes: true,
-        attributeFilter: ["class", "data-vd-liquid-active", "style"],
+        attributeFilter: ["class", "data-vd-water-active", "style"],
       });
     }
 
     window.addEventListener("resize", onResize, { passive: true });
 
-    motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const onMotionChange = (): void => recreateEngines();
-    motionQuery.addEventListener?.("change", onMotionChange);
-    // Stash for teardown via property to avoid extra closure fields.
-    (
-      motionQuery as MediaQueryList & { __vdOnChange?: () => void }
-    ).__vdOnChange = onMotionChange;
+    if (typeof window.matchMedia === "function") {
+      motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const onMotionChange = (): void => recreateEngines();
+      motionQuery.addEventListener?.("change", onMotionChange);
+      (
+        motionQuery as MediaQueryList & { __vdOnChange?: () => void }
+      ).__vdOnChange = onMotionChange;
+    }
   });
 
   onUnmounted(() => {

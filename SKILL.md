@@ -14,9 +14,8 @@ Import **one** base stylesheet once in the app entry:
 import "@vanduo-oss/vd3/css";
 ```
 
-Use `@vanduo-oss/vd3/css/core` instead when bundled icon fonts are unnecessary.
-It includes component styles; it is not tokens-only. Import resolved token data
-from `@vanduo-oss/vd3/tokens.json` when tooling needs JSON.
+Import resolved token data from `@vanduo-oss/vd3/tokens.json` when tooling needs JSON.
+`vd3` bundles zero third-party icon fonts or color palettes: Fibonacci is the built-in palette (override or add palettes via `paletteOptions` / `setPaletteOptions()`), and built-in chrome icons use minimal Vanduo inline SVGs (plug in custom icon packs via `iconPackOptions` / `setIconPackOptions()` / `setIconPack()`).
 
 Text fonts are not bundled. Built-in `data-font` keys only switch a stack in
 the stylesheet; the host supplies `@font-face` rules, or uses `system`.
@@ -98,18 +97,18 @@ Components are named imports; the plugin does not register them. See the
 
 **Layout primitives:** `VdBox`, `VdCenter`, `VdCover`, `VdFrame`, `VdInline`, `VdStack`, `VdSwitcher`.
 
-**Components A–F:** `VdAccordion`, `VdAlert`, `VdAuthCard`, `VdAvatar`, `VdBadge`, `VdBreadcrumb`, `VdButton`, `VdButtonGroup`, `VdCard`, `VdCheckbox`, `VdCheckboxGroup`, `VdChip`, `VdCodeSnippet`, `VdColorRosette` (with type `ColorRosetteOption`), `VdCollection`, `VdCustomSelect`, `VdDataTable`, `VdDocSearch`, `VdDock`, `VdDockItem`, `VdEmptyState`, `VdExpandTransition`, `VdFab`, `VdFlow`, `VdFooter`, `VdForgotPassword`.
+**Components A–F:** `VdAccordion`, `VdAlert`, `VdAuthCard`, `VdAvatar`, `VdBadge`, `VdBreadcrumb`, `VdButton` (supports `neutral` variant, `circle`, `active`, `pressed`, `value`), `VdButtonGroup` (supports `modelValue` segmented toggle & `toolbar` roving keyboard nav), `VdCard`, `VdCheckbox`, `VdCheckboxGroup`, `VdChip`, `VdCodeSnippet`, `VdColorRosette` (with type `ColorRosetteOption`), `VdCollection`, `VdCustomSelect`, `VdDataTable`, `VdDatepicker` (with type `DateRangeValue`), `VdDocSearch`, `VdDock`, `VdDockItem`, `VdEmptyState`, `VdExpandTransition`, `VdFab`, `VdFlexDeck` (with type `FlexDeckItem`), `VdFlow`, `VdFooter`, `VdForgotPassword`.
 
 **Components G–P:** `VdGlobalSearch`, `VdIcon`, `VdImageBox` (with type `VdImageItem`), `VdInput`, `VdLogin`, `VdMenu`, `VdModal`, `VdNavbar`, `VdOffcanvas`, `VdOtpInput`, `VdPagination`, `VdPreloader`, `VdProgress`.
 
-**Components R–T:** `VdRadioGroup`, `VdRating`, `VdSelect`, `VdSeparator`, `VdSidenav`, `VdSignUp`, `VdSkeleton`, `VdSlider`, `VdSpinner`, `VdSwitch`, `VdTable`, `VdTabs`, `VdThemeCustomizer`, `VdThemeSwitcher`, `VdToast`, `VdToastContainer`, `VdTransition`, `VdTooltip`, `VdTransfer`, `VdTree`, `VdTreeNode`.
+**Components R–T:** `VdRadioGroup`, `VdRating`, `VdSelect`, `VdSeparator`, `VdSidenav`, `VdSignUp`, `VdSkeleton`, `VdSlider`, `VdSpinner`, `VdStepper` (with type `StepperStep`), `VdSwitch`, `VdTable`, `VdTabs`, `VdThemeCustomizer`, `VdThemeSwitcher`, `VdTimepicker`, `VdToast`, `VdToastContainer`, `VdTransition`, `VdTooltip`, `VdTransfer`, `VdTree`, `VdTreeNode`.
 
-**43 composable modules** (module names, not a claim that each exports a same-named function):
+**45 composable modules** (module names, not a claim that each exports a same-named function):
 
-`useAffix.ts`, `useClickOutside.ts`, `useDatepicker.ts`, `useDocSearch.ts`, `useGlobalSearch.ts`, `useDockBrandSpin.ts`, `useDockOrientation.ts`, `useDraggable.ts`, `useDropdown.ts`, `useExpandingCards.ts`, `useFlow.ts`, `useFocusTrap.ts`, `useGlass.ts`, `useGrid.ts`, `useImageBox.ts`, `useKeyboardNav.ts`, `useLazyLoad.ts`, `useLiquidGradient.ts`, `useMorph.ts`, `useMorphBadges.ts`, `useMotion.ts`, `useNavbarGlassScroll.ts`, `useParallax.ts`, `usePopover.ts`, `useRipple.ts`, `useScrollspy.ts`, `useSearch.ts`, `useSidenav.ts`, `useSpotlight.ts`, `useStepper.ts`, `useSuggest.ts`, `useSurface.ts`, `useTableState.ts`, `useTabs.ts`, `useTheme.ts`, `useThemeBridge.ts`, `useThemeFavicon.ts`, `useTimeline.ts`, `useTimepicker.ts`, `useToast.ts`, `useTooltips.ts`, `useValidate.ts`, `useWaypoint.ts`.
+`useAffix.ts`, `useClickOutside.ts`, `useDatepicker.ts`, `useDocSearch.ts`, `useGlobalSearch.ts`, `useDockBrandSpin.ts`, `useDockOrientation.ts`, `useDraggable.ts`, `useDropdown.ts`, `useFlexDeck.ts`, `useFlow.ts`, `useFocusTrap.ts`, `useGlass.ts`, `useGrid.ts`, `useIconPack.ts`, `useImageBox.ts`, `useKeyboardNav.ts`, `useLazyLoad.ts`, `useMorph.ts`, `useMorphBadges.ts`, `useMotion.ts`, `useNavbarGlassScroll.ts`, `useParallax.ts`, `usePopover.ts`, `useRipple.ts`, `useScrollspy.ts`, `useSearch.ts`, `useSidenav.ts`, `useSlider.ts`, `useSpotlight.ts`, `useStepper.ts`, `useSuggest.ts`, `useSurface.ts`, `useTableState.ts`, `useTabs.ts`, `useTheme.ts`, `useThemeBridge.ts`, `useThemeFavicon.ts`, `useTimeline.ts`, `useTimepicker.ts`, `useToast.ts`, `useTooltips.ts`, `useValidate.ts`, `useWaterField.ts`, `useWaypoint.ts`.
 
-**Theme functions:** `useThemePreference()`, `useThemeBridge()`, `useThemeFavicon()`, `setThemeDefaults`,
-`getThemeDefaults`, `setDefaultPrimaryMode`, `getDefaultPrimaryMode`, `setFontOptions`, `getFontOptions`, `setStoragePrefix`,
+**Theme & Icon functions:** `useThemePreference()`, `useThemeBridge()`, `useThemeFavicon()`, `useIconPack()`, `setThemeDefaults`,
+`getThemeDefaults`, `setDefaultPrimaryMode`, `getDefaultPrimaryMode`, `setPaletteOptions`, `getPaletteOptions`, `setFontOptions`, `getFontOptions`, `setIconPackOptions`, `getIconPackOptions`, `setDefaultIconPack`, `getDefaultIconPack`, `setIconPack`, `resetIconPack`, `resolveIcon`, `setStoragePrefix`,
 `getStoragePrefix`, `loadPreference`, `applyPreference`, `persistPreference`.
 The module named useTheme does not export a same-named callable.
 

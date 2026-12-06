@@ -622,59 +622,59 @@
 }
 
 .vd-dock-tint-crimson {
-  --vd-dock-tint: var(--vd-oc-crimson-6);
+  --vd-dock-tint: var(--vd-crimson-6);
 }
 
 .vd-dock-tint-red {
-  --vd-dock-tint: var(--vd-oc-red-6);
+  --vd-dock-tint: var(--vd-red-6);
 }
 
 .vd-dock-tint-vermilion {
-  --vd-dock-tint: var(--vd-oc-vermilion-6);
+  --vd-dock-tint: var(--vd-vermilion-6);
 }
 
 .vd-dock-tint-orange {
-  --vd-dock-tint: var(--vd-oc-orange-6);
+  --vd-dock-tint: var(--vd-orange-6);
 }
 
 .vd-dock-tint-gold {
-  --vd-dock-tint: var(--vd-oc-gold-6);
+  --vd-dock-tint: var(--vd-gold-6);
 }
 
 .vd-dock-tint-yellow {
-  --vd-dock-tint: var(--vd-oc-yellow-6);
+  --vd-dock-tint: var(--vd-yellow-6);
 }
 
 .vd-dock-tint-green {
-  --vd-dock-tint: var(--vd-oc-green-6);
+  --vd-dock-tint: var(--vd-green-6);
 }
 
 .vd-dock-tint-forest {
-  --vd-dock-tint: var(--vd-oc-forest-6);
+  --vd-dock-tint: var(--vd-forest-6);
 }
 
 .vd-dock-tint-teal {
-  --vd-dock-tint: var(--vd-oc-teal-6);
+  --vd-dock-tint: var(--vd-teal-6);
 }
 
 .vd-dock-tint-blue {
-  --vd-dock-tint: var(--vd-oc-blue-6);
+  --vd-dock-tint: var(--vd-blue-6);
 }
 
 .vd-dock-tint-cobalt {
-  --vd-dock-tint: var(--vd-oc-cobalt-6);
+  --vd-dock-tint: var(--vd-cobalt-6);
 }
 
 .vd-dock-tint-violet {
-  --vd-dock-tint: var(--vd-oc-violet-6);
+  --vd-dock-tint: var(--vd-violet-6);
 }
 
 .vd-dock-tint-deep-purple {
-  --vd-dock-tint: var(--vd-oc-deep-purple-6);
+  --vd-dock-tint: var(--vd-deep-purple-6);
 }
 
 .vd-dock-tint-pink {
-  --vd-dock-tint: var(--vd-oc-pink-6);
+  --vd-dock-tint: var(--vd-pink-6);
 }
 
 .vd-dock.vd-dock-dark[class*="vd-dock-tint-"] {
@@ -769,6 +769,6 @@ html[data-motion="reduce"]
 
 /* Accent mode colors the mark and active glyph, keeping labels neutral. */
 .vd-dock.vd-dock-tint-accent[class*="vd-dock-tint-"] .vd-dock-brand,
-.vd-dock.vd-dock-tint-accent[class*="vd-dock-tint-"] .vd-dock-item.is-active > i {
+.vd-dock.vd-dock-tint-accent[class*="vd-dock-tint-"] .vd-dock-item.is-active > :is(i, .vd-icon) {
   color: var(--vd-dock-tint);
 }

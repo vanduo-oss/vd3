@@ -1,12 +1,7 @@
 /**
- * Vanduo Framework - Navbar
- * Navigation bar component with responsive mobile menu
- *
- * Glass float / specular rim technique inspired by / adapted from
- * MIT-licensed CodePen “Apple Liquid Glass UI (2025)” by Avaz Bokiev
- * (samarkandiy): https://codepen.io/samarkandiy/pen/MYwQwZZ
- * (layered translucent wash + inset specular highlight + soft elevation;
- * Seemore fib tokens; no backdrop-filter animation).
+ * Vanduo Framework - Navbar (Seemore Glass Navbar)
+ * Navigation bar component with responsive mobile menu and golden-angle
+ * Seemore Glass frosted floating capsule support.
  */
 
 :root {
@@ -28,10 +23,13 @@
   --vd-navbar-nav-gap: 1.3125rem;     /* 21px - fib */
   --vd-navbar-actions-gap: 2.125rem;  /* 34px - fib */
 
-  /* Floating inset bar (opt-in .vd-navbar-float) — responsive fib inset */
+  /* Floating inset bar (opt-in .vd-navbar-float) — responsive fib inset & radius */
   --vd-navbar-float-inset: var(--vd-space-fib-8); /* 12px — mobile */
-  --vd-navbar-float-radius: 2.125rem; /* 34px fib — capsule */
-  /* Specular rim alpha — CodePen liquid-glass cue (light chrome default) */
+  --vd-navbar-float-radius: min(
+    2.125rem,
+    calc(var(--vd-radius-scale, 0.5) * 4.25rem)
+  );
+  /* Specular rim alpha — Seemore Glass chrome highlight */
   --vd-navbar-glass-specular: 0.58;
   --vd-navbar-glass-elevation:
     0 6px 6px rgba(0, 0, 0, 0.12),
@@ -86,7 +84,7 @@
   min-height: var(--vd-navbar-height);
 }
 
-/* Navbar Variant - Glass (Seemore + CodePen liquid-glass layering cues) */
+/* Navbar Variant - Seemore Glass */
 .vd-navbar-glass {
   position: relative;
   isolation: isolate;
@@ -114,10 +112,13 @@
   pointer-events: none;
   z-index: 0;
   border-radius: inherit;
+  /* Golden-angle Seemore Glass specular sheen (matches css/effects/glass.css) */
   background: linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, calc(var(--vd-navbar-glass-specular) * 0.45)) 0%,
-    rgba(255, 255, 255, 0) 42%
+    var(--vd-golden-angle, 137.508deg),
+    rgba(255, 255, 255, calc(var(--vd-navbar-glass-specular) * 0.48)) 0%,
+    rgba(255, 255, 255, calc(var(--vd-navbar-glass-specular) * 0.18))
+      var(--vd-phi-percent-minor, 38.2%),
+    rgba(255, 255, 255, 0) var(--vd-phi-percent-major, 61.8%)
   );
 }
 

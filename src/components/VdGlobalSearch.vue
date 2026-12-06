@@ -8,6 +8,7 @@ import {
   useId,
   watch,
 } from "vue";
+import VdIcon from "./VdIcon.vue";
 import {
   useGlobalSearch,
   type GlobalSearchAdapter,
@@ -244,10 +245,7 @@ defineExpose({ open: openAndFocus, close, runNow });
       data-vd-search-ready="true"
     >
       <div class="vd-global-search-header">
-        <i
-          class="vd-global-search-icon ph ph-magnifying-glass"
-          aria-hidden="true"
-        ></i>
+        <VdIcon name="search" class="vd-global-search-icon" />
         <input
           ref="inputRef"
           v-model="query"
@@ -283,7 +281,7 @@ defineExpose({ open: openAndFocus, close, runNow });
               @mousemove="activeIndex = indexOf(result)"
             >
               <div class="vd-global-search-result-icon">
-                <i :class="`ph-bold ph-${result.icon}`" aria-hidden="true"></i>
+                <VdIcon :name="result.icon" bold size="sm" />
               </div>
               <div class="vd-global-search-result-content">
                 <div
@@ -299,20 +297,20 @@ defineExpose({ open: openAndFocus, close, runNow });
         </ul>
         <div v-else-if="hasQuery && searching" class="vd-global-search-hint">
           <div class="vd-global-search-hint-icon">
-            <i class="ph-bold ph-magnifying-glass" aria-hidden="true"></i>
+            <VdIcon name="search" bold />
           </div>
           <div class="vd-global-search-hint-text">{{ searchingText }}</div>
         </div>
         <div v-else-if="hasQuery" class="vd-global-search-empty">
           <div class="vd-global-search-empty-icon">
-            <i class="ph-bold ph-magnifying-glass" aria-hidden="true"></i>
+            <VdIcon name="search" bold />
           </div>
           <div class="vd-global-search-empty-title">{{ emptyTitle }}</div>
           <div class="vd-global-search-empty-text">{{ emptyText }}</div>
         </div>
         <div v-else class="vd-global-search-hint">
           <div class="vd-global-search-hint-icon">
-            <i class="ph-bold ph-magnifying-glass" aria-hidden="true"></i>
+            <VdIcon name="search" bold />
           </div>
           <div class="vd-global-search-hint-text">{{ hintText }}</div>
         </div>

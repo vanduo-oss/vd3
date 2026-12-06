@@ -55,7 +55,7 @@ describe("VdCodeSnippet", () => {
     expect(button.attributes("type")).toBe("button");
     expect(button.attributes("aria-label")).toBe("Copy code");
     expect(button.text()).toContain("Copy");
-    expect(button.find("i.ph-copy").exists()).toBe(true);
+    expect(button.find("svg.vd-icon").exists()).toBe(true);
   });
 
   it("places the simple-mode copy button in the header, not after the pre", () => {
@@ -86,14 +86,14 @@ describe("VdCodeSnippet", () => {
     expect(writeText).toHaveBeenCalledWith("copy me");
     expect(button.attributes("aria-label")).toBe("Copied");
     expect(button.text()).toContain("Copied");
-    expect(button.find("i.ph-check").exists()).toBe(true);
+    expect(button.find("svg.vd-icon").exists()).toBe(true);
 
     vi.advanceTimersByTime(1500);
     await nextTick();
 
     expect(button.attributes("aria-label")).toBe("Copy code");
     expect(button.text()).toContain("Copy");
-    expect(button.find("i.ph-copy").exists()).toBe(true);
+    expect(button.find("svg.vd-icon").exists()).toBe(true);
   });
 
   it("stays in the Copy state when the clipboard API is unavailable", async () => {

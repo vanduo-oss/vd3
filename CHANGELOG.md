@@ -3,6 +3,29 @@
 All notable changes to `@vanduo-oss/vd3` are documented here. This file
 tracks the package only — never docs-site content.
 
+## 2.0.0 — 2026-12-05
+
+### Breaking Changes
+
+- **Zero third-party licenses**: Removed `THIRD-PARTY-LICENSES` and all third-party licensed code and assets from `@vanduo-oss/vd3`.
+- **Fibonacci-only built-in color system**: Removed Open Color (`tokens/primitive/color.tokens.json`, `--vd-oc-*` tokens, `[data-palette="open-color"]`). **Fibonacci** is now the sole built-in palette and default (`DEFAULTS.PALETTE = "fibonacci"`). External palettes plug in via `paletteOptions` / `setPaletteOptions()` and `[data-palette="..."]` CSS overrides.
+- **Zero bundled icon fonts**: Removed vendored Phosphor font files (`icons/phosphor/**`, `css/icons/icons.css`) and the redundant `@vanduo-oss/vd3/css/core` export (`dist/vd3-core.*`). `VdIcon` and all internal component chrome now render minimal first-party Vanduo inline SVGs by default, with live switching via `iconPackOptions` / `setIconPackOptions()` / `setIconPack()`.
+- **Clean-room rewrites & Vanduo-native renames**:
+  - `expanding-cards.css` / `useExpandingCards` → **Flex Deck** (`flex-deck.css`, `useFlexDeck`, `<VdFlexDeck>`, `.vd-flex-deck*`) with Fibonacci golden-track defaults and global `--vd-radius-scale` adherence.
+  - `liquid-gradient.css` / `createLiquidGradient` / `useLiquidGradient` → **Water Field** (`water-field.css`, `createWaterField`, `useWaterField`, `.vd-water-field*`) with an original golden-angle harmonic domain-warped WebGL shader and GPU-native concentric ripple ring buffer.
+  - `.vd-navbar-glass` → **Seemore Glass Navbar** unified on Vanduo's `137.508deg` golden-angle specular sheen and `--vd-radius-scale` capsule geometry.
+
+### Added
+
+- **Pluggable Palette & Icon Pack APIs**: `setPaletteOptions`, `getPaletteOptions`, `useIconPack`, `setIconPackOptions`, `getIconPackOptions`, `setDefaultIconPack`, `getDefaultIconPack`, `setIconPack`, `resetIconPack`, `resolveIcon`, `BUILTIN_ICON_PACK`, plus `VdThemeCustomizer` `:palettes` / `:iconPacks` / `@select:iconPack` support.
+- **`<VdFlexDeck>` component**: First-class Vue 3 Flex Deck component with `v-model`, `#item`/`#icon` slots, and full keyboard navigation.
+- **`<VdStepper>`, `<VdDatepicker>`, `<VdTimepicker>`, and `useSlider`**: New first-class Vue 3 components (with `StepperStep` and `DateRangeValue` types) plus `useSlider` CSS progress sync composable.
+- **Core Component Polishing**:
+  - **Stepper**: Directional `circle -> rail -> circle` GPU-composited (`scaleX` / `scaleY`) progression, automatic checkmark/number swapping in `useStepper`, unified `--vd-color-primary` steps (with `.vd-stepper-success` opt-in), and centered vertical rails.
+  - **Datepicker & Timepicker**: Nuxt-inspired `« [ ‹ ] Month Year [ › ] »` header with keyboard-focusable title drill-up, inline calendar mode, date-range selection, `Today`/`Clear` & `Now`/`Clear` footers, and dual-mode (`columns` + `list`) Timepicker with trailing input icons.
+  - **Slider & Switch**: Live `--vd-slider-progress` track fill, `:focus-visible` thumb halo, ticks/marks, floating tooltip, dual-thumb range mode (`v-model="[min, max]"`), and rebalanced golden-ratio Switch pills (`34×20`, `44×26`, `55×34`) preserving checked contrast when disabled.
+  - **Button, Button Group & Flow**: True `1:1` `.vd-btn-icon` + `.vd-btn-circle`, neutral `.vd-btn-outline`, solid `.vd-btn-group` segment dividers, segmented `v-model` & `toolbar` roving keyboard nav on `VdButtonGroup`, frosted high-contrast `VdFlow` controls, `>=24×24px` indicator targets, WCAG Pause/Play autoplay toggle, and full `VdFlow` prop parity.
+
 ## 1.9.5 — 2026-11-30
 
 ### Added

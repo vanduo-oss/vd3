@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, useId } from "vue";
+import VdIcon from "./VdIcon.vue";
 import {
   useDocSearch,
   type DocSearchDoc,
@@ -114,10 +115,7 @@ const onResultClick = (index: number): void => {
 <template>
   <div ref="containerRef" class="vd-doc-search">
     <div class="vd-doc-search-input-wrapper">
-      <i
-        class="vd-doc-search-icon ph ph-magnifying-glass"
-        aria-hidden="true"
-      ></i>
+      <VdIcon name="search" class="vd-doc-search-icon" />
       <input
         ref="inputRef"
         v-model="query"
@@ -164,7 +162,7 @@ const onResultClick = (index: number): void => {
             @mousemove="activeIndex = index"
           >
             <div class="vd-doc-search-result-icon">
-              <i class="ph" :class="result.icon" aria-hidden="true"></i>
+              <VdIcon :name="result.icon" size="sm" />
             </div>
             <div class="vd-doc-search-result-content">
               <!-- titleHtml/excerptHtml are HTML-escaped by useDocSearch;
@@ -186,7 +184,7 @@ const onResultClick = (index: number): void => {
 
         <div v-else class="vd-doc-search-empty">
           <div class="vd-doc-search-empty-icon">
-            <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+            <VdIcon name="search" size="lg" />
           </div>
           <div class="vd-doc-search-empty-title">{{ emptyTitle }}</div>
           <div class="vd-doc-search-empty-text">{{ emptyText }}</div>

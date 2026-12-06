@@ -96,7 +96,7 @@ const iconName = (): string => {
     case "warning":
       return "warning";
     case "danger":
-      return "x-circle";
+      return "error";
     default:
       return "info";
   }
@@ -130,7 +130,7 @@ const iconName = (): string => {
       :disabled="dismissing"
       @click="onDismiss"
     >
-      <VdIcon name="x" />
+      <VdIcon name="close" />
     </button>
   </div>
 </template>

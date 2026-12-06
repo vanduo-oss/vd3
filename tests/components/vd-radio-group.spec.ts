@@ -88,15 +88,14 @@ describe("VdRadioGroup", () => {
     }
   });
 
-  it("renders a Phosphor icon inside the label when option.icon is set", () => {
+  it("renders an icon inside the label when option.icon is set", () => {
     const wrapper = factory({
       options: [{ value: "s", label: "Starred", icon: "star" }],
       modelValue: "s",
     });
-    const icon = wrapper.find("label i.vd-form-radio-icon");
+    const icon = wrapper.find("label svg.vd-form-radio-icon");
     expect(icon.exists()).toBe(true);
-    expect(icon.classes()).toContain("ph");
-    expect(icon.classes()).toContain("ph-star");
+    expect(icon.classes()).toContain("vd-icon");
     expect(icon.attributes("aria-hidden")).toBe("true");
   });
 });

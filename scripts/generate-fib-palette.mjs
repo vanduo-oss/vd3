@@ -57,9 +57,9 @@ const FAMILIES = {
   stone: { hue: 70, chroma: 0.008, neutral: true },
   taupe: { hue: 22, chroma: 0.01, neutral: true },
   sand: { hue: 82, chroma: 0.011, neutral: true },
-  // brand (golden-angle placed)
+  // brand (golden-angle placed: k=0 water cyan, k=5 F5 seafoam-teal complement)
   primary: { hue: goldenHue(0), chroma: 0.16 * PHI },
-  secondary: { hue: goldenHue(1), chroma: 0.16 * PHI },
+  secondary: { hue: goldenHue(5), chroma: 0.14 * PHI },
   // status (conventional, recognizable hues)
   danger: { hue: 20, chroma: 0.16 * PHI },
   error: { hue: 20, chroma: 0.16 * PHI },

@@ -140,7 +140,7 @@ defineExpose({
         :disabled="sourceSelected.size === 0"
         @click="moveRight"
       >
-        <VdIcon name="caret-right" filled />
+        <VdIcon name="chevron-right" filled />
       </button>
       <button
         type="button"
@@ -149,7 +149,7 @@ defineExpose({
         :disabled="targetSelected.size === 0"
         @click="moveLeft"
       >
-        <VdIcon name="caret-left" filled />
+        <VdIcon name="chevron-left" filled />
       </button>
     </div>
 

@@ -1,13 +1,38 @@
 /**
  * Vanduo Framework - Slider (range input)
  * Added in 1.7.0 to back @vanduo-oss/vue's VdSlider.
+ *
+ * The colored active-track fill is driven by `--vd-slider-progress`
+ * (0-100%) which VdSlider binds inline, so the fill also shows on SSR /
+ * first paint. Dual-thumb range mode instead drives
+ * `--vd-slider-start` / `--vd-slider-end` on `.vd-slider-range`.
+ *
+ * WebKit and Firefox pseudo-element rules are always kept in separate
+ * blocks: a comma-joined list containing both makes browsers discard the
+ * entire rule when they hit the unknown vendor pseudo-element.
  */
 
 :root {
-  --vd-slider-track-height: 0.375rem;  /* 6px */
-  --vd-slider-track-bg: var(--vd-bg-tertiary, #e9ecef);
-  --vd-slider-thumb-size: 1.125rem;    /* 18px */
-  --vd-slider-thumb-bg: var(--vd-color-primary);
+  --vd-slider-track-height: 0.375rem; /* 6px */
+  --vd-slider-track-height-sm: 0.25rem; /* 4px */
+  --vd-slider-track-height-lg: 0.5rem; /* 8px */
+  --vd-slider-thumb-size: 1.25rem; /* 20px */
+  --vd-slider-thumb-size-sm: 1rem; /* 16px */
+  --vd-slider-thumb-size-lg: 1.5rem; /* 24px */
+  --vd-slider-track-bg: var(--vd-color-gray-300, #dee2e6);
+  --vd-slider-fill-bg: var(--vd-color-primary);
+  --vd-slider-thumb-bg: var(--vd-slider-fill-bg);
+}
+
+/* Dark Theme Slider Overrides - keep the unfilled track >= 3:1 against the page. */
+[data-theme="dark"] {
+  --vd-slider-track-bg: var(--vd-color-gray-600, #495057);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --vd-slider-track-bg: var(--vd-color-gray-600, #495057);
+  }
 }
 
 .vd-slider-field {
@@ -32,15 +57,30 @@
   color: var(--vd-text-secondary);
 }
 
+/* Control wrapper: hosts the input plus the floating value tooltip. */
+.vd-slider-control {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
 .vd-slider {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: var(--vd-slider-track-height);
-  border-radius: calc(var(--vd-slider-track-height) / 2);
-  background-color: var(--vd-slider-track-bg);
+  height: 2.25rem; /* generous pointer hit zone, not just the 6px track */
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
   cursor: pointer;
-  outline-offset: 4px;
+  --vd-slider-dir: to right;
+}
+
+.vd-slider:dir(rtl) {
+  --vd-slider-dir: to left;
 }
 
 .vd-slider:disabled {
@@ -49,7 +89,18 @@
 }
 
 .vd-slider:focus-visible {
-  outline: 2px solid var(--vd-color-primary);
+  outline: none;
+}
+
+/* WebKit / Blink track - the gradient paints the active fill up to --vd-slider-progress. */
+.vd-slider::-webkit-slider-runnable-track {
+  height: var(--vd-slider-track-height);
+  border-radius: 9999px;
+  background: linear-gradient(
+    var(--vd-slider-dir),
+    var(--vd-slider-fill-bg) var(--vd-slider-progress, 0%),
+    var(--vd-slider-track-bg) var(--vd-slider-progress, 0%)
+  );
 }
 
 /* WebKit / Blink thumb */
@@ -58,18 +109,42 @@
   appearance: none;
   width: var(--vd-slider-thumb-size);
   height: var(--vd-slider-thumb-size);
+  margin-top: calc((var(--vd-slider-track-height) - var(--vd-slider-thumb-size)) / 2);
   border: 2px solid var(--vd-color-white);
   border-radius: 50%;
   background-color: var(--vd-slider-thumb-bg);
   box-shadow: var(--vd-shadow-sm);
-  transition: transform var(--vd-duration-89) var(--vd-ease-out);
+  transition:
+    transform var(--vd-duration-89) var(--vd-ease-out),
+    box-shadow var(--vd-duration-144) var(--vd-ease-out);
 }
 
 .vd-slider::-webkit-slider-thumb:active {
   transform: scale(1.15);
 }
 
-/* Firefox thumb + track */
+/* Visible focus halo (WCAG 1.4.11 - 3:1 against adjacent colors). */
+.vd-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 2px var(--vd-bg-primary, #fff),
+    0 0 0 4px var(--vd-slider-fill-bg),
+    0 0 0 7px color-mix(in oklab, var(--vd-slider-fill-bg) 22%, transparent);
+}
+
+/* Firefox track - -moz-range-progress paints the fill natively. */
+.vd-slider::-moz-range-track {
+  height: var(--vd-slider-track-height);
+  border-radius: 9999px;
+  background-color: var(--vd-slider-track-bg);
+}
+
+.vd-slider::-moz-range-progress {
+  height: var(--vd-slider-track-height);
+  border-radius: 9999px;
+  background-color: var(--vd-slider-fill-bg);
+}
+
+/* Firefox thumb */
 .vd-slider::-moz-range-thumb {
   width: var(--vd-slider-thumb-size);
   height: var(--vd-slider-thumb-size);
@@ -77,16 +152,190 @@
   border-radius: 50%;
   background-color: var(--vd-slider-thumb-bg);
   box-shadow: var(--vd-shadow-sm);
+  transition:
+    transform var(--vd-duration-89) var(--vd-ease-out),
+    box-shadow var(--vd-duration-144) var(--vd-ease-out);
 }
 
-.vd-slider::-moz-range-track {
-  height: var(--vd-slider-track-height);
-  border-radius: calc(var(--vd-slider-track-height) / 2);
+.vd-slider::-moz-range-thumb:active {
+  transform: scale(1.15);
+}
+
+.vd-slider:focus-visible::-moz-range-thumb {
+  box-shadow:
+    0 0 0 2px var(--vd-bg-primary, #fff),
+    0 0 0 4px var(--vd-slider-fill-bg),
+    0 0 0 7px color-mix(in oklab, var(--vd-slider-fill-bg) 22%, transparent);
+}
+
+/* Slider Sizes - reassign the tokens on the input (or the whole field) so
+   track, thumb, ticks and tooltip geometry all recompute together. */
+.vd-slider-sm,
+.vd-slider-field-sm {
+  --vd-slider-track-height: var(--vd-slider-track-height-sm);
+  --vd-slider-thumb-size: var(--vd-slider-thumb-size-sm);
+}
+
+.vd-slider-lg,
+.vd-slider-field-lg {
+  --vd-slider-track-height: var(--vd-slider-track-height-lg);
+  --vd-slider-thumb-size: var(--vd-slider-thumb-size-lg);
+}
+
+/* Slider Status Colors */
+.vd-slider-primary {
+  --vd-slider-fill-bg: var(--vd-color-primary);
+}
+
+.vd-slider-secondary {
+  --vd-slider-fill-bg: var(--vd-color-secondary);
+}
+
+.vd-slider-success {
+  --vd-slider-fill-bg: var(--vd-color-success);
+}
+
+.vd-slider-warning {
+  --vd-slider-fill-bg: var(--vd-color-warning);
+}
+
+.vd-slider-danger,
+.vd-slider-error {
+  --vd-slider-fill-bg: var(--vd-color-danger);
+}
+
+.vd-slider-info {
+  --vd-slider-fill-bg: var(--vd-color-info);
+}
+
+/* Floating Value Tooltip */
+.vd-slider-tooltip {
+  position: absolute;
+  bottom: calc(100% + 0.25rem);
+  left: var(--vd-slider-progress, 0%);
+  transform: translateX(-50%);
+  padding: 0.1875rem 0.5rem;
+  border-radius: var(--vd-radius-fib-5, 0.3125rem);
+  background: var(--vd-color-gray-900, #1a1d20);
+  color: var(--vd-color-white, #fff);
+  font-size: var(--vd-font-size-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--vd-duration-144) var(--vd-ease-out);
+}
+
+.vd-slider-control:hover .vd-slider-tooltip,
+.vd-slider-control:focus-within .vd-slider-tooltip,
+.vd-slider-tooltip.is-visible {
+  opacity: 1;
+}
+
+/* Ticks / Marks */
+.vd-slider-ticks {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  padding-inline: calc(var(--vd-slider-thumb-size) / 2);
+  margin-top: -0.125rem;
+}
+
+.vd-slider-tick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  pointer-events: none;
+}
+
+.vd-slider-tick::before {
+  content: "";
+  width: 0.25rem;
+  height: 0.25rem;
+  border-radius: 9999px;
   background-color: var(--vd-slider-track-bg);
+  transition: background-color var(--vd-duration-89) var(--vd-ease-out);
+}
+
+.vd-slider-tick.is-active::before {
+  background-color: var(--vd-slider-fill-bg);
+}
+
+.vd-slider-tick-label {
+  font-size: var(--vd-font-size-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--vd-text-secondary);
+}
+
+/* Dual-Thumb Range Slider */
+.vd-slider-range {
+  position: relative;
+  width: 100%;
+  height: 2.25rem;
+  display: flex;
+  align-items: center;
+  --vd-slider-dir: to right;
+}
+
+.vd-slider-range:dir(rtl) {
+  --vd-slider-dir: to left;
+}
+
+.vd-slider-range-track {
+  position: absolute;
+  inset-inline: 0;
+  height: var(--vd-slider-track-height);
+  border-radius: 9999px;
+  background: linear-gradient(
+    var(--vd-slider-dir, to right),
+    var(--vd-slider-track-bg) var(--vd-slider-start, 0%),
+    var(--vd-slider-fill-bg) var(--vd-slider-start, 0%),
+    var(--vd-slider-fill-bg) var(--vd-slider-end, 100%),
+    var(--vd-slider-track-bg) var(--vd-slider-end, 100%)
+  );
+  pointer-events: none;
+}
+
+/* Both thumbs are stacked over the shared track; only the thumbs are hit targets. */
+.vd-slider-range-input {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 100%;
+  pointer-events: none;
+}
+
+.vd-slider-range-input::-webkit-slider-runnable-track {
+  background: transparent;
+}
+
+.vd-slider-range-input::-moz-range-track {
+  background: transparent;
+}
+
+.vd-slider-range-input::-moz-range-progress {
+  background: transparent;
+}
+
+.vd-slider-range-input::-webkit-slider-thumb {
+  pointer-events: auto;
+}
+
+.vd-slider-range-input::-moz-range-thumb {
+  pointer-events: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .vd-slider::-webkit-slider-thumb {
+    transition: none;
+  }
+
+  .vd-slider::-moz-range-thumb {
+    transition: none;
+  }
+
+  .vd-slider-tooltip {
     transition: none;
   }
 }

@@ -14,7 +14,6 @@ const read = (rel: string) =>
   JSON.parse(readFileSync(resolve(tokensDir, rel), "utf8"));
 
 const DTCG_FILES = [
-  "primitive/color.tokens.json",
   "primitive/color.fib.tokens.json",
   "primitive/scale.tokens.json",
   "semantic/color.tokens.json",
@@ -94,10 +93,10 @@ describe("DTCG token sources", () => {
     ]) {
       expect(o, `options.json missing "${key}"`).toHaveProperty(key);
     }
-    expect(Array.isArray(o.palettes) && o.palettes.length >= 2).toBe(true);
+    expect(Array.isArray(o.palettes) && o.palettes.length === 1).toBe(true);
     const paletteKeys = o.palettes.map((p: { key: string }) => p.key);
     expect(paletteKeys).toContain("fibonacci");
-    expect(paletteKeys).toContain("open-color");
+    expect(paletteKeys).not.toContain("open-color");
     for (const p of o.palettes) {
       expect(
         Boolean(p.key && p.name && p.description),

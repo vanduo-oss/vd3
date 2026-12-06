@@ -148,8 +148,7 @@
     border-color var(--vd-duration-144) ease;
 }
 
-.vd-transfer-btn .ph,
-.vd-transfer-btn .ph-fill {
+.vd-transfer-btn .vd-icon {
   line-height: 1;
   font-size: 1.375rem; /* thicker caret presence in the 34px hit target */
 }

@@ -1,7 +1,7 @@
 // @vanduo-oss/vd3 — Vanduo UI for Vue 3. Tree-shakeable named exports.
 // Standalone: no IIFE runtime, no `loadVanduoRuntime`.
 
-export const VD3_VERSION = "1.9.5";
+export const VD3_VERSION = "2.0.0";
 
 // ── Plugin ───────────────────────────────────────────────────
 export { VanduoVue } from "./plugin";
@@ -25,6 +25,8 @@ export type { ColorRosetteOption } from "./components/VdColorRosette.vue";
 export { default as VdCollection } from "./components/VdCollection.vue";
 export { default as VdCustomSelect } from "./components/VdCustomSelect.vue";
 export { default as VdDataTable } from "./components/VdDataTable.vue";
+export { default as VdDatepicker } from "./components/VdDatepicker.vue";
+export type { DateRangeValue } from "./components/VdDatepicker.vue";
 export { default as VdDocSearch } from "./components/VdDocSearch.vue";
 export { default as VdGlobalSearch } from "./components/VdGlobalSearch.vue";
 export { default as VdDock } from "./components/VdDock.vue";
@@ -32,6 +34,8 @@ export { default as VdDockItem } from "./components/VdDockItem.vue";
 export { default as VdEmptyState } from "./components/VdEmptyState.vue";
 export { default as VdExpandTransition } from "./components/VdExpandTransition.vue";
 export { default as VdFab } from "./components/VdFab.vue";
+export { default as VdFlexDeck } from "./components/VdFlexDeck.vue";
+export type { FlexDeckItem } from "./components/VdFlexDeck.vue";
 export { default as VdFlow } from "./components/VdFlow.vue";
 export { default as VdFooter } from "./components/VdFooter.vue";
 export { default as VdForgotPassword } from "./components/VdForgotPassword.vue";
@@ -57,11 +61,14 @@ export { default as VdSignUp } from "./components/VdSignUp.vue";
 export { default as VdSkeleton } from "./components/VdSkeleton.vue";
 export { default as VdSlider } from "./components/VdSlider.vue";
 export { default as VdSpinner } from "./components/VdSpinner.vue";
+export { default as VdStepper } from "./components/VdStepper.vue";
+export type { StepperStep } from "./components/VdStepper.vue";
 export { default as VdSwitch } from "./components/VdSwitch.vue";
 export { default as VdTable } from "./components/VdTable.vue";
 export { default as VdTabs } from "./components/VdTabs.vue";
 export { default as VdThemeCustomizer } from "./components/VdThemeCustomizer.vue";
 export { default as VdThemeSwitcher } from "./components/VdThemeSwitcher.vue";
+export { default as VdTimepicker } from "./components/VdTimepicker.vue";
 export { default as VdToast } from "./components/VdToast.vue";
 export { default as VdToastContainer } from "./components/VdToastContainer.vue";
 export { default as VdTooltip } from "./components/VdTooltip.vue";
@@ -90,15 +97,16 @@ export * from "./composables/useDockOrientation";
 export * from "./composables/useDockBrandSpin";
 export * from "./composables/useDraggable";
 export * from "./composables/useDropdown";
-export * from "./composables/useExpandingCards";
+export * from "./composables/useFlexDeck";
 export * from "./composables/useFlow";
 export * from "./composables/useFocusTrap";
 export * from "./composables/useGlass";
 export * from "./composables/useGrid";
+export * from "./composables/useIconPack";
 export * from "./composables/useImageBox";
 export * from "./composables/useKeyboardNav";
 export * from "./composables/useLazyLoad";
-export * from "./composables/useLiquidGradient";
+export * from "./composables/useWaterField";
 export * from "./composables/useMorph";
 export * from "./composables/useMorphBadges";
 export * from "./composables/useMotion";
@@ -109,6 +117,7 @@ export * from "./composables/useRipple";
 export * from "./composables/useScrollspy";
 export * from "./composables/useSearch";
 export * from "./composables/useSidenav";
+export * from "./composables/useSlider";
 export * from "./composables/useSpotlight";
 export * from "./composables/useStepper";
 export * from "./composables/useSuggest";
@@ -126,12 +135,23 @@ export * from "./composables/useValidate";
 export * from "./composables/useWaypoint";
 
 // ── Effects (factories) ──────────────────────────────────────
-export { createLiquidGradient } from "./effects/createLiquidGradient";
+export {
+  BUILTIN_ICON_PACK,
+  getDefaultIconPack,
+  getIconPackOptions,
+  resetIconPack,
+  resolveIcon,
+  setDefaultIconPack,
+  setIconPack,
+  setIconPackOptions,
+} from "./composables/useIconPack";
+// ── Effects (factories) ──────────────────────────────────────
+export { createWaterField } from "./effects/createWaterField";
 export type {
-  LiquidGradientEngine,
-  LiquidGradientOptions,
+  WaterFieldEngine,
+  WaterFieldOptions,
   Rgb,
-} from "./effects/createLiquidGradient";
+} from "./effects/createWaterField";
 
 // ── Utilities ────────────────────────────────────────────────
 export * from "./utils/sanitizeHtml";

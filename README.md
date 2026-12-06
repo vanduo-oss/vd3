@@ -10,7 +10,7 @@
 
 Vanduo UI for Vue 3: design tokens, CSS, and typed `Vd*` components. Sole peer: `vue >=3.3`. No Pinia.
 
-**Status: 1.9.5.** Long guides live at [vd3.vanduo.dev](https://vd3.vanduo.dev/). Agents use [SKILL.md](./SKILL.md). Release notes are in [CHANGELOG.md](./CHANGELOG.md).
+**Status: 2.0.0.** Long guides live at [vd3.vanduo.dev](https://vd3.vanduo.dev/). Agents use [SKILL.md](./SKILL.md). Release notes are in [CHANGELOG.md](./CHANGELOG.md).
 
 ## Install
 
@@ -49,8 +49,8 @@ import { VdButton, VdCard } from "@vanduo-oss/vd3";
 
 Named exports only.
 
-- **67 components** — 60 `Vd*` components plus 7 layout primitives (`VdBox`, `VdCenter`, `VdCover`, `VdFrame`, `VdInline`, `VdStack`, `VdSwitcher`).
-- **43 composable modules** — the theme API (`setThemeDefaults`, `useThemeBridge`, and the `useThemePreference` singleton), motion system (`useMotion`), surface focal drift (`useSurface`), plus form, overlay, and layout helpers. `sanitizeHtml` is exported too.
+- **68 components** — 61 `Vd*` components plus 7 layout primitives (`VdBox`, `VdCenter`, `VdCover`, `VdFrame`, `VdInline`, `VdStack`, `VdSwitcher`).
+- **44 composable modules** — the theme & icon-pack API (`setThemeDefaults`, `setPaletteOptions`, `setIconPackOptions`, `useIconPack`, `useThemeBridge`, and `useThemePreference`), motion system (`useMotion`), surface focal drift (`useSurface`), plus form, overlay, and layout helpers. `sanitizeHtml` is exported too.
 
 Per-component props are in [SKILL.md](./SKILL.md) and the [docs](https://vd3.vanduo.dev/).
 
@@ -60,7 +60,7 @@ Per-component props are in [SKILL.md](./SKILL.md) and the [docs](https://vd3.van
 
 Text fonts are not bundled. `data-font` selects a stack; the host supplies `@font-face`, or stays on `system`. Pass `fontOptions` before the theme model reads storage, and include the default font key. `family` and `mono` write `--vd-font-family-sans` / `--vd-font-family-base` and `--vd-font-family-mono`. Omit them to keep the `[data-font]` rules.
 
-Token data (`DEFAULTS`, `PALETTE_OPTIONS`, `tokens`) is re-exported from the package root. Raw JSON is `@vanduo-oss/vd3/tokens.json` (a flat CSS-variable map, not a DTCG interchange file). `@vanduo-oss/vd3/css/core` is the full component stylesheet without icon fonts.
+Token data (`DEFAULTS`, `PALETTE_OPTIONS`, `tokens`) is re-exported from the package root. Raw JSON is `@vanduo-oss/vd3/tokens.json` (a flat CSS-variable map, not a DTCG interchange file). Vanduo ships its Fibonacci palette and zero-dependency SVG chrome icons out of the box; consumers can register additional palettes via `paletteOptions` and icon packs via `iconPackOptions`.
 
 Filled primary surfaces use `--vd-text-on-primary` and `--vd-text-on-primary-hover`. Status fills use `--vd-text-on-status`. `--vd-text-inverse` is the dark-surface token, not on-fill ink.
 
@@ -74,7 +74,7 @@ This repo is monitored with [Snyk](https://snyk.io/?utm_source=open-source&utm_m
 
 - Zero runtime dependencies beyond the `vue >=3.3` peer. No Pinia.
 - Hardened `.npmrc`: `ignore-scripts`, `minimum-release-age`, `save-exact`, `strict-peer-dependencies`, `trust-policy=no-downgrade`, `block-exotic-subdeps`, and an explicit `registry`.
-- [MIT](./LICENSE). Third-party notices: [THIRD-PARTY-LICENSES](./THIRD-PARTY-LICENSES) (Open Color, Phosphor Icons, and the adapted expanding-cards CSS).
+- [MIT](./LICENSE) — 100% first-party code and assets (zero third-party licenses).
 
 ## Exports
 
@@ -83,7 +83,6 @@ This repo is monitored with [Snyk](https://snyk.io/?utm_source=open-source&utm_m
 | `@vanduo-oss/vd3` | Components, composables, theme API, token data |
 | `@vanduo-oss/vd3/highlight` | Optional `highlightCode` / `highlight` helpers |
 | `@vanduo-oss/vd3/css` | Full stylesheet (`dist/vd3.min.css`) |
-| `@vanduo-oss/vd3/css/core` | Full stylesheet without icon fonts (`dist/vd3-core.min.css`) |
 | `@vanduo-oss/vd3/tokens.json` | Resolved flat CSS-variable data (`dist/tokens.json`) |
 
 ## Development

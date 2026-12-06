@@ -1,0 +1,235 @@
+/**
+ * Vanduo Framework — Flex Deck
+ *
+ * Interactive expanding card strip (horizontal on desktop, vertical accordion
+ * stack on mobile) built on Vanduo's Fibonacci spacing, golden-track accents,
+ * and global Theme Customizer border-radius tokens.
+ */
+
+:root {
+  --vd-flex-deck-height: 25rem;
+  --vd-flex-deck-max-width: 56.25rem;
+  --vd-flex-deck-gap: var(--vd-space-fib-13, 0.8125rem);
+  --vd-flex-deck-radius: calc(var(--vd-border-radius-xl, 1rem) * 1.5);
+  --vd-flex-deck-active-radius: calc(var(--vd-border-radius-2xl, 1.5rem) * 1.5);
+  --vd-flex-deck-badge-radius: clamp(
+    0px,
+    calc(var(--vd-radius-scale, 0.5) * 40px),
+    9999px
+  );
+  --vd-flex-deck-collapsed-width: 3.75rem;
+}
+
+.vd-flex-deck {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: var(--vd-flex-deck-gap);
+  width: 100%;
+  max-width: var(--vd-flex-deck-max-width);
+  /* Center the capped-width deck inside wide containers instead of
+     clinging to the left edge. */
+  margin-inline: auto;
+  height: var(--vd-flex-deck-height);
+  overflow: hidden;
+}
+
+.vd-flex-deck-item {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  flex: 1 1 var(--vd-flex-deck-collapsed-width);
+  min-width: var(--vd-flex-deck-collapsed-width);
+  border-radius: var(--vd-flex-deck-radius);
+  cursor: pointer;
+  background: var(
+    --vd-flex-deck-bg,
+    var(--vd-flex-deck-accent, var(--vd-color-primary))
+  );
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+  transition:
+    flex var(--vd-duration-610, 610ms) var(--vd-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    border-radius var(--vd-duration-610, 610ms) var(--vd-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    box-shadow var(--vd-duration-233, 233ms) var(--vd-ease-out, ease-out);
+}
+
+.vd-flex-deck-item:focus-visible {
+  outline: 2px solid var(--vd-color-primary);
+  outline-offset: 2px;
+}
+
+.vd-flex-deck-item:nth-child(6n + 1) {
+  --vd-flex-deck-accent: var(--vd-golden-1, var(--vd-color-primary));
+}
+
+.vd-flex-deck-item:nth-child(6n + 2) {
+  --vd-flex-deck-accent: var(--vd-golden-2, var(--vd-color-secondary));
+}
+
+.vd-flex-deck-item:nth-child(6n + 3) {
+  --vd-flex-deck-accent: var(--vd-golden-3, var(--vd-color-success));
+}
+
+.vd-flex-deck-item:nth-child(6n + 4) {
+  --vd-flex-deck-accent: var(--vd-golden-4, var(--vd-color-warning));
+}
+
+.vd-flex-deck-item:nth-child(6n + 5) {
+  --vd-flex-deck-accent: var(--vd-golden-5, var(--vd-color-info));
+}
+
+.vd-flex-deck-item:nth-child(6n + 6) {
+  --vd-flex-deck-accent: var(--vd-golden-6, var(--vd-color-danger));
+}
+
+.vd-flex-deck-item.is-active {
+  flex: 10000 1 0%;
+  border-radius: var(--vd-flex-deck-active-radius);
+}
+
+.vd-flex-deck-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgb(0 0 0 / 68%) 0%,
+    rgb(0 0 0 / 24%) 38%,
+    rgb(0 0 0 / 0%) 72%
+  );
+  opacity: 0.25;
+  transition: opacity var(--vd-duration-610, 610ms) var(--vd-ease-out, ease-out);
+}
+
+.vd-flex-deck-item.is-active .vd-flex-deck-scrim {
+  opacity: 1;
+}
+
+.vd-flex-deck-header {
+  position: absolute;
+  right: var(--vd-space-fib-13, 0.8125rem);
+  bottom: var(--vd-space-fib-13, 0.8125rem);
+  left: var(--vd-space-fib-13, 0.8125rem);
+  display: flex;
+  align-items: center;
+  gap: var(--vd-space-fib-8, 0.5rem);
+  min-height: 2.5rem;
+  transition: transform var(--vd-duration-610, 610ms) var(--vd-ease-out, ease-out);
+}
+
+.vd-flex-deck-item.is-active .vd-flex-deck-header {
+  right: var(--vd-space-fib-21, 1.3125rem);
+  bottom: var(--vd-space-fib-21, 1.3125rem);
+  left: var(--vd-space-fib-21, 1.3125rem);
+}
+
+.vd-flex-deck-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  min-width: 2.5rem;
+  border-radius: var(--vd-flex-deck-badge-radius);
+  background-color: #fff;
+  color: var(--vd-flex-deck-accent, var(--vd-color-primary));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
+}
+
+.vd-flex-deck-meta {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  color: #fff;
+  opacity: 0;
+  transform: translateX(0.75rem);
+  transition:
+    opacity var(--vd-duration-377, 377ms) var(--vd-ease-out, ease-out),
+    transform var(--vd-duration-610, 610ms) var(--vd-ease-out, ease-out);
+}
+
+.vd-flex-deck-item.is-active .vd-flex-deck-meta {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.vd-flex-deck-title {
+  font-weight: 700;
+  font-size: 1.15rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vd-flex-deck-subtitle {
+  font-size: 0.875rem;
+  line-height: 1.35;
+  opacity: 0.9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Mobile: vertical accordion stack */
+@media screen and (max-width: 767.98px) {
+  .vd-flex-deck {
+    --vd-flex-deck-mobile-stripe: 3.5rem;
+    --vd-flex-deck-mobile-active: clamp(12.5rem, 55vw, 17.5rem);
+
+    flex-direction: column;
+    max-width: 100%;
+    height: min(
+      72vh,
+      calc(
+        var(--vd-flex-deck-mobile-active) +
+          5 * (var(--vd-flex-deck-mobile-stripe) + var(--vd-flex-deck-gap))
+      )
+    );
+  }
+
+  .vd-flex-deck-item {
+    min-width: 0;
+    width: 100%;
+    flex: 1 1 var(--vd-flex-deck-mobile-stripe);
+    min-height: var(--vd-flex-deck-mobile-stripe);
+  }
+
+  .vd-flex-deck-item.is-active {
+    flex: 10000 1 var(--vd-flex-deck-mobile-active);
+    min-height: var(--vd-flex-deck-mobile-active);
+  }
+
+  .vd-flex-deck-item:not(.is-active) .vd-flex-deck-header {
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+  }
+
+  .vd-flex-deck-item:not(.is-active) .vd-flex-deck-meta {
+    opacity: 1;
+    transform: none;
+  }
+
+  .vd-flex-deck-item:not(.is-active) .vd-flex-deck-subtitle {
+    opacity: 0;
+    max-height: 0;
+    overflow: hidden;
+  }
+
+  .vd-flex-deck-item:not(.is-active) .vd-flex-deck-title {
+    font-size: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vd-flex-deck-item,
+  .vd-flex-deck-scrim,
+  .vd-flex-deck-header,
+  .vd-flex-deck-meta {
+    transition: none !important;
+  }
+}

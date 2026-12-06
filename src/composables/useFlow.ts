@@ -1,4 +1,83 @@
 import { onMounted, onUnmounted, type Ref } from "vue";
+import { resolveIcon } from "./useIconPack";
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+// Builtin icon bodies are first-party SVG primitives only; parse them into
+// real DOM nodes instead of assigning innerHTML.
+const SVG_PRIMITIVE_RE =
+  /<(path|rect|circle|polygon|polyline|line)\b([^>]*?)\/?>/g;
+const SVG_ATTR_RE = /([a-zA-Z-]+)="([^"]*)"/g;
+
+const appendSvgPrimitives = (svg: SVGSVGElement, body: string): void => {
+  SVG_PRIMITIVE_RE.lastIndex = 0;
+  let tag: RegExpExecArray | null;
+  while ((tag = SVG_PRIMITIVE_RE.exec(body)) !== null) {
+    const node = document.createElementNS(SVG_NS, tag[1]!);
+    SVG_ATTR_RE.lastIndex = 0;
+    let attr: RegExpExecArray | null;
+    while ((attr = SVG_ATTR_RE.exec(tag[2] ?? "")) !== null) {
+      node.setAttribute(attr[1]!, attr[2]!);
+    }
+    svg.appendChild(node);
+  }
+};
+
+/** Build a builtin SVG icon element (mirrors VdIcon's svg branch). */
+const buildSvgIcon = (name: string): SVGSVGElement => {
+  const resolved = resolveIcon(name);
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.classList.add("vd-icon", "vd-icon-svg");
+  svg.setAttribute("aria-hidden", "true");
+  const def = resolved.svg;
+  if (def) {
+    svg.setAttribute("viewBox", def.viewBox ?? "0 0 24 24");
+    svg.setAttribute("fill", def.fill ?? "none");
+    svg.setAttribute(
+      "stroke",
+      def.stroke ?? (def.fill === "currentColor" ? "none" : "currentColor"),
+    );
+    if (def.strokeWidth != null)
+      svg.setAttribute("stroke-width", String(def.strokeWidth));
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    appendSvgPrimitives(svg, def.body);
+  }
+  return svg;
+};
+
+const BARE_CHEVRON_TEXT = new Set(["", "‹", "›", "‹", "›"]);
+
+/** True when a control button is empty or holds only a bare text chevron. */
+const hasBareChevronContent = (btn: HTMLElement): boolean => {
+  if (btn.querySelector("svg")) return false;
+  if (BARE_CHEVRON_TEXT.has((btn.textContent ?? "").trim())) return true;
+  return /&lsaquo;|&rsaquo;/i.test(btn.innerHTML);
+};
+
+/**
+ * Populate empty or bare-text `.vd-flow-prev` / `.vd-flow-next` buttons with
+ * crisp builtin chevron SVGs; author-provided content is left untouched.
+ */
+const ensureControlIcons = (el: HTMLElement): void => {
+  el.querySelectorAll<HTMLElement>(".vd-flow-prev").forEach((btn) => {
+    if (hasBareChevronContent(btn)) {
+      btn.textContent = "";
+      btn.appendChild(buildSvgIcon("chevron-left"));
+    }
+  });
+  el.querySelectorAll<HTMLElement>(".vd-flow-next").forEach((btn) => {
+    if (hasBareChevronContent(btn)) {
+      btn.textContent = "";
+      btn.appendChild(buildSvgIcon("chevron-right"));
+    }
+  });
+};
+
+const prefersReducedMotion = (): boolean =>
+  typeof window !== "undefined" && typeof window.matchMedia === "function"
+    ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    : false;
 
 export interface FlowApi {
   /**
@@ -66,10 +145,12 @@ export function useFlow(root: Ref<HTMLElement | null>): FlowApi {
     if (slides.length === 0) return;
 
     const isFade = el.classList.contains("vd-flow-fade");
-    const autoplay = el.hasAttribute("data-vd-autoplay");
+    const autoplayAttr = el.getAttribute("data-vd-autoplay");
+    const autoplay = autoplayAttr !== null && autoplayAttr !== "false";
     const interval =
       parseInt(el.getAttribute("data-vd-interval") ?? "", 10) || 5000;
     const loop = el.getAttribute("data-vd-loop") !== "false";
+    const reduceMotion = prefersReducedMotion();
 
     const state = { current: 0, total: slides.length };
     let autoplayTimer: number | null = null;
@@ -166,6 +247,7 @@ export function useFlow(root: Ref<HTMLElement | null>): FlowApi {
     const prev = (): void => goTo(state.current - 1);
 
     syncSlides();
+    ensureControlIcons(el);
 
     el.setAttribute("role", "region");
     el.setAttribute("aria-roledescription", "carousel");
@@ -192,6 +274,10 @@ export function useFlow(root: Ref<HTMLElement | null>): FlowApi {
       }
       if (target.closest(".vd-flow-next")) {
         next();
+        return;
+      }
+      if (target.closest(".vd-flow-pause")) {
+        togglePause();
         return;
       }
       const ind = target.closest<HTMLElement>(
@@ -265,28 +351,69 @@ export function useFlow(root: Ref<HTMLElement | null>): FlowApi {
       () => el.removeEventListener("touchend", pointerUp),
     );
 
-    // Autoplay (pause on hover/focus).
-    const startAutoplay = (): void => {
-      stopAutoplay();
-      autoplayTimer = window.setInterval(next, interval);
-    };
+    // Autoplay (pause on hover/focus). The timer never runs under
+    // prefers-reduced-motion, and mouseleave/focusout never resume it after
+    // the user explicitly paused via the .vd-flow-pause toggle (WCAG 2.2.2).
+    let userPaused = false;
+    let pauseBtn: HTMLButtonElement | null = null;
+    let injectedPause = false;
+
     const stopAutoplay = (): void => {
       if (autoplayTimer != null) {
         window.clearInterval(autoplayTimer);
         autoplayTimer = null;
       }
     };
+    const startAutoplay = (): void => {
+      stopAutoplay();
+      if (reduceMotion) return;
+      autoplayTimer = window.setInterval(next, interval);
+    };
+    const resumeAutoplay = (): void => {
+      if (!userPaused) startAutoplay();
+    };
+    const syncPauseButton = (): void => {
+      if (!pauseBtn) return;
+      // The accessible name toggles between Pause and Play, so per modern
+      // guidance it is NOT mirrored with aria-pressed.
+      pauseBtn.setAttribute(
+        "aria-label",
+        userPaused ? "Start slide rotation" : "Pause slide rotation",
+      );
+      if (injectedPause || !pauseBtn.firstElementChild) {
+        pauseBtn.textContent = "";
+        pauseBtn.appendChild(buildSvgIcon(userPaused ? "play" : "pause"));
+      }
+    };
+    const togglePause = (): void => {
+      userPaused = !userPaused;
+      syncPauseButton();
+      if (userPaused) stopAutoplay();
+      else resumeAutoplay();
+    };
     if (autoplay) {
+      pauseBtn = el.querySelector<HTMLButtonElement>(".vd-flow-pause");
+      if (pauseBtn) {
+        injectedPause = false;
+      } else {
+        pauseBtn = document.createElement("button");
+        pauseBtn.type = "button";
+        pauseBtn.classList.add("vd-flow-pause");
+        el.appendChild(pauseBtn);
+        injectedPause = true;
+        cleanups.push(() => pauseBtn?.remove());
+      }
+      syncPauseButton();
       startAutoplay();
       el.addEventListener("mouseenter", stopAutoplay);
-      el.addEventListener("mouseleave", startAutoplay);
+      el.addEventListener("mouseleave", resumeAutoplay);
       el.addEventListener("focusin", stopAutoplay);
-      el.addEventListener("focusout", startAutoplay);
+      el.addEventListener("focusout", resumeAutoplay);
       cleanups.push(
         () => el.removeEventListener("mouseenter", stopAutoplay),
-        () => el.removeEventListener("mouseleave", startAutoplay),
+        () => el.removeEventListener("mouseleave", resumeAutoplay),
         () => el.removeEventListener("focusin", stopAutoplay),
-        () => el.removeEventListener("focusout", startAutoplay),
+        () => el.removeEventListener("focusout", resumeAutoplay),
         () => stopAutoplay(),
       );
     }

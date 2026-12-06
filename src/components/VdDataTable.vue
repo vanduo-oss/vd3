@@ -266,8 +266,8 @@ const cellStyle = (
                   <VdIcon
                     :name="
                       ariaSort(col.key) === 'descending'
-                        ? 'caret-down'
-                        : 'caret-up'
+                        ? 'chevron-down'
+                        : 'chevron-up'
                     "
                     size="sm"
                   />

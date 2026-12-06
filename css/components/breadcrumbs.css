@@ -104,8 +104,7 @@
 }
 
 /* Breadcrumb Variants - With Icons (direct or inside the link) */
-.vd-breadcrumb-item svg,
-.vd-breadcrumb-item i {
+.vd-breadcrumb-item :is(svg, i, .vd-icon) {
   margin-right: 0.25rem;
   vertical-align: middle;
 }

@@ -48,7 +48,7 @@ describe("VdDockItem", () => {
     expect(button.attributes("aria-current")).toBe("page");
     expect(button.attributes("aria-label")).toBe("Home");
     expect(button.get(".vd-dock-label").text()).toBe("Home");
-    expect(button.get("i.ph-house").classes()).toContain("ph-fill");
+    expect(button.get("svg.vd-icon").attributes("fill")).toBe("currentColor");
   });
 
   it("exposes a badge, link, and dock tooltip", () => {
@@ -66,8 +66,7 @@ describe("VdDockItem", () => {
     expect(link.attributes("data-tooltip")).toBe("Go home");
     expect(link.attributes("data-tooltip-variant")).toBe("dock");
     expect(link.get(".vd-dock-badge").text()).toBe("3");
-    expect(link.get("i").classes()).toContain("ph");
-    expect(link.get("i").classes()).not.toContain("ph-fill");
+    expect(link.get("svg.vd-icon").attributes("fill")).toBe("none");
   });
 
   it("uses the label as a vertical auto tooltip and can opt out", () => {
@@ -112,7 +111,7 @@ describe("VdDockItem", () => {
       "auto",
     );
     expect(hidden.get("button").attributes("data-tooltip")).toBeUndefined();
-    expect(hidden.get("i").classes()).not.toContain("ph-fill");
+    expect(hidden.get("svg.vd-icon").attributes("fill")).toBe("none");
 
     const custom = mountItem({ label: "Mark", as: "span", badge: "" });
     expect(custom.get("span.vd-dock-item").attributes("type")).toBeUndefined();

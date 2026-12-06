@@ -13,7 +13,6 @@ import { describe, expect, it } from "vitest";
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..");
 const fibPath = resolve(root, "tokens/primitive/color.fib.tokens.json");
-const ocPath = resolve(root, "tokens/primitive/color.tokens.json");
 
 type Leaf = { $type: string; $value: string };
 type Family = Record<string, Leaf>;
@@ -50,10 +49,18 @@ describe("Fibonacci palette generator", () => {
     expect(after, "color.fib.tokens.json changed on regeneration").toBe(before);
   });
 
-  it("every Open Color family has a Fibonacci counterpart + golden track", () => {
+  it("has all Fibonacci color families + golden track", () => {
     const fib = families(readJson(fibPath));
-    const oc = families(readJson(ocPath));
-    for (const family of Object.keys(oc)) {
+    for (const family of [
+      "primary",
+      "secondary",
+      "danger",
+      "success",
+      "warning",
+      "info",
+      "gray",
+      "charcoal",
+    ]) {
       expect(fib[family], `missing fib family: ${family}`).toBeTruthy();
       for (let i = 0; i <= 9; i++) {
         expect(

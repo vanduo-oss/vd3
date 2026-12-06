@@ -4,9 +4,10 @@
  */
 
 :root {
-  /* Stepper Colors */
+  /* Stepper Colors — completed circles/rails share the primary progression
+     by default; opt into status-green workflows with `.vd-stepper-success`. */
   --vd-stepper-active-color: var(--vd-color-primary, #0d6efd);
-  --vd-stepper-completed-color: var(--vd-color-success, #198754);
+  --vd-stepper-completed-color: var(--vd-color-primary, #0d6efd);
   --vd-stepper-error-color: var(--vd-color-danger, #dc3545);
   --vd-stepper-pending-color: var(--vd-color-gray-400, #ced4da);
   --vd-stepper-text-color: var(--vd-text-primary, #212529);
@@ -17,6 +18,9 @@
   --vd-stepper-line-width: 2px;
   --vd-stepper-gap: 0.5rem;          /* 8px - fib */
   --vd-stepper-connector-gap: 0.8125rem; /* 13px - fib */
+
+  /* Animated reveal: extra offset applied to the circle after its item. */
+  --vd-stepper-reveal-circle-offset: 0.12s;
 }
 
 [data-theme="dark"] {
@@ -29,6 +33,11 @@
     --vd-stepper-pending-color: var(--vd-color-gray-600, #6c757d);
     --vd-stepper-line-color: var(--vd-color-gray-600, #6c757d);
   }
+}
+
+/* Status-green workflows: completed circles + rails use success. */
+.vd-stepper-success {
+  --vd-stepper-completed-color: var(--vd-color-success, #198754);
 }
 
 /* ========== Horizontal (default) ========== */
@@ -49,7 +58,10 @@
   text-align: center;
 }
 
-/* Connector line (decorative — never steal clicks from steps) */
+/* Two-layer connector rail (decorative — never steal clicks from steps):
+   ::before is the static track, ::after is the GPU-composited progress fill
+   that scales out of the departing circle toward the next step. */
+.vd-stepper-item:not(:last-child)::before,
 .vd-stepper-item:not(:last-child)::after {
   content: '';
   position: absolute;
@@ -57,9 +69,26 @@
   left: calc(50% + var(--vd-stepper-circle-size) / 2 + var(--vd-stepper-connector-gap));
   right: calc(-50% + var(--vd-stepper-circle-size) / 2 + var(--vd-stepper-connector-gap));
   height: var(--vd-stepper-line-width);
-  background: var(--vd-stepper-line-color);
   z-index: 0;
   pointer-events: none;
+}
+
+.vd-stepper-item:not(:last-child)::before {
+  background: var(--vd-stepper-line-color);
+}
+
+.vd-stepper-item:not(:last-child)::after {
+  background: var(--vd-stepper-completed-color);
+  transform-origin: left center;
+  transform: scaleX(var(--vd-stepper-rail-scale, 0));
+  transition:
+    transform var(--vd-duration-233) var(--vd-ease-out),
+    background-color var(--vd-duration-233) var(--vd-ease-out);
+  transition-delay: var(--vd-stepper-rail-delay, 0s);
+}
+
+.vd-stepper-item.is-completed::after {
+  --vd-stepper-rail-scale: 1;
 }
 
 /* Circle indicator */
@@ -67,15 +96,23 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   width: var(--vd-stepper-circle-size);
   height: var(--vd-stepper-circle-size);
   border-radius: 50%;
-  border: var(--vd-stepper-line-width) solid var(--vd-stepper-pending-color);
-  background: var(--vd-bg-primary, #fff);
+  border: var(--vd-stepper-line-width) solid;
+  /* Pending circles render in one uniform crisp shade in light AND dark. */
+  border-color: var(--vd-stepper-pending-color);
+  color: var(--vd-text-secondary);
+  background: var(--vd-bg-primary);
   font-weight: 600;
   font-size: 0.875rem;
   z-index: 1;
-  transition: background var(--vd-duration-233) var(--vd-ease-out), border-color var(--vd-duration-233) var(--vd-ease-out), color var(--vd-duration-233) var(--vd-ease-out);
+  transition:
+    background var(--vd-duration-233) var(--vd-ease-out),
+    border-color var(--vd-duration-233) var(--vd-ease-out),
+    color var(--vd-duration-233) var(--vd-ease-out);
+  transition-delay: var(--vd-stepper-circle-delay, 0s);
   counter-increment: step;
 }
 
@@ -86,10 +123,13 @@
   color: var(--vd-text-muted, #6c757d);
 }
 
+/* Stacks on its own line under the label in both orientations. */
 .vd-stepper-description {
-  font-size: 0.75rem;
-  color: var(--vd-text-muted, #6c757d);
+  display: block;
   margin-top: 0.125rem;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--vd-text-muted, #6c757d);
 }
 
 /* ========== States ========== */
@@ -111,10 +151,6 @@
   color: var(--vd-text-on-status);
 }
 
-.vd-stepper-item.is-completed::after {
-  background: var(--vd-stepper-completed-color);
-}
-
 .vd-stepper-item.is-completed .vd-stepper-label {
   color: var(--vd-stepper-text-color);
 }
@@ -129,6 +165,17 @@
   color: var(--vd-stepper-error-color);
 }
 
+/* ========== Focus (clickable steps) ========== */
+
+.vd-stepper-item:focus-visible {
+  outline: none;
+}
+
+.vd-stepper-item:focus-visible .vd-stepper-circle {
+  outline: 2px solid var(--vd-color-primary);
+  outline-offset: 3px;
+}
+
 /* ========== Vertical ========== */
 
 .vd-stepper-vertical {
@@ -141,20 +188,45 @@
   align-items: flex-start;
   flex: none;
   text-align: left;
-  padding-bottom: 1.3125rem; /* 21px - fib */
 }
 
+.vd-stepper-vertical .vd-stepper-item:not(:last-child) {
+  padding-bottom: 2.125rem; /* 34px - fib */
+  min-height: calc(var(--vd-stepper-circle-size) + 2.125rem);
+}
+
+/* Vertical rails run centered under the circle, down to the next step. */
+.vd-stepper-vertical .vd-stepper-item:not(:last-child)::before,
 .vd-stepper-vertical .vd-stepper-item:not(:last-child)::after {
-  top: calc(var(--vd-stepper-circle-size) + var(--vd-stepper-connector-gap));
-  left: calc(var(--vd-stepper-circle-size) / 2);
+  top: calc(var(--vd-stepper-circle-size) + 0.375rem);
+  bottom: 0.375rem;
+  left: calc(var(--vd-stepper-circle-size) / 2 - var(--vd-stepper-line-width) / 2);
   right: auto;
-  bottom: 0;
   width: var(--vd-stepper-line-width);
   height: auto;
 }
 
-.vd-stepper-vertical .vd-stepper-label,
-.vd-stepper-vertical .vd-stepper-description {
+.vd-stepper-vertical .vd-stepper-item:not(:last-child)::after {
+  transform-origin: top center;
+  transform: scaleY(var(--vd-stepper-rail-scale, 0));
+}
+
+.vd-stepper-vertical .vd-stepper-item.is-completed::after {
+  --vd-stepper-rail-scale: 1;
+}
+
+.vd-stepper-vertical .vd-stepper-label {
+  margin-top: 0;
+  margin-left: 0.8125rem; /* 13px - fib */
+}
+
+/* A description nested inside the label stacks under the label text; a
+   description that is a direct child of the item stays rail-aligned. */
+.vd-stepper-vertical .vd-stepper-label .vd-stepper-description {
+  margin-left: 0;
+}
+
+.vd-stepper-vertical > .vd-stepper-item > .vd-stepper-description {
   margin-top: 0;
   margin-left: 0.8125rem; /* 13px - fib */
 }
@@ -195,7 +267,7 @@
     background var(--vd-duration-233) ease,
     border-color var(--vd-duration-233) ease,
     color var(--vd-duration-233) ease;
-  transition-delay: calc(var(--vd-stepper-reveal-delay, 0s) + 0.12s);
+  transition-delay: calc(var(--vd-stepper-reveal-delay, 0s) + var(--vd-stepper-reveal-circle-offset, 0s));
 }
 
 .vd-stepper-animated .vd-stepper-item.is-revealed {
@@ -203,8 +275,11 @@
   transform: none;
 }
 
+/* Once revealed, circle transitions follow the interactive choreography
+   delays — never the scroll-reveal stagger. */
 .vd-stepper-animated .vd-stepper-item.is-revealed .vd-stepper-circle {
   transform: scale(1);
+  transition-delay: var(--vd-stepper-circle-delay, 0s);
 }
 
 /* Vertical + animated: gentle slide in from the rail side */
@@ -217,7 +292,33 @@
   transform: scale(1.1);
 }
 
+/* ========== Completed checkmark pop ========== */
+
+@keyframes vd-stepper-pop {
+  from {
+    transform: scale(0.65);
+  }
+
+  to {
+    transform: scale(1);
+  }
+}
+
+.vd-stepper-circle.vd-stepper-pop {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vd-stepper-circle.vd-stepper-pop {
+    animation: vd-stepper-pop var(--vd-duration-233) var(--vd-ease-out);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .vd-stepper-item:not(:last-child)::after {
+    transition: none;
+  }
+
   .vd-stepper-animated .vd-stepper-item,
   .vd-stepper-animated .vd-stepper-item .vd-stepper-circle {
     opacity: 1;

@@ -479,3 +479,305 @@ describe("useDatepicker", () => {
     );
   });
 });
+
+describe("useDatepicker — 5-control header, range, inline, footer, trigger icon", () => {
+  const pad = (n: number): string => String(n).padStart(2, "0");
+  const ymd = (d: Date): string =>
+    `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+  const mountInlineDiv = (): VueWrapper => {
+    const Comp = defineComponent({
+      setup() {
+        const root = ref<HTMLElement | null>(null);
+        useDatepicker(root);
+        return () =>
+          h("div", { ref: root }, [
+            h("div", { "data-vd-datepicker-inline": "" }),
+          ]);
+      },
+    });
+    const wrapper = mount(Comp, { attachTo: document.body });
+    active = wrapper;
+    return wrapper;
+  };
+
+  it("renders the 5-control header: « ‹ [title-button] › » with icon SVGs", () => {
+    const wrapper = mountDp({ value: "2026-07-15" });
+    fireFocus(getInput(wrapper));
+    const popup = getPopup();
+
+    expect(popup.querySelectorAll(".vd-datepicker-nav-group")).toHaveLength(2);
+    const prevYear = popup.querySelector(".vd-datepicker-prev-year");
+    const prev = popup.querySelector(".vd-datepicker-prev");
+    const title = popup.querySelector(".vd-datepicker-title");
+    const next = popup.querySelector(".vd-datepicker-next");
+    const nextYear = popup.querySelector(".vd-datepicker-next-year");
+    for (const el of [prevYear, prev, next, nextYear]) {
+      expect(el).not.toBeNull();
+      expect((el as HTMLElement).tagName).toBe("BUTTON");
+      expect(
+        (el as HTMLElement).querySelector("svg.vd-icon.vd-icon-svg"),
+      ).not.toBeNull();
+    }
+    // Title is a real <button> so keyboard users can Tab + Enter to drill up.
+    expect(title?.tagName).toBe("BUTTON");
+    expect(title?.getAttribute("aria-label")).toBe("Switch to month view");
+    expect(prev?.getAttribute("aria-label")).toBe("Previous month");
+    expect(next?.getAttribute("aria-label")).toBe("Next month");
+    expect(prevYear?.getAttribute("aria-label")).toBe("Previous year");
+    expect(nextYear?.getAttribute("aria-label")).toBe("Next year");
+  });
+
+  it("steps years with « » in days view, years/decades in months view, decades/centuries in years view", () => {
+    const wrapper = mountDp({ value: "2026-07-15" });
+    fireFocus(getInput(wrapper));
+    const popup = getPopup();
+    const title = () =>
+      popup.querySelector(".vd-datepicker-title")?.textContent;
+
+    clickEl(popup.querySelector(".vd-datepicker-next-year")!);
+    expect(title()).toBe("July 2027");
+    clickEl(popup.querySelector(".vd-datepicker-prev-year")!);
+    expect(title()).toBe("July 2026");
+
+    clickEl(popup.querySelector(".vd-datepicker-title")!); // -> months
+    expect(title()).toBe("2026");
+    expect(popup.querySelector(".vd-datepicker-title")?.getAttribute("aria-label")).toBe(
+      "Switch to year view",
+    );
+    clickEl(popup.querySelector(".vd-datepicker-next")!); // +1 year
+    expect(title()).toBe("2027");
+    clickEl(popup.querySelector(".vd-datepicker-next-year")!); // +10 years
+    expect(title()).toBe("2037");
+
+    clickEl(popup.querySelector(".vd-datepicker-title")!); // -> years
+    expect(title()).toBe("2030 - 2039");
+    expect(popup.querySelector(".vd-datepicker-title")?.getAttribute("aria-label")).toBe(
+      "Return to day view",
+    );
+    clickEl(popup.querySelector(".vd-datepicker-prev")!); // -10 years
+    expect(title()).toBe("2020 - 2029");
+    clickEl(popup.querySelector(".vd-datepicker-prev-year")!); // -100 years
+    expect(title()).toBe("1920 - 1929");
+    clickEl(popup.querySelector(".vd-datepicker-title")!); // -> back to days
+    expect(popup.querySelector(".vd-datepicker-grid")).not.toBeNull();
+    expect(title()).toBe("July 1927");
+  });
+
+  it("disables nav buttons that would land completely outside min/max", () => {
+    const wrapper = mountDp({
+      value: "2026-07-15",
+      "data-vd-datepicker-min": "2026-07-10",
+      "data-vd-datepicker-max": "2026-07-20",
+    });
+    fireFocus(getInput(wrapper));
+    const popup = getPopup();
+    expect(
+      (popup.querySelector(".vd-datepicker-prev") as HTMLButtonElement).disabled,
+    ).toBe(true);
+    expect(
+      (popup.querySelector(".vd-datepicker-next") as HTMLButtonElement).disabled,
+    ).toBe(true);
+    expect(
+      (popup.querySelector(".vd-datepicker-prev-year") as HTMLButtonElement)
+        .disabled,
+    ).toBe(true);
+    expect(
+      (popup.querySelector(".vd-datepicker-next-year") as HTMLButtonElement)
+        .disabled,
+    ).toBe(true);
+  });
+
+  it("keeps month nav enabled but year nav disabled when only the year is out of range", () => {
+    const wrapper = mountDp({
+      value: "2026-07-15",
+      "data-vd-datepicker-min": "2026-01-01",
+      "data-vd-datepicker-max": "2026-12-31",
+    });
+    fireFocus(getInput(wrapper));
+    const popup = getPopup();
+    expect(
+      (popup.querySelector(".vd-datepicker-prev") as HTMLButtonElement).disabled,
+    ).toBe(false);
+    expect(
+      (popup.querySelector(".vd-datepicker-next") as HTMLButtonElement).disabled,
+    ).toBe(false);
+    expect(
+      (popup.querySelector(".vd-datepicker-prev-year") as HTMLButtonElement)
+        .disabled,
+    ).toBe(true);
+    expect(
+      (popup.querySelector(".vd-datepicker-next-year") as HTMLButtonElement)
+        .disabled,
+    ).toBe(true);
+  });
+
+  it("wraps the input in .vd-datepicker-input-wrap with a calendar trigger icon and toggles popup.hidden", () => {
+    const wrapper = mountDp({ value: "2026-07-15" });
+    const input = getInput(wrapper);
+
+    const wrap = input.closest(".vd-datepicker-input-wrap");
+    expect(wrap).not.toBeNull();
+    expect(wrap?.querySelector(".vd-datepicker-trigger-icon svg.vd-icon")).not.toBeNull();
+
+    const popup = getPopup();
+    expect(popup.hidden).toBe(true);
+    fireFocus(input);
+    expect(popup.hidden).toBe(false);
+    expect(popup.classList.contains("is-open")).toBe(true);
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(popup.hidden).toBe(true);
+    expect(popup.classList.contains("is-open")).toBe(false);
+  });
+
+  it("range mode: first click sets start, hover previews in-range, second click emits { start, end, formatted }", () => {
+    const wrapper = mountDp({
+      value: "2026-07-15",
+      "data-vd-datepicker-range": "",
+    });
+    const input = getInput(wrapper);
+    const selects: unknown[] = [];
+    input.addEventListener("datepicker:select", (e) => {
+      selects.push((e as CustomEvent).detail);
+    });
+    fireFocus(input);
+    const popup = getPopup();
+
+    const day10 = popup.querySelector<HTMLElement>('[data-vd-date="2026-07-10"]')!;
+    clickEl(day10);
+    expect(isOpen(popup)).toBe(true); // stays open after first click
+    const startBtn = popup.querySelector<HTMLElement>('[data-vd-date="2026-07-10"]')!;
+    expect(startBtn.classList.contains("is-range-start")).toBe(true);
+
+    // Hover previews the in-range span.
+    const day18 = popup.querySelector<HTMLElement>('[data-vd-date="2026-07-18"]')!;
+    day18.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+    expect(
+      popup
+        .querySelector<HTMLElement>('[data-vd-date="2026-07-14"]')!
+        .classList.contains("is-in-range"),
+    ).toBe(true);
+
+    clickEl(
+      popup.querySelector<HTMLElement>('[data-vd-date="2026-07-18"]')!,
+    );
+    expect(isOpen(popup)).toBe(false);
+    expect(input.value).toBe("2026-07-10 – 2026-07-18");
+    expect(selects).toHaveLength(1);
+    const detail = selects[0] as {
+      start: Date;
+      end: Date;
+      formatted: string;
+    };
+    expect(detail.formatted).toBe("2026-07-10 – 2026-07-18");
+    expect(ymd(detail.start)).toBe("2026-07-10");
+    expect(ymd(detail.end)).toBe("2026-07-18");
+  });
+
+  it("range mode: second click before the start auto-swaps start/end", () => {
+    const wrapper = mountDp({
+      value: "2026-07-15",
+      "data-vd-datepicker-range": "",
+    });
+    const input = getInput(wrapper);
+    let detail: { start: Date; end: Date; formatted: string } | null = null;
+    input.addEventListener("datepicker:select", (e) => {
+      detail = (e as CustomEvent).detail;
+    });
+    fireFocus(input);
+    const popup = getPopup();
+    clickEl(popup.querySelector<HTMLElement>('[data-vd-date="2026-07-20"]')!);
+    clickEl(popup.querySelector<HTMLElement>('[data-vd-date="2026-07-12"]')!);
+    expect(input.value).toBe("2026-07-12 – 2026-07-20");
+    const d = detail as unknown as { start: Date; end: Date };
+    expect(ymd(d.start)).toBe("2026-07-12");
+    expect(ymd(d.end)).toBe("2026-07-20");
+  });
+
+  it("footer (opt-in): Today selects today, Clear empties the input and fires datepicker:clear", () => {
+    const wrapper = mountDp({
+      value: "2026-07-15",
+      "data-vd-datepicker-footer": "true",
+    });
+    const input = getInput(wrapper);
+    let cleared = 0;
+    input.addEventListener("datepicker:clear", () => {
+      cleared++;
+    });
+    fireFocus(input);
+    const popup = getPopup();
+
+    const footer = popup.querySelector(".vd-datepicker-footer");
+    expect(footer).not.toBeNull();
+    const todayBtn = popup.querySelector<HTMLElement>(".vd-datepicker-today-btn")!;
+    const clearBtn = popup.querySelector<HTMLElement>(".vd-datepicker-clear-btn")!;
+    expect(todayBtn.textContent).toBe("Today");
+    expect(clearBtn.textContent).toBe("Clear");
+
+    clickEl(todayBtn);
+    expect(input.value).toBe(ymd(new Date()));
+    expect(isOpen(popup)).toBe(false);
+
+    fireFocus(input);
+    clickEl(popup.querySelector<HTMLElement>(".vd-datepicker-clear-btn")!);
+    expect(input.value).toBe("");
+    expect(cleared).toBe(1);
+    expect(isOpen(getPopup())).toBe(true); // clear keeps the popup open
+  });
+
+  it("no footer unless data-vd-datepicker-footer='true'", () => {
+    const wrapper = mountDp({ value: "2026-07-15" });
+    fireFocus(getInput(wrapper));
+    expect(getPopup().querySelector(".vd-datepicker-footer")).toBeNull();
+  });
+
+  it("inline input: popup renders inside the wrapper, always open, no trigger icon", () => {
+    const wrapper = mountDp({
+      value: "2026-07-15",
+      "data-vd-datepicker-inline": "",
+    });
+    const input = getInput(wrapper);
+    const popup = getPopup();
+
+    expect(popup.classList.contains("vd-datepicker-inline")).toBe(true);
+    expect(popup.classList.contains("is-open")).toBe(true);
+    expect(popup.hidden).toBe(false);
+    expect(popup.parentElement?.classList.contains("vd-suggest-wrapper")).toBe(
+      true,
+    );
+    // Rendered without any focus interaction.
+    expect(popup.querySelector(".vd-datepicker-grid")).not.toBeNull();
+    expect(popup.querySelector(".vd-datepicker-title")?.textContent).toBe(
+      "July 2026",
+    );
+    // No trigger icon for inline containers.
+    expect(input.closest(".vd-datepicker-input-wrap")).toBeNull();
+    // Outside click does not close an inline calendar.
+    clickEl(document.body);
+    expect(popup.classList.contains("is-open")).toBe(true);
+  });
+
+  it("inline div container: renders the calendar into the div and emits datepicker:select on it", () => {
+    const wrapper = mountInlineDiv();
+    const host = wrapper.get("div[data-vd-datepicker-inline]").element;
+    const popup = host.querySelector(".vd-datepicker-popup");
+    expect(popup).not.toBeNull();
+    expect(popup?.classList.contains("vd-datepicker-inline")).toBe(true);
+    expect(popup?.querySelector(".vd-datepicker-grid")).not.toBeNull();
+
+    let detail: SelectDetail | null = null;
+    host.addEventListener("datepicker:select", (e) => {
+      detail = (e as CustomEvent<SelectDetail>).detail;
+    });
+    const today = new Date();
+    const key = ymd(today);
+    const day = popup?.querySelector<HTMLElement>(
+      '[data-vd-date="' + key + '"]',
+    );
+    expect(day).not.toBeNull();
+    clickEl(day!);
+    const d = detail as unknown as SelectDetail;
+    expect(d.formatted).toBe(key);
+    expect(d.date.getFullYear()).toBe(today.getFullYear());
+  });
+});

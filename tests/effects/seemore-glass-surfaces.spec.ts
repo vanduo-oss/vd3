@@ -215,7 +215,8 @@ describe("Seemore Glass + Surfaces CSS contract", () => {
     expect(navbar).toMatch(
       /left:\s*50%;\s*top:\s*50%;\s*transform:\s*translate\(-50%,\s*-50%\)/,
     );
-    expect(navbar).toMatch(/codepen\.io\/samarkandiy\/pen\/MYwQwZZ/);
+    expect(navbar).toMatch(/137\.508deg/);
+    expect(navbar).not.toMatch(/codepen\.io/);
   });
 
   it("keeps unprefixed backdrop-filter in dist (Chromium needs it)", () => {

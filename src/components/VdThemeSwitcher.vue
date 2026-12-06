@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
+import VdIcon from "./VdIcon.vue";
 import { useThemePreference, type ThemeMode } from "../composables/useTheme";
 
 /**
@@ -27,13 +28,13 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits<{ change: [mode: ThemeMode] }>();
 
-/** Cycle order + Phosphor icon / label mapping mirror the framework donor. */
+/** Cycle order + icon / label mapping. */
 const MODES = ["system", "light", "dark"] as const;
 
 const ICONS: Record<ThemeMode, string> = {
-  system: "ph-desktop",
-  light: "ph-sun",
-  dark: "ph-moon",
+  system: "monitor",
+  light: "sun",
+  dark: "moon",
 };
 
 const LABELS: Record<ThemeMode, string> = {
@@ -180,12 +181,7 @@ onBeforeUnmount(() => {
       @click="toggleMenu"
       @keydown="onToggleKeydown"
     >
-      <i
-        class="ph"
-        :class="iconClass(mode)"
-        data-theme-icon
-        aria-hidden="true"
-      />
+      <VdIcon :name="iconClass(mode)" data-theme-icon />
     </button>
     <div
       class="vd-theme-switcher-menu"
@@ -205,7 +201,7 @@ onBeforeUnmount(() => {
         :aria-label="OPTION_LABELS[m]"
         @click="select(m)"
       >
-        <i class="ph" :class="iconClass(m)" aria-hidden="true" />
+        <VdIcon :name="iconClass(m)" />
       </button>
     </div>
   </div>
@@ -218,6 +214,6 @@ onBeforeUnmount(() => {
     :aria-label="currentLabel"
     @click="cycle"
   >
-    <i class="ph" :class="iconClass(mode)" data-theme-icon aria-hidden="true" />
+    <VdIcon :name="iconClass(mode)" data-theme-icon />
   </button>
 </template>

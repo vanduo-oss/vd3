@@ -22,7 +22,7 @@ export function useMorphBadges(root: Ref<HTMLElement | null>): void {
     while (target.firstChild) target.removeChild(target.firstChild);
     if (safeIcon) {
       const i = document.createElement("i");
-      i.className = `ph ${safeIcon}`;
+      i.className = safeIcon.includes(" ") ? safeIcon : `vd-icon ${safeIcon}`;
       i.style.marginRight = "0.35rem";
       target.appendChild(i);
     }

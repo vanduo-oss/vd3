@@ -2,11 +2,11 @@ import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 
 // Library artifacts, not a prediction of a consumer's tree-shaken application.
-// Baseline after v1.9.4 Fibonacci surfaces and Seemore Glass phi upgrades.
+// Baseline for v2.0.0 (Fibonacci-only palette, zero bundled Phosphor fonts, plus
+// new VdStepper/VdDatepicker/VdTimepicker/useSlider — CSS shrank well under budget).
 const budgets = [
-  ["vd3.min.css", 760000, 116000],
-  ["vd3-core.min.css", 630000, 93000],
-  ["index.js", 425000, 105000],
+  ["vd3.min.css", 620000, 92000],
+  ["index.js", 510000, 126000],
 ];
 for (const [name, rawLimit, gzipLimit] of budgets) {
   const bytes = readFileSync(new URL(`../dist/${name}`, import.meta.url));

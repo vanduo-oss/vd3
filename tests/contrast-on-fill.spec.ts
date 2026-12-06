@@ -17,20 +17,9 @@ const read = (rel: string) => readFileSync(resolve(root, rel), "utf8");
 const tokensCss = read("css/core/tokens.css");
 const rootBody = tokensCss.match(/:root\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
 
-const BRIGHT_HOVER_HUES = [
-  "red",
-  "orange",
-  "gold",
-  "yellow",
-  "lime",
-  "green",
-  "teal",
-  "cyan",
-  "blue",
-] as const;
+const BRIGHT_HOVER_HUES = ["amber", "gold", "yellow", "lime"] as const;
 
 const JEWEL_LIGHT_WHITE_INK_HUES = [
-  "black",
   "crimson",
   "forest",
   "cobalt",
@@ -187,8 +176,8 @@ describe("intentional white-on-dark negatives", () => {
     expect(read("css/components/flow.css")).toMatch(
       /\.vd-flow-caption\s*\{[^}]*color:\s*#fff/,
     );
-    expect(read("css/components/expanding-cards.css")).toMatch(
-      /\.vd-expanding-card-info\s*\{[^}]*color:\s*#fff/,
+    expect(read("css/components/flex-deck.css")).toMatch(
+      /\.vd-flex-deck-meta\s*\{[^}]*color:\s*#fff/,
     );
   });
 });
