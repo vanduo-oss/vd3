@@ -32,9 +32,12 @@ const getBanner = (mode) => `/*! @vanduo-oss/vd3 v${pkg.version} | ${mode} */`;
  */
 function restoreUnprefixedBackdropFilter(css) {
   return css.replace(
-    /-webkit-backdrop-filter\s*:\s*([^;{}()]+(?:\([^)]*\)[^;{}()]*)*)\s*([;}])/g,
-    (_match, value, terminator) => {
+    /-webkit-backdrop-filter\s*:\s*([^;{}]+?)\s*([;}])/g,
+    (match, value, terminator) => {
       const trimmed = value.trim();
+      const opens = (trimmed.match(/\(/g) || []).length;
+      const closes = (trimmed.match(/\)/g) || []).length;
+      if (opens !== closes) return match;
       return `-webkit-backdrop-filter:${trimmed};backdrop-filter:${trimmed}${terminator}`;
     },
   );

@@ -151,7 +151,7 @@ Every documented name, count, import specifier, and export subpath MUST match wh
 
 ### Requirement: agent-skill-reference
 
-`SKILL.md` MUST ship in Agent-Skills format (YAML frontmatter `name` and single-line `description` starting with `Use when`) and stay synchronized with `src/index.ts`, recipes, and `test:skills` (`scripts/check-skills.mjs`).
+`SKILL.md` MUST ship as a lean Agent-Skills index (YAML frontmatter `name` and single-line `description` starting with `Use when`), linking every `Vd*` component and `use*` composable module to its granular `skills/` guide and live `.md` docs, and staying synchronized with `src/index.ts`, `recipes/`, and `test:skills` (`scripts/check-skills.mjs`).
 
 #### Scenario: frontmatter is valid Agent-Skills format
 
@@ -163,7 +163,7 @@ Every documented name, count, import specifier, and export subpath MUST match wh
 
 - **GIVEN** the `SKILL.md` body
 - **WHEN** an agent reads it
-- **THEN** it finds install, `@vanduo-oss/vd3/css`, `app.use(VanduoVue)`, component/composable inventory, theming contract, SSR note, and zero legacy runtime globals
+- **THEN** it finds install, `@vanduo-oss/vd3/css`, `app.use(VanduoVue)`, component/composable index tables linking to `skills/` and docs `.md`, theming contract, SSR note, and zero legacy runtime globals
 
 #### Scenario: Extended contract
 
@@ -174,13 +174,13 @@ Every `Vd*` component, every composable module, and every recipe linked from `SK
 
 ### Requirement: v2-package-metadata
 
-The vd3 `package.json` MUST declare `@vanduo-oss/vd3` (`version` synced with `VD3_VERSION` in `src/index.ts`), MIT-licensed, `type: "module"`, `publishConfig.access: "public"`, `vue >=3.3.0` as the sole peer dependency, exports map `"."`, `"./highlight"`, `"./css"`, `"./tokens.json"`, and `"./package.json"`, and scripts `build`, `typecheck`, `lint`, `format`, `format:check`, `stylelint`, `test`, `test:skills`, `test:size`, `test:specs`, `prepack`, and `release`.
+The `vd3` `package.json` MUST declare `@vanduo-oss/vd3` (`version` synced with `VD3_VERSION` in `src/index.ts`), MIT-licensed, `type: "module"`, `publishConfig.access: "public"`, `vue >=3.3.0` as sole peer dependency, `"skills"` in `files`, exports map `.`, `./highlight`, `./css`, `./tokens.json`, `./package.json`, and scripts `build`, `typecheck`, `lint`, `format`, `stylelint`, `test`, `skills:generate`, `test:skills`, `test:size`, `test:specs`, `prepack`, `release`.
 
 #### Scenario: documented scripts and exports match
 
 - **GIVEN** `package.json` and `src/index.ts`
 - **WHEN** `tests/smoke.spec.ts` runs
-- **THEN** `VD3_VERSION` equals `package.json`'s `version`, `vue` is the sole peer dependency, and exports map exposes `.`, `./highlight`, `./css`, `./tokens.json`, and `./package.json`
+- **THEN** `VD3_VERSION` equals `package.json`'s `version`, `vue` is the sole peer dependency, `"skills"` is published in `files`, and exports map exposes `.`, `./highlight`, `./css`, `./tokens.json`, and `./package.json`
 
 ### Requirement: clean-release-publish
 
@@ -191,3 +191,13 @@ The vd3 `package.json` MUST declare `@vanduo-oss/vd3` (`version` synced with `VD
 - **GIVEN** `package.json`, `CHANGELOG.md`, and `dist/`
 - **WHEN** release readiness is inspected
 - **THEN** `CHANGELOG.md` starts with dated release notes and `dist/` contains zero vendored icon fonts or third-party license files
+
+### Requirement: granular-skills-directory
+
+The package MUST ship `skills/components/*.md` (one per exported `Vd*` component), `skills/composables/*.md` (one per `composables/use*.ts` module), and `skills/recipes/*.md`, each carrying YAML frontmatter (`name`, `export`, `docs`), a deterministic generated API block (`<!-- api:begin --> ... <!-- api:end -->`) built by `scripts/generate-skills.mjs`, and non-empty `## Usage & gotchas` and `## Minimal example` sections.
+
+#### Scenario: every export has a fresh skill file
+
+- **GIVEN** a completed `pnpm run build`
+- **WHEN** `node scripts/generate-skills.mjs --check` and `pnpm run test:skills` run
+- **THEN** every component and composable export has an up-to-date skill file with zero orphan files and zero missing usage sections

@@ -20,6 +20,7 @@ tracks the package only — never docs-site content.
 
 - **Pluggable Palette & Icon Pack APIs**: `setPaletteOptions`, `getPaletteOptions`, `useIconPack`, `setIconPackOptions`, `getIconPackOptions`, `setDefaultIconPack`, `getDefaultIconPack`, `setIconPack`, `resetIconPack`, `resolveIcon`, `BUILTIN_ICON_PACK`, plus `VdThemeCustomizer` `:palettes` / `:iconPacks` / `@select:iconPack` support.
 - **`<VdFlexDeck>` component**: First-class Vue 3 Flex Deck component with `v-model`, `#item`/`#icon` slots, and full keyboard navigation.
+- **Granular per-export agent skills (`skills/`)**: Lean `SKILL.md` index backed by 73 `skills/components/*.md`, 45 `skills/composables/*.md`, and `skills/recipes/*.md` files with compiler-verified API blocks (`pnpm run skills:generate`).
 - **`<VdStepper>`, `<VdDatepicker>`, `<VdTimepicker>`, `<VdGoldenSection>`, `<VdGoldenBento>`, and `useSlider`**: New first-class Vue 3 components (with `StepperStep`, `DateRangeValue`, `GoldenSectionVariant`, `GoldenSectionOrientation`, `GoldenSectionAspect`, `GoldenSurfaceName`, and `GoldenBentoDirection` types), golden-ratio stage/bento CSS (`components/golden-section.css`) and recipes (`recipes/golden-section-row.vue`, `recipes/golden-bento.vue`), plus `useSlider` CSS progress sync composable.
 - **Core Component Polishing**:
   - **Stepper**: Directional `circle -> rail -> circle` GPU-composited (`scaleX` / `scaleY`) progression, automatic checkmark/number swapping in `useStepper`, unified `--vd-color-primary` steps (with `.vd-stepper-success` opt-in), and centered vertical rails.

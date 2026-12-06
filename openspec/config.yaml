@@ -24,7 +24,7 @@ context: |
   localStorage keys keep the vanduo-* prefix.
   Tests: vitest + @vue/test-utils + jsdom. Every exported component/composable has >=1 spec.
   Do not publish openspec/ to npm (files field is dist/, README.md, SKILL.md,
-  CHANGELOG.md, LICENSE, recipes, styles.d.ts).
+  skills/, CHANGELOG.md, LICENSE, recipes, styles.d.ts).
 
 rules:
   proposal:
