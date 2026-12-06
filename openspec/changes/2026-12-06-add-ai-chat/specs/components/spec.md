@@ -248,8 +248,8 @@ when `removable` that emits `remove`. It SHALL accept either a `file`
 `placement`), or `floating` (a fixed-position panel). `open` SHALL be
 controlled via `v-model:open`; `close` SHALL emit on dismissal. The `header`
 slot (default: title + close button) SHALL be the drag handle for `floating`.
-For `floating`, `pos` / `size` SHALL be controlled via `v-model:pos` /
-`v-model:size`; the panel SHALL be draggable by the header and resizable from 8
+For `floating`, `pos` / `windowSize` SHALL be controlled via `v-model:pos` /
+`v-model:windowSize`; the panel SHALL be draggable by the header and resizable from 8
 edges plus a keyboard-accessible `se` handle (arrow keys, Shift for a larger
 step, `aria-label="Resize chat"`), with all geometry clamped to the viewport
 (8px margin, min 280×320, max 2400×2000) through the pure helpers in
@@ -268,13 +268,13 @@ under the `vanduo-chat-<persist>` localStorage key and restored on mount
 
 - **GIVEN** a floating palette at size 400×500
 - **WHEN** the `se` edge is dragged by (-500, -500)
-- **THEN** `update:size` SHALL emit at least the minimum 280×320
+- **THEN** `update:windowSize` SHALL emit at least the minimum 280×320
 
 #### Scenario: keyboard resize on the handle
 
 - **GIVEN** focus on the resize handle
 - **WHEN** ArrowRight is pressed
-- **THEN** `update:size` width SHALL grow by the step (24px; 48px with Shift)
+- **THEN** `update:windowSize` width SHALL grow by the step (24px; 48px with Shift)
 
 #### Scenario: modal and drawer reuse vd3 primitives
 

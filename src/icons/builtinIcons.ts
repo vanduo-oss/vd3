@@ -178,6 +178,33 @@ export const BUILTIN_ICONS: Readonly<Record<string, BuiltinIconDef>> = {
     filledBody:
       '<path d="M12 20.5s-7.5-4.7-9.2-9.2C1.7 8.4 3.7 5 7 5c2 0 3.7 1.1 5 2.8C13.3 6.1 15 5 17 5c3.3 0 5.3 3.4 4.2 6.3-1.7 4.5-9.2 9.2-9.2 9.2Z"/>',
   },
+  "arrow-up": {
+    body: '<path d="M12 19V5M5 12l7-7 7 7"/>',
+  },
+  stop: {
+    body: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+    filledBody: '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>',
+  },
+  paperclip: {
+    body: '<path d="m21 12-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8L13 4.4a3.7 3.7 0 0 1 5.2 5.2l-8.3 8.3a1.8 1.8 0 0 1-2.6-2.6l7.8-7.7"/>',
+  },
+  image: {
+    body: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-9 9"/>',
+  },
+  bot: {
+    body: '<rect x="5" y="8" width="14" height="11" rx="2.5"/><path d="M12 8V4M9 4h6"/><circle cx="9.5" cy="13" r="1" fill="currentColor" stroke="none"/><circle cx="14.5" cy="13" r="1" fill="currentColor" stroke="none"/><path d="M9.5 16.5h5"/>',
+  },
+  user: {
+    body: '<circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/>',
+  },
+  "dots-three": {
+    body: '<circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/>',
+    filledBody:
+      '<circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/>',
+  },
+  wrench: {
+    body: '<path d="M14.5 6.5a4.5 4.5 0 0 0-6 5.6L3 17.6a2 2 0 1 0 2.8 2.8l5.5-5.5a4.5 4.5 0 0 0 5.7-6l-3 3-2.5-.7-.7-2.5 3.7-2.6Z"/>',
+  },
 };
 
 const LEGACY_ALIASES: Readonly<Record<string, string>> = {

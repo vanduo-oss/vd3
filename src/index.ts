@@ -87,6 +87,69 @@ export type { TransitionPreset } from "./components/VdTransition.vue";
 export { default as VdTree } from "./components/VdTree.vue";
 export { default as VdTreeNode } from "./components/VdTreeNode.vue";
 
+// ── AI Chat ──────────────────────────────────────────────────
+export { default as VdChat } from "./components/VdChat.vue";
+export { default as VdChatAttachment } from "./components/VdChatAttachment.vue";
+export { default as VdChatMessage } from "./components/VdChatMessage.vue";
+export type {
+  ChatMessageAction,
+  ChatMessageAvatar,
+  ChatMessageSide,
+  ChatMessageVariant,
+} from "./components/VdChatMessage.vue";
+export { default as VdChatMessages } from "./components/VdChatMessages.vue";
+export type { ChatRoleMessageProps } from "./components/VdChatMessages.vue";
+export { default as VdChatPalette } from "./components/VdChatPalette.vue";
+export type { ChatPaletteVariant } from "./components/VdChatPalette.vue";
+export { default as VdChatPrompt } from "./components/VdChatPrompt.vue";
+export { default as VdChatPromptSubmit } from "./components/VdChatPromptSubmit.vue";
+export { default as VdChatReasoning } from "./components/VdChatReasoning.vue";
+export { default as VdChatShimmer } from "./components/VdChatShimmer.vue";
+export { default as VdChatTool } from "./components/VdChatTool.vue";
+export { default as VdChatTyping } from "./components/VdChatTyping.vue";
+export { default as VdMarkdown } from "./components/VdMarkdown.vue";
+export { renderMarkdown } from "./chat/markdown";
+export type { RenderMarkdownOptions } from "./chat/markdown";
+export {
+  CHAT_WINDOW_KEY_STEP,
+  CHAT_WINDOW_KEY_STEP_LARGE,
+  CHAT_WINDOW_MAX_SIZE,
+  CHAT_WINDOW_MIN_SIZE,
+  CHAT_WINDOW_RESIZE_DIRS,
+  CHAT_WINDOW_VIEWPORT_MARGIN,
+  DEFAULT_CHAT_WINDOW_POS,
+  DEFAULT_CHAT_WINDOW_SIZE,
+  clampChatWindowPoint,
+  clampChatWindowSize,
+  resizeChatWindowBox,
+} from "./chat/window";
+export type {
+  ChatWindowBox,
+  ChatWindowPoint,
+  ChatWindowResizeDir,
+  ChatWindowResizeResult,
+  ChatWindowSize,
+} from "./chat/window";
+export {
+  chatId,
+  chatText,
+  createTextMessage,
+} from "./chat/types";
+export type {
+  ChatFilePart,
+  ChatMessage,
+  ChatPart,
+  ChatReasoningPart,
+  ChatRole,
+  ChatSourcePart,
+  ChatStatus,
+  ChatTextPart,
+  ChatToolPart,
+  ChatToolState,
+  ChatTransport,
+  ChatTransportContext,
+} from "./chat/types";
+
 // ── Layout primitives ────────────────────────────────────────
 export { default as VdBox } from "./components/primitives/VdBox.vue";
 export { default as VdCenter } from "./components/primitives/VdCenter.vue";
@@ -98,6 +161,8 @@ export { default as VdSwitcher } from "./components/primitives/VdSwitcher.vue";
 
 // ── Composables ──────────────────────────────────────────────
 export * from "./composables/useAffix";
+export * from "./composables/useChat";
+export * from "./composables/useChatWindow";
 export * from "./composables/useClickOutside";
 export * from "./composables/useDatepicker";
 export * from "./composables/useDocSearch";
