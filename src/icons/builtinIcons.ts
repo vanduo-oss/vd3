@@ -205,6 +205,9 @@ export const BUILTIN_ICONS: Readonly<Record<string, BuiltinIconDef>> = {
   wrench: {
     body: '<path d="M14.5 6.5a4.5 4.5 0 0 0-6 5.6L3 17.6a2 2 0 1 0 2.8 2.8l5.5-5.5a4.5 4.5 0 0 0 5.7-6l-3 3-2.5-.7-.7-2.5 3.7-2.6Z"/>',
   },
+  "arrows-out-cardinal": {
+    body: '<path d="M12 2v6M12 16v6M2 12h6M16 12h6"/><path d="m9 5 3-3 3 3M9 19l3 3 3-3M5 9 2 12l3 3M19 9l3 3-3 3"/>',
+  },
 };
 
 const LEGACY_ALIASES: Readonly<Record<string, string>> = {
@@ -230,6 +233,8 @@ const LEGACY_ALIASES: Readonly<Record<string, string>> = {
   "warning-circle": "warning",
   "tree-structure": "tree",
   "funnel-simple": "filter",
+  robot: "bot",
+  "arrows-out": "arrows-out-cardinal",
 };
 
 export function resolveBuiltinIcon(

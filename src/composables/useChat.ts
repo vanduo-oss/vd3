@@ -94,7 +94,10 @@ export function useChat(options: UseChatOptions): UseChatReturn {
       } else if (result && typeof (result as Promise<void>).then === "function") {
         await result;
       }
-      if (ctx.signal.aborted) return;
+      if (ctx.signal.aborted) {
+        status.value = "ready";
+        return;
+      }
       status.value = "ready";
       options.onFinish?.(assistant);
     } catch (err) {
@@ -123,8 +126,10 @@ export function useChat(options: UseChatOptions): UseChatReturn {
             createdAt: Date.now(),
           };
     messages.value.push(userMessage);
-    const assistant = newAssistantMessage();
-    messages.value.push(assistant);
+    messages.value.push(newAssistantMessage());
+    // Stream through the reactive proxy (not the raw object) so part
+    // mutations trigger component re-renders.
+    const assistant = messages.value[messages.value.length - 1];
     status.value = "submitted";
     // Let the submitted state paint before the transport starts streaming.
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -156,8 +161,8 @@ export function useChat(options: UseChatOptions): UseChatReturn {
     messages.value = messages.value.slice(0, lastUserIdx + 1);
     const userMessage = messages.value[messages.value.length - 1];
     const run = chain.then(async () => {
-      const assistant = newAssistantMessage();
-      messages.value.push(assistant);
+      messages.value.push(newAssistantMessage());
+      const assistant = messages.value[messages.value.length - 1];
       status.value = "submitted";
       await new Promise((resolve) => setTimeout(resolve, 0));
       status.value = "streaming";

@@ -109,6 +109,30 @@ describe("useChat lifecycle", () => {
     expect(chat.error.value).toBeNull();
   });
 
+  it("stop() settles to ready even when the transport resolves normally on abort", async () => {
+    // Transports that swallow the abort signal (resolve instead of reject)
+    // must still leave the chat in ready state.
+    const chat = useChat({
+      transport: async (_messages, ctx) => {
+        await new Promise<void>((resolve) => {
+          ctx.signal.addEventListener("abort", () => resolve(), { once: true });
+          setTimeout(resolve, 5000);
+        });
+        ctx.onDelta("partial");
+      },
+    });
+    const done = chat.send("hi");
+    for (let i = 0; i < 50 && chat.status.value !== "streaming"; i += 1) {
+      await new Promise((r) => setTimeout(r, 2));
+    }
+    expect(chat.status.value).toBe("streaming");
+    chat.stop();
+    await done;
+    expect(chat.status.value).toBe("ready");
+    expect(chat.error.value).toBeNull();
+    expect(lastAssistant(chat.messages.value).parts).toHaveLength(1);
+  });
+
   it("regenerate() drops the trailing assistant message and resends the last user turn", async () => {
     let calls = 0;
     const chat = useChat({

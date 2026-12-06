@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { mount } from "@vue/test-utils";
-import { nextTick } from "vue";
+import { defineComponent, h, nextTick } from "vue";
 import VdChatMessages from "../../src/components/VdChatMessages.vue";
 import { createTextMessage } from "../../src/chat/types";
+import { useChat } from "../../src/composables/useChat";
 
 const twoMessages = () => [
   createTextMessage("user", "hi", "u1"),
@@ -89,6 +90,37 @@ describe("VdChatMessages", () => {
     await nextTick();
     await new Promise((r) => setTimeout(r, 10));
     expect(scroller.scrollTop).toBe(1000);
+    wrapper.unmount();
+  });
+
+  it("re-renders streamed assistant parts in the DOM (reactive proxy streaming)", async () => {
+    // Regression: useChat used to mutate the raw assistant object captured
+    // before push, so streamed deltas never triggered component re-renders.
+    const chat = useChat({
+      transport: async (_messages, ctx) => {
+        for (const word of ["Hello", " ", "world"]) {
+          await new Promise((r) => setTimeout(r, 5));
+          ctx.onDelta(word);
+        }
+      },
+    });
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h(VdChatMessages, {
+            messages: chat.messages.value,
+            status: chat.status.value,
+          });
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    void chat.send("hi");
+    await new Promise((r) => setTimeout(r, 100));
+    await nextTick();
+    const assistant = wrapper.findAll("article.vd-chat-message").at(-1)!;
+    const md = assistant.find(".vd-markdown");
+    expect(md.exists()).toBe(true);
+    expect(md.text()).toContain("Hello world");
     wrapper.unmount();
   });
 });
