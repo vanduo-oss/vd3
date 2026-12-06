@@ -42,19 +42,18 @@ describe("generated color partials", () => {
     );
   });
 
-  it("contain the [data-palette] switch blocks", () => {
+  it("contain the [data-palette=fibonacci] switch block and zero Open Color", () => {
     const palette = readFileSync(
       resolve(generatedDir, "colors-palette.css"),
       "utf8",
     );
     expect(palette).toContain('[data-palette="fibonacci"]');
-    expect(palette).toContain('[data-palette="open-color"]');
+    expect(palette).not.toContain('[data-palette="open-color"]');
     const fibBase = readFileSync(
       resolve(generatedDir, "colors-fib-base.css"),
       "utf8",
     );
-    // The raw scales both palettes switch between live in the base partial.
-    expect(fibBase).toMatch(/--vd-oc-[a-z]+-\d:/);
+    expect(fibBase).not.toMatch(/--vd-oc-/);
     expect(fibBase).toMatch(/--vd-fib-[a-z]+-\d:/);
   });
 });
@@ -122,16 +121,14 @@ describe("built CSS bundle — glass noise filter", () => {
     expect(has("[class*=col-]")).toBe(false);
   });
 
-  it("does not bundle self-hosted text fonts", () => {
+  it("does not bundle self-hosted text fonts or third-party icon fonts", () => {
     expect(existsSync(resolve(root, "dist", "fonts"))).toBe(false);
-    for (const name of [
-      "vd3.css",
-      "vd3.min.css",
-      "vd3-core.css",
-      "vd3-core.min.css",
-    ]) {
+    expect(existsSync(resolve(root, "dist", "icons", "phosphor"))).toBe(false);
+    expect(existsSync(resolve(root, "dist", "vd3-core.min.css"))).toBe(false);
+    for (const name of ["vd3.css", "vd3.min.css"]) {
       const css = readFileSync(resolve(root, "dist", name), "utf8");
       expect(css.includes("./fonts/"), `${name} references fonts/`).toBe(false);
+      expect(css.includes("./icons/"), `${name} references icons/`).toBe(false);
     }
   });
 

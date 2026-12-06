@@ -101,6 +101,7 @@ export default [
   {
     ignores: [
       'dist/**',
+      'coverage/**',
       'node_modules/**',
       // Generated color partials (Phase 1 token/CSS pipeline output).
       'css/core/generated/**',

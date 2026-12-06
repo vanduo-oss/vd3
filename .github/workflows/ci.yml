@@ -47,4 +47,5 @@ jobs:
       - run: pnpm run build
       - run: pnpm run test:size
       - run: pnpm run test:skills
+      - run: pnpm run test:specs
       - run: pnpm run check:classes

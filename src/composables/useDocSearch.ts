@@ -121,14 +121,14 @@ export interface UseDocSearchController {
 }
 
 const DEFAULT_CATEGORY_ICONS: Record<string, string> = {
-  "getting-started": "ph-rocket-launch",
-  core: "ph-cube",
-  components: "ph-puzzle-piece",
-  interactive: "ph-cursor-click",
-  "data-display": "ph-table",
-  feedback: "ph-bell",
-  meta: "ph-info",
-  default: "ph-file-text",
+  "getting-started": "rocket",
+  core: "cube",
+  components: "puzzle",
+  interactive: "cursor",
+  "data-display": "table",
+  feedback: "bell",
+  meta: "info",
+  default: "file-text",
 };
 
 const ALLOWED_HIGHLIGHT_TAGS = new Set(["mark", "span", "strong", "em"]);
@@ -194,7 +194,7 @@ export function useDocSearch(
   let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 
   const getCategoryIcon = (categorySlug: string): string =>
-    categoryIcons[categorySlug] || categoryIcons.default || "ph-file-text";
+    categoryIcons[categorySlug] || categoryIcons.default || "file-text";
 
   /** Normalized entries built once per `docs` change. */
   interface IndexEntry {

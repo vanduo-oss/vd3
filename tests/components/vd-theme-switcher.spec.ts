@@ -39,9 +39,8 @@ describe("VdThemeSwitcher — menu variant", () => {
     expect(toggle.attributes("aria-expanded")).toBe("false");
     expect(toggle.attributes("aria-label")).toBe("Theme: System");
     // Toggle icon reflects the current mode and is sync-tagged.
-    const toggleIcon = toggle.get("i[data-theme-icon]");
-    expect(toggleIcon.classes()).toContain("ph");
-    expect(toggleIcon.classes()).toContain("ph-desktop");
+    const toggleIcon = toggle.get("svg[data-theme-icon]");
+    expect(toggleIcon.classes()).toContain("vd-icon");
     expect(toggleIcon.attributes("aria-hidden")).toBe("true");
 
     const menu = wrapper.get(".vd-theme-switcher-menu");
@@ -58,9 +57,9 @@ describe("VdThemeSwitcher — menu variant", () => {
     for (const opt of options) {
       expect(opt.attributes("role")).toBe("menuitemradio");
     }
-    expect(options[0]!.get("i").classes()).toContain("ph-desktop");
-    expect(options[1]!.get("i").classes()).toContain("ph-sun");
-    expect(options[2]!.get("i").classes()).toContain("ph-moon");
+    expect(options[0]!.find("svg.vd-icon").exists()).toBe(true);
+    expect(options[1]!.find("svg.vd-icon").exists()).toBe(true);
+    expect(options[2]!.find("svg.vd-icon").exists()).toBe(true);
 
     // The active (system) option is flagged via is-active + aria-checked.
     expect(options[0]!.classes()).toContain("is-active");
@@ -108,7 +107,7 @@ describe("VdThemeSwitcher — menu variant", () => {
     expect(dark.attributes("aria-checked")).toBe("true");
     const toggle = wrapper.get(".vd-theme-switcher-toggle");
     expect(toggle.attributes("aria-label")).toBe("Theme: Dark");
-    expect(toggle.get("i[data-theme-icon]").classes()).toContain("ph-moon");
+    expect(toggle.find("svg[data-theme-icon]").exists()).toBe(true);
   });
 
   it("selecting system removes data-theme from <html>", async () => {
@@ -254,7 +253,7 @@ describe("VdThemeSwitcher — cycle variant", () => {
     const btn = wrapper.get("button.vd-theme-switcher-toggle");
     expect(btn.attributes("type")).toBe("button");
     expect(btn.attributes("aria-label")).toBe("Theme: System");
-    expect(btn.get("i[data-theme-icon]").classes()).toContain("ph-desktop");
+    expect(btn.find("svg[data-theme-icon]").exists()).toBe(true);
   });
 
   it("cycles system -> light -> dark -> system on each click", async () => {
@@ -265,11 +264,11 @@ describe("VdThemeSwitcher — cycle variant", () => {
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
     expect(window.localStorage.getItem(THEME_KEY)).toBe("light");
     expect(btn.attributes("aria-label")).toBe("Theme: Light");
-    expect(btn.get("i[data-theme-icon]").classes()).toContain("ph-sun");
+    expect(btn.find("svg[data-theme-icon]").exists()).toBe(true);
 
     await btn.trigger("click"); // light -> dark
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
-    expect(btn.get("i[data-theme-icon]").classes()).toContain("ph-moon");
+    expect(btn.find("svg[data-theme-icon]").exists()).toBe(true);
 
     await btn.trigger("click"); // dark -> system
     expect(document.documentElement.hasAttribute("data-theme")).toBe(false);

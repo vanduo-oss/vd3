@@ -2,12 +2,19 @@ import type { App, Plugin } from "vue";
 import {
   getThemePersistence,
   setFontOptions,
+  setPaletteOptions,
   setStoragePrefix,
   setThemeDefaults,
   setThemePersistence,
   type FontDef,
+  type PaletteDef,
   type ThemeDefaultsInput,
 } from "./composables/useTheme";
+import {
+  setDefaultIconPack,
+  setIconPackOptions,
+  type IconPackDef,
+} from "./composables/useIconPack";
 import {
   hasStoredMotion,
   initMotion,
@@ -36,6 +43,19 @@ export interface VanduoVueOptions {
    */
   fontOptions?: readonly FontDef[];
   /**
+   * Color palettes the theme layer and customizer offer. Replaces the built-in
+   * Fibonacci-only list when a consumer brings external palette CSS.
+   */
+  paletteOptions?: readonly PaletteDef[];
+  /**
+   * Icon packs registered for `<VdIcon>` and `VdThemeCustomizer`.
+   */
+  iconPackOptions?: readonly IconPackDef[];
+  /**
+   * Default icon pack key (defaults to `"vanduo"`).
+   */
+  defaultIconPack?: string;
+  /**
    * localStorage key prefix for theme preferences (default `"vanduo-"`).
    * Applied synchronously on install, before the theme model first reads
    * storage. Example: `"ts-school-"` → `ts-school-theme-preference`, etc.
@@ -62,8 +82,17 @@ export const VanduoVue: Plugin<VanduoVueOptions> = {
     if (options.storagePrefix !== undefined) {
       setStoragePrefix(options.storagePrefix);
     }
+    if (options.paletteOptions) {
+      setPaletteOptions(options.paletteOptions);
+    }
     if (options.fontOptions) {
       setFontOptions(options.fontOptions);
+    }
+    if (options.iconPackOptions) {
+      setIconPackOptions(options.iconPackOptions);
+    }
+    if (options.defaultIconPack !== undefined) {
+      setDefaultIconPack(options.defaultIconPack);
     }
     if (options.themeDefaults) {
       setThemeDefaults(options.themeDefaults);

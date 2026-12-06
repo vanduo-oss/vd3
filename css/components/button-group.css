@@ -17,6 +17,12 @@
   white-space: nowrap;
 }
 
+/* Adjacent buttons are flush inside a group: the standalone
+ * `.vd-btn + .vd-btn` gap must never fight the -1px / 0 edge sharing below. */
+.vd-btn-group > .vd-btn + .vd-btn {
+  margin-left: 0;
+}
+
 /* Remove inner border-radius for adjacent buttons */
 .vd-btn-group > .vd-btn:not(:first-child) {
   border-top-left-radius: 0;
@@ -167,4 +173,59 @@
 /* Vertical + full-width: stretch the stack across the container */
 .vd-btn-group-vertical.vd-btn-group-full {
   align-items: stretch;
+}
+
+/* Solid variants: flush edges with a hairline divider.
+ * Adjacent solids share fill AND border colour, so the -1px edge-share
+ * renders one undivided bar. Solids after the first get a 0 offset plus a
+ * 24%-of-label-colour hairline so each button stays readable. Outline/ghost
+ * buttons keep the -1px single-stroke edge from the rules above. */
+.vd-btn-group:not(.vd-btn-group-vertical)
+  > :is(
+    .vd-btn-primary,
+    .vd-btn-secondary,
+    .vd-btn-success,
+    .vd-btn-warning,
+    .vd-btn-danger,
+    .vd-btn-error,
+    .vd-btn-info
+  ):not(:first-child),
+.vd-btn-group:not(.vd-btn-group-vertical)
+  > :is(
+    .vd-btn-primary,
+    .vd-btn-secondary,
+    .vd-btn-success,
+    .vd-btn-warning,
+    .vd-btn-danger,
+    .vd-btn-error,
+    .vd-btn-info
+  ):not(:first-child):hover:not(:disabled):not(.disabled):not(.is-disabled) {
+  margin-left: 0;
+  border-left: 1px solid color-mix(in oklab, currentcolor 24%, transparent);
+}
+
+/* Same divider logic for the vertical stack. Kept after the -1px margin rules
+ * above so the 0 offset wins at equal specificity. */
+.vd-btn-group-vertical
+  > :is(
+    .vd-btn-primary,
+    .vd-btn-secondary,
+    .vd-btn-success,
+    .vd-btn-warning,
+    .vd-btn-danger,
+    .vd-btn-error,
+    .vd-btn-info
+  ):not(:first-child),
+.vd-btn-group-vertical
+  > :is(
+    .vd-btn-primary,
+    .vd-btn-secondary,
+    .vd-btn-success,
+    .vd-btn-warning,
+    .vd-btn-danger,
+    .vd-btn-error,
+    .vd-btn-info
+  ):not(:first-child):hover:not(:disabled):not(.disabled):not(.is-disabled) {
+  margin-top: 0;
+  border-top: 1px solid color-mix(in oklab, currentcolor 24%, transparent);
 }

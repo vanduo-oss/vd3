@@ -17,6 +17,7 @@ import {
   RADIUS_OPTIONS,
   THEME_MODES,
   tokens,
+  type BuiltinPalette,
   type ColorDef,
   type FontDef,
   type MotionModeOption,
@@ -27,6 +28,7 @@ import {
 } from "../theme/generated/tokens.data";
 
 export type {
+  BuiltinPalette,
   ColorDef,
   FontDef,
   MotionModeOption,
@@ -106,6 +108,47 @@ export const setDefaultPrimaryMode = (
     activeDefaults = { ...activeDefaults, PRIMARY_MODE: mode };
   }
   return activeDefaults.PRIMARY_MODE;
+};
+
+let activePaletteOptions: readonly PaletteDef[] = PALETTE_OPTIONS;
+
+export const getPaletteOptions = (): readonly PaletteDef[] =>
+  activePaletteOptions;
+
+export const setPaletteOptions = (
+  options: readonly PaletteDef[],
+): readonly PaletteDef[] => {
+  if (options === PALETTE_OPTIONS) {
+    activePaletteOptions = PALETTE_OPTIONS;
+    return activePaletteOptions;
+  }
+  if (!Array.isArray(options) || options.length === 0) {
+    throw new Error(
+      "setPaletteOptions requires a non-empty array of palette definitions",
+    );
+  }
+  const normalized: PaletteDef[] = [];
+  for (const palette of options) {
+    if (
+      !palette ||
+      typeof palette.key !== "string" ||
+      palette.key.trim() === "" ||
+      typeof palette.name !== "string" ||
+      palette.name.trim() === ""
+    ) {
+      throw new Error(
+        "setPaletteOptions entries require non-empty string key and name",
+      );
+    }
+    normalized.push({
+      key: palette.key,
+      name: palette.name,
+      description:
+        typeof palette.description === "string" ? palette.description : "",
+    });
+  }
+  activePaletteOptions = normalized;
+  return activePaletteOptions;
 };
 
 let activeFontOptions: readonly FontDef[] = FONT_OPTIONS;
@@ -229,9 +272,9 @@ const storageKeys = () => ({
   THEME: `${storagePrefix}${STORAGE_SUFFIXES.THEME}`,
 });
 
-const PALETTE_KEYS = PALETTE_OPTIONS.map((p) => p.key);
 const isPalette = (value: string): value is Palette =>
-  (PALETTE_KEYS as readonly string[]).includes(value);
+  value === activeDefaults.PALETTE ||
+  activePaletteOptions.some((p) => p.key === value);
 
 const PRIMARY_KEYS = PRIMARY_COLORS.map((c) => c.key);
 const isPrimaryColor = (value: string): boolean =>

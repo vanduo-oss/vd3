@@ -1,0 +1,76 @@
+/**
+ * Vanduo Framework — Water Field effect
+ *
+ * Golden-angle harmonic domain-warped WebGL fluid surface with GPU-native
+ * concentric pointer ripples. Theme colors bind to `--vd-color-primary`,
+ * `--vd-neutral-*`, and `--vd-bg-primary`.
+ *
+ * Usage:
+ *   <div class="vd-water-field vd-water-field-active" aria-hidden="true">
+ *     <canvas class="vd-water-field-canvas"></canvas>
+ *   </div>
+ *   useWaterField(root);
+ */
+
+:root,
+.vd-water-field {
+  --vd-water-speed: 1.0;
+  --vd-water-intensity: 1.2;
+  --vd-water-grain: 0.04;
+  --vd-water-distort: 0.42;
+  --vd-water-scale: 1.0;
+  --vd-water-primary-weight: 0.9;
+  --vd-water-neutral-weight: 1.05;
+  --vd-water-alpha: 1;
+}
+
+.vd-water-field {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  min-height: 12rem;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--vd-duration-377) var(--vd-ease-out),
+    visibility var(--vd-duration-377) var(--vd-ease-out);
+}
+
+.vd-water-field-active,
+.vd-water-field[data-vd-water-active]:not([data-vd-water-active="false"]) {
+  opacity: 1;
+  visibility: visible;
+}
+
+.vd-water-field-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Full-viewport decorative layer. */
+.vd-water-field-fixed {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: auto;
+  height: auto;
+  min-height: 0;
+}
+
+/* Fill a positioned parent. */
+.vd-water-field-fill {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  min-height: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vd-water-field {
+    transition: none;
+  }
+}

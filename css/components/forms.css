@@ -1248,27 +1248,19 @@ input[type="range"]:not(.vd-slider).range-lg::-moz-range-thumb {
 /* Switch Variables */
 /* stylelint-disable-next-line no-duplicate-selectors -- control-specific tokens stay grouped near their rules. */
 :root {
-  /* Switch: golden rectangle (55x34 outer, 21px thumb) */
-  --vd-switch-width: 3.4375rem;
-  /* 55px - fib */
-  --vd-switch-width-sm: 2.125rem;
-  /* 34px - fib */
-  --vd-switch-width-lg: 5.5625rem;
-  /* 89px - fib */
-  --vd-switch-height: 2.125rem;
-  /* 34px - fib (55/34 ~ phi) */
-  --vd-switch-height-sm: 1.3125rem;
-  /* 21px - fib (34/21 ~ phi) */
-  --vd-switch-height-lg: 3.4375rem;
-  /* 55px - fib (89/55 ~ phi) */
-  --vd-switch-thumb-size: 1.3125rem;
-  /* 21px - fib */
-  --vd-switch-thumb-size-sm: 0.8125rem;
-  /* 13px - fib */
-  --vd-switch-thumb-size-lg: 2.125rem;
-  /* 34px - fib */
-  --vd-switch-thumb-offset: 0.1875rem;
-  /* 3px - fib */
+  /* Switch: golden-ratio pill (44x26 outer, 20px thumb; sm 34x20/14, lg 55x34/26) */
+  --vd-switch-width: 2.75rem; /* 44px - fib */
+  --vd-switch-width-sm: 2.125rem; /* 34px - fib */
+  --vd-switch-width-lg: 3.4375rem; /* 55px - fib */
+  --vd-switch-height: 1.625rem; /* 26px - fib (44/26 ~ phi) */
+  --vd-switch-height-sm: 1.25rem; /* 20px - fib */
+  --vd-switch-height-lg: 2.125rem; /* 34px - fib (55/34 ~ phi) */
+  --vd-switch-thumb-size: 1.25rem; /* 20px - fib */
+  --vd-switch-thumb-size-sm: 0.875rem; /* 14px - fib */
+  --vd-switch-thumb-size-lg: 1.625rem; /* 26px - fib */
+  --vd-switch-thumb-offset: calc(
+    (var(--vd-switch-height) - var(--vd-switch-thumb-size)) / 2
+  );
   --vd-switch-bg-off: var(--vd-color-gray-300);
   --vd-switch-bg-on: var(--vd-color-primary);
   --vd-switch-bg-on-success: var(--vd-color-success);
@@ -1305,12 +1297,53 @@ input[type="range"]:not(.vd-slider).range-lg::-moz-range-thumb {
   gap: 0.75rem;
 }
 
+/* Switch Status Colors - reassign --vd-switch-bg-on on the wrapper so every
+   checked state (including disabled-checked and label-right) follows. */
+.switch-primary,
+.vd-form-switch-primary {
+  --vd-switch-bg-on: var(--vd-color-primary);
+}
+
+.switch-secondary,
+.vd-form-switch-secondary {
+  --vd-switch-bg-on: var(--vd-color-secondary);
+}
+
+.switch-success,
+.vd-form-switch-success {
+  --vd-switch-bg-on: var(--vd-switch-bg-on-success);
+}
+
+.switch-warning,
+.vd-form-switch-warning {
+  --vd-switch-bg-on: var(--vd-switch-bg-on-warning);
+}
+
+.switch-danger,
+.vd-form-switch-danger {
+  --vd-switch-bg-on: var(--vd-color-danger);
+}
+
+.switch-error,
+.vd-form-switch-error {
+  --vd-switch-bg-on: var(--vd-switch-bg-on-error);
+}
+
+.switch-info,
+.vd-form-switch-info {
+  --vd-switch-bg-on: var(--vd-color-info);
+}
+
 /* Native switch styling (label.switch > input + .switch-slider + span pattern) */
 .switch > input[type="checkbox"] {
   position: absolute;
   opacity: 0;
-  width: 0;
-  height: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  margin: 0;
+  cursor: pointer;
 }
 
 .switch-slider {
@@ -1318,7 +1351,7 @@ input[type="range"]:not(.vd-slider).range-lg::-moz-range-thumb {
   width: var(--vd-switch-width);
   height: var(--vd-switch-height);
   background-color: var(--vd-switch-bg-off);
-  border-radius: calc(var(--vd-switch-height) / 2);
+  border-radius: 9999px;
   transition: var(--vd-switch-transition);
   flex-shrink: 0;
 }
@@ -1349,17 +1382,23 @@ input[type="range"]:not(.vd-slider).range-lg::-moz-range-thumb {
 }
 
 .switch > input[type="checkbox"]:focus-visible + .switch-slider {
-  outline: 2px solid var(--vd-input-focus-border-color);
+  outline: 2px solid var(--vd-color-primary);
   outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--vd-color-primary-alpha-20);
 }
 
 .switch > input[type="checkbox"]:disabled + .switch-slider {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
+/* Checked-disabled keeps the ON color so "Locked on" still reads as ON. */
+.switch > input[type="checkbox"]:disabled:checked + .switch-slider {
+  background-color: var(--vd-switch-bg-on);
+}
+
 .switch > input[type="checkbox"]:disabled ~ span {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
@@ -1376,8 +1415,10 @@ input[type="range"]:not(.vd-slider).range-lg::-moz-range-thumb {
 .vd-form-switch-input {
   position: absolute;
   opacity: 0;
-  width: 0;
-  height: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
   margin: 0;
   cursor: pointer;
 }
@@ -1403,7 +1444,7 @@ input[type="range"]:not(.vd-slider).range-lg::-moz-range-thumb {
   width: var(--vd-switch-width);
   height: var(--vd-switch-height);
   background-color: var(--vd-switch-bg-off);
-  border-radius: calc(var(--vd-switch-height) / 2);
+  border-radius: 9999px;
   transition: var(--vd-switch-transition);
   flex-shrink: 0;
   margin-right: 0.75rem;
@@ -1444,22 +1485,31 @@ input[type="range"]:not(.vd-slider).range-lg::-moz-range-thumb {
 .switch-input:focus-visible + .switch-label::before,
 .switch-input:focus-visible ~ .switch-label::before,
 .vd-form-switch-input:focus-visible + .vd-form-switch-label::before {
-  outline: 2px solid var(--vd-input-focus-border-color);
+  outline: 2px solid var(--vd-color-primary);
   outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--vd-color-primary-alpha-20);
 }
 
 .switch-input:disabled + .switch-label,
 .switch-input:disabled ~ .switch-label,
 .vd-form-switch-input:disabled + .vd-form-switch-label {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
+/* Unchecked disabled goes neutral; checked-disabled keeps the ON color so
+   "Locked on" still reads as ON in both Light and Dark mode. */
 .switch-input:disabled + .switch-label::before,
 .switch-input:disabled ~ .switch-label::before,
 .vd-form-switch-input:disabled + .vd-form-switch-label::before {
   background-color: var(--vd-input-bg-disabled);
   cursor: not-allowed;
+}
+
+.switch-input:disabled:checked + .switch-label::before,
+.switch-input:disabled:checked ~ .switch-label::before,
+.vd-form-switch-input:disabled:checked + .vd-form-switch-label::before {
+  background-color: var(--vd-switch-bg-on);
 }
 
 /* Switch Label Position - Right */
@@ -1492,7 +1542,15 @@ input[type="range"]:not(.vd-slider).range-lg::-moz-range-thumb {
   left: auto;
 }
 
-/* Switch Sizes */
+/* Switch Sizes - reassign the dimension tokens on the wrapper so track,
+   thumb, concentric offset and checked travel all recompute together. */
+.switch-sm,
+.vd-form-switch-sm {
+  --vd-switch-width: var(--vd-switch-width-sm);
+  --vd-switch-height: var(--vd-switch-height-sm);
+  --vd-switch-thumb-size: var(--vd-switch-thumb-size-sm);
+}
+
 .switch-sm .switch-label,
 .switch-sm .vd-form-switch-label,
 .vd-form-switch-sm .switch-label,
@@ -1500,31 +1558,11 @@ input[type="range"]:not(.vd-slider).range-lg::-moz-range-thumb {
   font-size: var(--vd-input-font-size-sm);
 }
 
-.switch-sm .switch-label::before,
-.switch-sm .vd-form-switch-label::before,
-.vd-form-switch-sm .switch-label::before,
-.vd-form-switch-sm .vd-form-switch-label::before {
-  width: var(--vd-switch-width-sm);
-  height: var(--vd-switch-height-sm);
-}
-
-.switch-sm .switch-label::after,
-.switch-sm .vd-form-switch-label::after,
-.vd-form-switch-sm .switch-label::after,
-.vd-form-switch-sm .vd-form-switch-label::after {
-  width: var(--vd-switch-thumb-size-sm);
-  height: var(--vd-switch-thumb-size-sm);
-}
-
-.switch-sm .switch-input:checked + .switch-label::after,
-.switch-sm .switch-input:checked ~ .switch-label::after,
-.vd-form-switch-sm
-  .vd-form-switch-input:checked
-  + .vd-form-switch-label::after {
-  left: calc(
-    var(--vd-switch-width-sm) - var(--vd-switch-thumb-size-sm) -
-      var(--vd-switch-thumb-offset)
-  );
+.switch-lg,
+.vd-form-switch-lg {
+  --vd-switch-width: var(--vd-switch-width-lg);
+  --vd-switch-height: var(--vd-switch-height-lg);
+  --vd-switch-thumb-size: var(--vd-switch-thumb-size-lg);
 }
 
 .switch-lg .switch-label,
@@ -1532,58 +1570,6 @@ input[type="range"]:not(.vd-slider).range-lg::-moz-range-thumb {
 .vd-form-switch-lg .switch-label,
 .vd-form-switch-lg .vd-form-switch-label {
   font-size: var(--vd-input-font-size-lg);
-}
-
-.switch-lg .switch-label::before,
-.switch-lg .vd-form-switch-label::before,
-.vd-form-switch-lg .switch-label::before,
-.vd-form-switch-lg .vd-form-switch-label::before {
-  width: var(--vd-switch-width-lg);
-  height: var(--vd-switch-height-lg);
-}
-
-.switch-lg .switch-label::after,
-.switch-lg .vd-form-switch-label::after,
-.vd-form-switch-lg .switch-label::after,
-.vd-form-switch-lg .vd-form-switch-label::after {
-  width: var(--vd-switch-thumb-size-lg);
-  height: var(--vd-switch-thumb-size-lg);
-}
-
-.switch-lg .switch-input:checked + .switch-label::after,
-.switch-lg .switch-input:checked ~ .switch-label::after,
-.vd-form-switch-lg
-  .vd-form-switch-input:checked
-  + .vd-form-switch-label::after {
-  left: calc(
-    var(--vd-switch-width-lg) - var(--vd-switch-thumb-size-lg) -
-      var(--vd-switch-thumb-offset)
-  );
-}
-
-/* Switch Variants */
-.switch-success .switch-input:checked + .switch-label::before,
-.switch-success .switch-input:checked ~ .switch-label::before,
-.vd-form-switch-success
-  .vd-form-switch-input:checked
-  + .vd-form-switch-label::before {
-  background-color: var(--vd-switch-bg-on-success);
-}
-
-.switch-warning .switch-input:checked + .switch-label::before,
-.switch-warning .switch-input:checked ~ .switch-label::before,
-.vd-form-switch-warning
-  .vd-form-switch-input:checked
-  + .vd-form-switch-label::before {
-  background-color: var(--vd-switch-bg-on-warning);
-}
-
-.switch-error .switch-input:checked + .switch-label::before,
-.switch-error .switch-input:checked ~ .switch-label::before,
-.vd-form-switch-error
-  .vd-form-switch-input:checked
-  + .vd-form-switch-label::before {
-  background-color: var(--vd-switch-bg-on-error);
 }
 
 /* Select Variables */

@@ -30,6 +30,28 @@ describe("VdSwitch", () => {
     },
   );
 
+  it.each(["secondary", "success", "warning", "danger", "info"] as const)(
+    "maps variant=%s to the vd-form-switch-<variant> modifier",
+    (variant) => {
+      const wrapper = factory({ variant });
+      expect(wrapper.classes()).toContain("vd-form-switch");
+      expect(wrapper.classes()).toContain(`vd-form-switch-${variant}`);
+    },
+  );
+
+  it("omits a variant modifier for the default primary variant", () => {
+    expect(factory().classes()).toEqual(["vd-form-switch"]);
+  });
+
+  it("combines size and variant modifiers", () => {
+    const wrapper = factory({ size: "lg", variant: "success" });
+    expect(wrapper.classes()).toEqual([
+      "vd-form-switch",
+      "vd-form-switch-lg",
+      "vd-form-switch-success",
+    ]);
+  });
+
   it("reflects modelValue as the checkbox checked state", async () => {
     const wrapper = factory({ modelValue: true });
     expect((wrapper.get("input").element as HTMLInputElement).checked).toBe(

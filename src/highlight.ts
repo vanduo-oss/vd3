@@ -68,7 +68,7 @@ function scan(source: string, rules: Rule[]): Token[] {
     for (const rule of rules) {
       rule.re.lastIndex = i;
       const m = rule.re.exec(source);
-      if (m && m.index === i) {
+      if (m && m.index === i && m[0].length > 0) {
         tokens.push({ type: rule.type, value: m[0] });
         i += m[0].length;
         matched = true;
@@ -380,6 +380,7 @@ function tokenizeHtml(source: string): Token[] {
       }
 
       while (j < len && source[j] !== ">") {
+        const before = j;
         if (/\s/.test(source[j]!)) {
           const wsStart = j;
           while (j < len && /\s/.test(source[j]!)) j++;
@@ -407,6 +408,8 @@ function tokenizeHtml(source: string): Token[] {
         const aStart = j;
         while (j < len && /[^\s=>/]/.test(source[j]!)) j++;
         tokens.push({ type: "attribute", value: source.slice(aStart, j) });
+        // A stray "/" (not part of "/>") matches no branch above — never stall.
+        if (j === before) j++;
       }
 
       if (j < len && source[j] === "/" && source[j + 1] === ">") {

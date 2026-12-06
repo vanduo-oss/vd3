@@ -549,43 +549,43 @@
   "secondary": {
     "0": {
       "$type": "color",
-      "$value": "#fff1fa"
+      "$value": "#ddfff0"
     },
     "1": {
       "$type": "color",
-      "$value": "#ffdcf4"
+      "$value": "#b1fddf"
     },
     "2": {
       "$type": "color",
-      "$value": "#ffbeec"
+      "$value": "#6cf8c8"
     },
     "3": {
       "$type": "color",
-      "$value": "#ff98e4"
+      "$value": "#00ebb2"
     },
     "4": {
       "$type": "color",
-      "$value": "#ff63dc"
+      "$value": "#00d4a0"
     },
     "5": {
       "$type": "color",
-      "$value": "#ef36cb"
+      "$value": "#00be90"
     },
     "6": {
       "$type": "color",
-      "$value": "#d506b3"
+      "$value": "#00a87f"
     },
     "7": {
       "$type": "color",
-      "$value": "#aa008f"
+      "$value": "#008362"
     },
     "8": {
       "$type": "color",
-      "$value": "#7f006a"
+      "$value": "#005d45"
     },
     "9": {
       "$type": "color",
-      "$value": "#570048"
+      "$value": "#003a2a"
     }
   },
   "danger": {

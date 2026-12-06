@@ -196,7 +196,7 @@ const toggleReveal = (): void => {
           :disabled="disabled"
           @click="toggleReveal"
         >
-          <VdIcon :name="revealed ? 'eye-slash' : 'eye'" size="sm" />
+          <VdIcon :name="revealed ? 'eye-off' : 'eye'" size="sm" />
         </button>
       </span>
     </div>

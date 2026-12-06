@@ -1,6 +1,6 @@
 {
   "name": "@vanduo-oss/vd3",
-  "version": "1.9.5",
+  "version": "2.0.0",
   "description": "Vanduo UI for Vue 3 — design system and component library (the vd3 line)",
   "type": "module",
   "homepage": "https://github.com/vanduo-oss/vd3#readme",
@@ -34,9 +34,9 @@
     "dist",
     "README.md",
     "SKILL.md",
+    "skills",
     "CHANGELOG.md",
     "LICENSE",
-    "THIRD-PARTY-LICENSES",
     "recipes",
     "styles.d.ts"
   ],
@@ -58,10 +58,6 @@
       "types": "./styles.d.ts",
       "default": "./dist/vd3.min.css"
     },
-    "./css/core": {
-      "types": "./styles.d.ts",
-      "default": "./dist/vd3-core.min.css"
-    },
     "./tokens.json": "./dist/tokens.json",
     "./package.json": "./package.json"
   },
@@ -81,8 +77,10 @@
     "stylelint": "stylelint \"css/**/*.css\"",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "skills:generate": "node scripts/generate-skills.mjs",
     "test:skills": "node scripts/check-skills.mjs",
-    "test:size": "node scripts/check-size.mjs"
+    "test:size": "node scripts/check-size.mjs",
+    "test:specs": "node scripts/check-specs.mjs"
   },
   "peerDependencies": {
     "vue": ">=3.3.0"

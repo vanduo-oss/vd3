@@ -1,6 +1,7 @@
 /**
  * Vanduo Framework - Datepicker
- * Calendar popup for date selection
+ * Calendar popup for date selection (5-control Nuxt-inspired header,
+ * input trigger icon, inline mode, range mode, Today/Clear footer)
  */
 
 :root {
@@ -16,6 +17,7 @@
   --vd-dp-day-today-color: var(--vd-color-primary, #0d6efd);
   --vd-dp-day-outside-color: var(--vd-text-muted, #6c757d);
   --vd-dp-day-disabled-color: var(--vd-text-disabled, #adb5bd);
+  --vd-dp-range-bg: var(--vd-color-primary-alpha-10);
 
   /* Datepicker Spacing (Fibonacci) */
   --vd-dp-padding: 0.5rem;        /* 8px - fib */
@@ -25,6 +27,7 @@
     7 * var(--vd-dp-cell-size) + 6 * var(--vd-dp-gap) + 2 * var(--vd-dp-padding) + 2px
   );
   --vd-dp-border-radius: var(--vd-border-radius, 0.5rem);
+  --vd-dp-nav-size: 2rem;         /* 32px - fib */
 
   /* Datepicker Z-index */
   --vd-dp-z-index: 1055;
@@ -44,6 +47,65 @@
     --vd-dp-day-hover-bg: var(--vd-bg-primary, #1a1a2e);
     --vd-dp-shadow: 0 0.25rem 0.8125rem rgba(0, 0, 0, 0.3);
   }
+}
+
+/* ========== Component root & input trigger ========== */
+
+.vd-datepicker {
+  position: relative;
+  width: 100%;
+}
+
+.vd-datepicker-input-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+}
+
+.vd-datepicker-input-wrap input,
+.vd-datepicker-input-wrap .vd-input {
+  padding-right: 2.25rem;
+}
+
+.vd-datepicker-input-wrap.is-clearable input,
+.vd-datepicker-input-wrap.is-clearable .vd-input {
+  padding-right: 4.25rem;
+}
+
+.vd-datepicker-trigger-icon {
+  position: absolute;
+  right: 0.75rem;
+  pointer-events: none;
+  color: var(--vd-text-muted, #6c757d);
+  display: inline-flex;
+}
+
+.vd-datepicker-input-clear {
+  position: absolute;
+  right: 2.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--vd-radius-fib-5, 0.3125rem);
+  background: transparent;
+  color: var(--vd-text-muted, #6c757d);
+  cursor: pointer;
+  transition: background var(--vd-duration-144) var(--vd-ease-out), color var(--vd-duration-144) var(--vd-ease-out);
+}
+
+.vd-datepicker-input-clear:hover {
+  background: var(--vd-dp-day-hover-bg);
+  color: var(--vd-text-primary, #212529);
+}
+
+.vd-datepicker-input-clear:focus-visible {
+  outline: 2px solid var(--vd-color-primary, #0d6efd);
+  outline-offset: 1px;
 }
 
 /* ========== Calendar Popup ========== */
@@ -66,7 +128,24 @@
   display: block;
 }
 
-/* ========== Header ========== */
+/* Closed popups are also flagged with the `hidden` attribute so generic DOM
+   queries never see them; the attribute wins over `.is-open`. */
+.vd-datepicker-popup[hidden] {
+  display: none;
+}
+
+/* Inline mode: render in normal document flow, no floating positioning. */
+.vd-datepicker-popup.vd-datepicker-inline {
+  position: relative;
+  display: block;
+  top: auto;
+  left: auto;
+  z-index: auto;
+  box-shadow: var(--vd-shadow-xs, none);
+  margin-top: 0.375rem;
+}
+
+/* ========== Header (5 controls: « ‹ title › ») ========== */
 
 .vd-datepicker-header {
   display: flex;
@@ -76,36 +155,97 @@
   margin-bottom: 0.3125rem;
 }
 
+.vd-datepicker-nav-group {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
 .vd-datepicker-title {
+  border: none;
+  background: transparent;
   font-weight: 600;
   font-size: var(--vd-font-size-base, 1rem);
+  border-radius: var(--vd-radius-fib-5, 0.3125rem);
+  padding: 0.25rem 0.5rem;
+  color: var(--vd-text-primary, #212529);
   cursor: pointer;
+  transition: background var(--vd-duration-144) var(--vd-ease-out), color var(--vd-duration-144) var(--vd-ease-out);
 }
 
 .vd-datepicker-title:hover {
+  background: var(--vd-dp-day-hover-bg);
   color: var(--vd-dp-day-today-color);
 }
 
+.vd-datepicker-title:focus-visible {
+  outline: 2px solid var(--vd-color-primary, #0d6efd);
+  outline-offset: 1px;
+}
+
 .vd-datepicker-prev,
-.vd-datepicker-next {
+.vd-datepicker-next,
+.vd-datepicker-prev-year,
+.vd-datepicker-next-year {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
+  width: var(--vd-dp-nav-size);
+  height: var(--vd-dp-nav-size);
   padding: 0;
   border: none;
-  border-radius: 50%;
-  background: transparent;
+  border-radius: var(--vd-radius-fib-5, 0.3125rem);
   cursor: pointer;
   font-size: 1rem;
-  color: var(--vd-text-primary, #212529);
-  transition: background var(--vd-duration-144) var(--vd-ease-out);
+  transition: background var(--vd-duration-144) var(--vd-ease-out), color var(--vd-duration-144) var(--vd-ease-out);
 }
 
-.vd-datepicker-prev:hover,
-.vd-datepicker-next:hover {
+/* Inner single chevrons: soft-tinted rounded squares. */
+.vd-datepicker-prev,
+.vd-datepicker-next {
+  background: var(--vd-color-primary-alpha-10);
+  color: var(--vd-color-primary, #0d6efd);
+}
+
+.vd-datepicker-prev:hover:not(:disabled),
+.vd-datepicker-next:hover:not(:disabled) {
+  background: var(--vd-color-primary-alpha-20);
+}
+
+/* Outer double chevrons: subtle ghost buttons. */
+.vd-datepicker-prev-year,
+.vd-datepicker-next-year {
+  background: transparent;
+  color: var(--vd-text-secondary, #6c757d);
+}
+
+.vd-datepicker-prev-year:hover:not(:disabled),
+.vd-datepicker-next-year:hover:not(:disabled) {
   background: var(--vd-dp-day-hover-bg);
+}
+
+.vd-datepicker-prev:focus-visible,
+.vd-datepicker-next:focus-visible,
+.vd-datepicker-prev-year:focus-visible,
+.vd-datepicker-next-year:focus-visible {
+  outline: 2px solid var(--vd-color-primary, #0d6efd);
+  outline-offset: 1px;
+}
+
+.vd-datepicker-prev:disabled,
+.vd-datepicker-next:disabled,
+.vd-datepicker-prev-year:disabled,
+.vd-datepicker-next-year:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.vd-datepicker-prev .vd-icon,
+.vd-datepicker-next .vd-icon,
+.vd-datepicker-prev-year .vd-icon,
+.vd-datepicker-next-year .vd-icon {
+  width: 1rem;
+  height: 1rem;
 }
 
 /* ========== Calendar grid (weekday row + week rows) ========== */
@@ -155,12 +295,19 @@
   background: transparent;
   cursor: pointer;
   font-size: 0.875rem;
+  color: var(--vd-text-primary, #212529);
   transition: background var(--vd-duration-144) var(--vd-ease-out), color var(--vd-duration-144) var(--vd-ease-out);
   padding: 0;
+  font-variant-numeric: tabular-nums;
 }
 
-.vd-datepicker-day:hover {
+.vd-datepicker-day:hover:not(.is-disabled) {
   background: var(--vd-dp-day-hover-bg);
+}
+
+.vd-datepicker-day:focus-visible {
+  outline: 2px solid var(--vd-color-primary, #0d6efd);
+  outline-offset: 1px;
 }
 
 .vd-datepicker-day.is-today {
@@ -186,21 +333,18 @@
 
 /* ========== Range ========== */
 
-.vd-datepicker-day.is-range-start {
-  border-radius: 50% 0 0 50%;
-  background: var(--vd-dp-day-selected-bg);
-  color: var(--vd-dp-day-selected-color);
-}
-
-.vd-datepicker-day.is-range-end {
-  border-radius: 0 50% 50% 0;
-  background: var(--vd-dp-day-selected-bg);
-  color: var(--vd-dp-day-selected-color);
-}
-
 .vd-datepicker-day.is-in-range {
-  background: var(--vd-color-primary-alpha-10);
-  border-radius: 0;
+  background: var(--vd-dp-range-bg);
+  color: var(--vd-text-primary, #212529);
+  border-radius: var(--vd-radius-fib-5, 0.3125rem);
+}
+
+.vd-datepicker-day.is-range-start,
+.vd-datepicker-day.is-range-end {
+  background: var(--vd-dp-day-selected-bg);
+  color: var(--vd-dp-day-selected-color);
+  font-weight: 600;
+  border-radius: 50%;
 }
 
 /* ========== Month/Year Picker ========== */
@@ -221,7 +365,8 @@
   background: transparent;
   cursor: pointer;
   text-align: center;
-  transition: background var(--vd-duration-144) var(--vd-ease-out);
+  color: var(--vd-text-primary, #212529);
+  transition: background var(--vd-duration-144) var(--vd-ease-out), color var(--vd-duration-144) var(--vd-ease-out);
 }
 
 .vd-datepicker-month-btn:hover,
@@ -229,8 +374,61 @@
   background: var(--vd-dp-day-hover-bg);
 }
 
+.vd-datepicker-month-btn:focus-visible,
+.vd-datepicker-year-btn:focus-visible {
+  outline: 2px solid var(--vd-color-primary, #0d6efd);
+  outline-offset: 1px;
+}
+
 .vd-datepicker-month-btn.is-selected,
 .vd-datepicker-year-btn.is-selected {
   background: var(--vd-dp-day-selected-bg);
   color: var(--vd-dp-day-selected-color);
+}
+
+/* ========== Footer (Today / Clear) ========== */
+
+.vd-datepicker-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.375rem;
+  margin-top: 0.375rem;
+  border-top: 1px solid var(--vd-dp-border-color);
+}
+
+.vd-datepicker-today-btn,
+.vd-datepicker-clear-btn {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--vd-radius-fib-5, 0.3125rem);
+  transition: background var(--vd-duration-144) var(--vd-ease-out), color var(--vd-duration-144) var(--vd-ease-out);
+}
+
+.vd-datepicker-today-btn {
+  color: var(--vd-color-primary, #0d6efd);
+}
+
+.vd-datepicker-today-btn:hover {
+  background: var(--vd-color-primary-alpha-10);
+}
+
+.vd-datepicker-clear-btn {
+  color: var(--vd-text-muted, #6c757d);
+  font-weight: 500;
+}
+
+.vd-datepicker-clear-btn:hover {
+  background: var(--vd-dp-day-hover-bg);
+  color: var(--vd-text-primary, #212529);
+}
+
+.vd-datepicker-today-btn:focus-visible,
+.vd-datepicker-clear-btn:focus-visible {
+  outline: 2px solid var(--vd-color-primary, #0d6efd);
+  outline-offset: 1px;
 }

@@ -1,0 +1,19 @@
+/**
+ * Vanduo Framework - Icon
+ * Unified sizing and alignment for built-in SVG chrome icons and pluggable icon packs.
+ */
+
+.vd-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  vertical-align: -0.125em;
+  flex-shrink: 0;
+}
+
+.vd-icon-svg {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+}

@@ -83,7 +83,7 @@ describe("useMorphBadges", () => {
 
     // The hidden "next" pane is pre-filled with state index 1 (Published/check).
     const next = badge.querySelector(".vd-morph-next");
-    expect(next?.querySelector("i.ph.ph-check")).not.toBeNull();
+    expect(next?.querySelector("i.vd-icon.ph-check")).not.toBeNull();
     expect(next?.textContent).toBe("Published");
   });
 
@@ -117,9 +117,9 @@ describe("useMorphBadges", () => {
     expect(current).toBe(incomingNext);
     expect(next).toBe(outgoingCurrent);
     expect(current?.textContent).toBe("Published");
-    expect(current?.querySelector("i.ph.ph-check")).not.toBeNull();
+    expect(current?.querySelector("i.vd-icon.ph-check")).not.toBeNull();
     expect(next?.textContent).toBe("Archived");
-    expect(next?.querySelector("i.ph.ph-archive")).not.toBeNull();
+    expect(next?.querySelector("i.vd-icon.ph-archive")).not.toBeNull();
   });
 
   it("wraps around to the first state after the last", () => {
@@ -162,7 +162,7 @@ describe("useMorphBadges", () => {
     const next = badge.querySelector(".vd-morph-next");
     const icon = next?.querySelector("i");
     // "ph-a.b/c!" -> "ph-abc"; margin styled inline.
-    expect(icon?.className).toBe("ph ph-abc");
+    expect(icon?.className).toBe("vd-icon ph-abc");
     expect(icon?.style.marginRight).toBe("0.35rem");
   });
 

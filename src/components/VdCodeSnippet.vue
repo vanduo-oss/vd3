@@ -37,7 +37,10 @@ interface Props {
   vue?: string;
   json?: string;
   defaultOpen?: boolean;
+  /** Toggle label while collapsed (default "Show Code"). */
   toggleLabel?: string;
+  /** Toggle label while expanded (default "Hide Code"). */
+  expandedLabel?: string;
   collapsible?: boolean;
   /** Whether unfold/collapse animations are enabled (default true). */
   animated?: boolean;
@@ -58,7 +61,8 @@ const props = withDefaults(defineProps<Props>(), {
   language: "html",
   copyable: true,
   defaultOpen: false,
-  toggleLabel: "View Code",
+  toggleLabel: "Show Code",
+  expandedLabel: "Hide Code",
   collapsible: true,
   animated: true,
 });
@@ -214,7 +218,7 @@ const onCopy = async (code: string): Promise<void> => {
       @click="toggle"
     >
       <span class="vd-code-snippet-toggle-icon"></span>
-      <span>{{ toggleLabel }}</span>
+      <span>{{ expanded ? expandedLabel : toggleLabel }}</span>
     </button>
     <VdExpandTransition
       :animated="collapsible && animated"

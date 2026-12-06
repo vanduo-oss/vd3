@@ -143,9 +143,8 @@ describe("scripts/build-tokens.mjs output contract", () => {
       ).toBe(true);
     }
     const palettes = mod.PALETTE_OPTIONS as Array<{ key: string }>;
-    expect(Array.isArray(palettes) && palettes.length >= 2).toBe(true);
+    expect(Array.isArray(palettes) && palettes.length === 1).toBe(true);
     expect(palettes.some((p) => p.key === "fibonacci")).toBe(true);
-    expect(palettes.some((p) => p.key === "open-color")).toBe(true);
     const defaults = mod.DEFAULTS as Record<string, string>;
     for (const k of [
       "PALETTE",
@@ -158,8 +157,8 @@ describe("scripts/build-tokens.mjs output contract", () => {
     ]) {
       expect(k in defaults, `DEFAULTS missing ${k}`).toBe(true);
     }
-    expect(defaults.PALETTE, "default palette should be open-color").toBe(
-      "open-color",
+    expect(defaults.PALETTE, "default palette should be fibonacci").toBe(
+      "fibonacci",
     );
     const tokens = mod.tokens as Record<string, string>;
     expect(
@@ -168,32 +167,24 @@ describe("scripts/build-tokens.mjs output contract", () => {
     ).toBe(true);
   });
 
-  it("dual palettes: namespaced scales, OC default, data-palette switch", () => {
+  it("Fibonacci-only built-in palette: namespaced scales, fib default, zero --vd-oc-*", () => {
     const fibBase = read("css/core/generated/colors-fib-base.css");
     const palette = read("css/core/generated/colors-palette.css");
 
-    // Namespaced raw scales present for both palettes (literal hex).
+    // Namespaced raw Fibonacci scales present (literal hex); zero Open Color.
     const baseBody = rootBody(fibBase);
-    expect(baseBody).toMatch(/--vd-oc-primary-5:\s*#[0-9a-f]{6}/i);
     expect(baseBody).toMatch(/--vd-fib-primary-5:\s*#[0-9a-f]{6}/i);
+    expect(baseBody).not.toMatch(/--vd-oc-/);
 
-    // Golden accent track is Fibonacci-only.
+    // Golden accent track is Fibonacci.
     expect(baseBody).toMatch(/--vd-fib-golden-1:\s*#[0-9a-f]{6}/i);
-    expect(baseBody).not.toMatch(/--vd-oc-golden-1:/);
 
-    // Active scale defaults to Open Color; golden stays bound to fib.
+    // Active scale defaults to Fibonacci; golden stays bound to fib.
     const activeBody = rootBody(palette);
-    expect(activeBody).toMatch(/--vd-primary-5:\s*var\(--vd-oc-primary-5\)/);
+    expect(activeBody).toMatch(/--vd-primary-5:\s*var\(--vd-fib-primary-5\)/);
     expect(activeBody).toMatch(/--vd-golden-1:\s*var\(--vd-fib-golden-1\)/);
+    expect(palette).not.toContain('[data-palette="open-color"]');
 
-    // Switch blocks exist and rebind the active scale.
-    const ocBlock = palette.match(
-      /\[data-palette="open-color"\]\s*\{([\s\S]*?)\n\}/,
-    );
-    expect(ocBlock, "missing [data-palette=open-color] block").not.toBeNull();
-    expect((ocBlock as RegExpMatchArray)[1]).toMatch(
-      /--vd-primary-5:\s*var\(--vd-oc-primary-5\)/,
-    );
     const fibBlock = palette.match(
       /\[data-palette="fibonacci"\]\s*\{([\s\S]*?)\n\}/,
     );
@@ -203,17 +194,14 @@ describe("scripts/build-tokens.mjs output contract", () => {
     );
   });
 
-  it("tokens map resolves the active palette to Open Color literals", () => {
+  it("tokens map resolves the active palette to Fibonacci literals", () => {
     const json = JSON.parse(read("dist/tokens.json"));
     const v = json.cssVariables as Record<string, string>;
-    expect(v["--vd-primary-5"], "active should equal oc literal").toBe(
-      v["--vd-oc-primary-5"],
-    );
-    expect(v["--vd-fib-primary-5"], "palettes should differ").not.toBe(
-      v["--vd-oc-primary-5"],
+    expect(v["--vd-primary-5"], "active should equal fib literal").toBe(
+      v["--vd-fib-primary-5"],
     );
     expect(v["--vd-color-primary"], "semantic resolves through active").toBe(
-      v["--vd-oc-primary-5"],
+      v["--vd-fib-primary-5"],
     );
   });
 });

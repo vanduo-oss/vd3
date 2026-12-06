@@ -1,7 +1,7 @@
 # components Specification
 
 ## Purpose
-The 66 exported Vue components: carryover SFCs, layout primitives, motion transitions (`VdTransition`, `VdExpandTransition`), and later additions (dock, auth, snippet chrome, global search, image galleries).
+The 85 exported Vue components: carryover SFCs, layout primitives, motion transitions (`VdTransition`, `VdExpandTransition`), later additions (dock, auth, snippet chrome, global search, image galleries, stepper, datepicker, timepicker, flex deck, golden sections/bento), and the v2 AI chat family (`VdChat*`, `VdMarkdown`).
 
 ## Requirements
 
@@ -332,225 +332,50 @@ document/window listeners.
 
 ### Requirement: vd-theme-switcher-component
 
-`VdThemeSwitcher` MUST port `framework/js/components/theme-switcher.js`
-(466 lines) onto the vd3 theme layer: all reads/writes go through the
-theme-preference singleton (which persists to `vanduo-theme-preference`
-and applies/removes `data-theme` per the existing `theme-preference-model`
-requirement) — the component SHALL NOT touch localStorage or
-`document.documentElement` directly.
+`VdThemeSwitcher` MUST drive theme mode (`light`, `dark`, `system`) through `useThemePreference()` without touching `localStorage` or `document.documentElement` directly, rendering `.vd-theme-switcher` in menu mode (default, with `VdIcon` mode icons, `menuitemradio` options, keyboard Arrow/Escape focus restoration) or cycle mode (`menu=false`).
 
 #### Scenario: menu selection applies and persists
 
 - **GIVEN** a mounted menu-mode switcher with preference `system`
 - **WHEN** the `dark` option is chosen
-- **THEN** `<html>` carries `data-theme="dark"`,
-  `localStorage["vanduo-theme-preference"]` is `dark`, the option has
-  `is-active` + `aria-checked="true"`, and the toggle icon/label reflect
-  dark
+- **THEN** `<html>` carries `data-theme="dark"`, `localStorage["vanduo-theme-preference"]` is `dark`, and the option has `is-active` + `aria-checked="true"`
 
 #### Scenario: cycle mode advances modes
 
 - **GIVEN** a cycle-mode switcher at `light`
 - **WHEN** it is clicked
-- **THEN** the preference becomes `dark`, and a further click returns to
-  `system` (removing `data-theme`)
+- **THEN** the preference becomes `dark`, and a further click returns to `system`
 
 #### Scenario: opening by click moves focus into the menu
 
-- **GIVEN** a mounted menu-mode switcher whose menu is closed, with `dark`
-  the active mode
-- **WHEN** the toggle is activated by click (or Enter/Space)
-- **THEN** the menu opens (`aria-expanded="true"`) and focus moves to the
-  active `dark` `menuitemradio` option (the first option when no mode is
-  active)
+- **GIVEN** a mounted menu-mode switcher whose menu is closed
+- **WHEN** the toggle is activated by click or Enter/Space
+- **THEN** the menu opens (`aria-expanded="true"`) and focus moves into the menu
 
 #### Scenario: escape closes and refocuses the toggle
 
-- **GIVEN** an open switcher menu with focus on one of its options
+- **GIVEN** an open switcher menu with focus on an option
 - **WHEN** Escape is pressed
-- **THEN** the menu closes (`aria-expanded="false"`) and focus returns to
-  the `.vd-theme-switcher-toggle` button
+- **THEN** the menu closes and focus returns to `.vd-theme-switcher-toggle`
 
 #### Scenario: menu keyboard contract
 
 - **GIVEN** an open switcher menu
 - **WHEN** ArrowDown then Escape are pressed
-- **THEN** focus moves to the next option, then the menu closes and the
-  toggle regains focus
+- **THEN** focus moves to the next option, then the menu closes and the toggle regains focus
 
 #### Scenario: two theme components stay in sync
 
 - **GIVEN** a mounted `VdThemeSwitcher` and `VdThemeCustomizer`
 - **WHEN** the switcher sets `dark`
-- **THEN** the customizer's reactive state reflects `dark` without a
-  reload (shared singleton)
+- **THEN** the customizer's reactive state reflects `dark` without a reload
 
 #### Scenario: Extended contract
 
 - **WHEN** the remaining contract for this requirement is applied
 - **THEN** the following behavior holds
 
-In menu mode (default) it renders
-the `.vd-theme-switcher[data-theme-ui="menu"]` contract: a
-`.vd-theme-switcher-toggle` (`aria-expanded`, `aria-label` "Theme: X",
-Phosphor icon `ph-desktop`/`ph-sun`/`ph-moon` for the active mode) and a
-`.vd-theme-switcher-menu` of `menuitemradio` options
-(`data-theme-value`, `is-active` + `aria-checked` on the active mode)
-supporting click, Enter/Space, ArrowDown/ArrowUp cycling, and outside-click
-close. Focus management MUST match the donor: **opening the menu** by click,
-Enter, or Space (in addition to the existing ArrowDown-to-open path) SHALL
-move focus into the menu — to the active `menuitemradio`, or the first option
-when none is active (donor `openMenu`); **pressing Escape while the menu is
-open** — whether the key is handled on the toggle or within the menu — SHALL
-close the menu AND return focus to the `.vd-theme-switcher-toggle` button
-(donor `handleMenuKeydown`), so focus is never stranded on the now-hidden
-menu. With `menu=false` it renders the cycle button unchanged: each
-activation advances system → light → dark → system, and it manages no menu
-focus. While the preference is `system`, a `prefers-color-scheme` change
-SHALL re-apply the effective theme (via the singleton's media listener).
-
-### Requirement: vd-theme-customizer-component
-
-`VdThemeCustomizer` MUST be the promotion of
-`vd2/src/overlays/VdThemeCustomizer.vue` (236 lines), de-pinia'd onto the
-theme-preference singleton.
-
-#### Scenario: swatch writes through the theme layer
-
-- **GIVEN** an open customizer
-- **WHEN** a primary swatch with key `indigo` is clicked
-- **THEN** `<html>` carries `data-primary="indigo"`,
-  `localStorage["vanduo-primary-color"]` is `indigo`, and the swatch has
-  `is-active`
-
-#### Scenario: panel is the default variant
-
-- **GIVEN** `VdThemeCustomizer` mounted with no `variant`
-- **WHEN** the trigger is clicked
-- **THEN** a `.vd-theme-customizer-panel` opens, no
-  `.vd-theme-customizer-fan` exists, and the trigger icon is
-  `ph-paint-roller`
-
-#### Scenario: swatches variant fans the restricted set
-
-- **GIVEN** `variant="swatches"` with `:swatches="['blue', 'teal', 'pink']"`
-- **WHEN** the trigger is clicked
-- **THEN** a `.vd-theme-customizer-fan[role="listbox"]` holds exactly three
-  `.tc-fan-item[role="option"]` blades in `PRIMARY_COLORS` order, no
-  `.vd-theme-customizer-panel` exists, and the trigger icon is `ph-swatches`
-
-#### Scenario: controlled mode does not write the singleton
-
-- **GIVEN** `variant="swatches"` with `:primary="'blue'"` bound
-- **WHEN** the `teal` blade is clicked
-- **THEN** `update:primary` is emitted with `teal`,
-  `localStorage["vanduo-primary-color"]` is untouched, and the active blade
-  stays `blue` until the parent updates the prop
-
-#### Scenario: preview restores on cancel
-
-- **GIVEN** an open uncontrolled fan whose primary is `blue`
-- **WHEN** the pointer enters the `pink` blade and then leaves the fan without
-  clicking
-- **THEN** `data-primary` is `pink` while hovered and back to `blue` after the
-  pointer leaves
-
-#### Scenario: fan closes like the panel
-
-- **GIVEN** an open fan
-- **WHEN** Escape is pressed, or a pointerdown lands outside the fan and
-  trigger
-- **THEN** the fan loses `is-open` and the primary captured at open time is
-  restored
-
-#### Scenario: palette section is opt-in
-
-- **GIVEN** one customizer with defaults and one with `show-palette`
-- **WHEN** their panels render
-- **THEN** only the `show-palette` instance contains the palette section,
-  and choosing `fibonacci` there sets `data-palette="fibonacci"`
-
-#### Scenario: font select absorbs the font switcher
-
-- **GIVEN** an open customizer
-- **WHEN** the font select changes to a non-system font, then back to
-  `system`
-- **THEN** `data-font` is set then removed on `<html>` and
-  `vanduo-font-preference` tracks both writes
-
-#### Scenario: close paths
-
-- **GIVEN** an open panel
-- **WHEN** Escape is pressed (or the overlay is clicked, or a pointerdown
-  lands outside panel and trigger)
-- **THEN** the panel loses `is-open` and the trigger reports
-  `aria-expanded="false"`
-
-#### Scenario: reset restores defaults
-
-- **GIVEN** a customized primary, radius, and font
-- **WHEN** "Reset to Defaults" is clicked
-- **THEN** the singleton returns to `defaultPreference()` values and the
-  `data-*` attributes reflect them
-
-#### Scenario: Full contract
-
-- **WHEN** the remaining contract for this requirement is applied
-- **THEN** the following behavior holds
-
-`VdThemeCustomizer` MUST be the promotion of
-`vd2/src/overlays/VdThemeCustomizer.vue` (236 lines), de-pinia'd onto the
-theme-preference singleton: a `.vd-theme-customizer` root with the
-paint-roller trigger (`aria-label`, `aria-expanded`), a body-teleported
-`.vd-theme-customizer-overlay` and `.vd-theme-customizer-panel`
-(`role="dialog"`, labelled, `is-open` state, positioned under the trigger
-on desktop widths and reset on mobile), and `tc-*` sections rendering
-`PRIMARY_COLORS` swatches, `NEUTRAL_COLORS` swatches, `RADIUS_OPTIONS`
-buttons, and the `FONT_OPTIONS` select — each control marking the active
-value and writing through the singleton's setters (font selection covers
-the absorbed `font-switcher.js` capability: `data-font` application with
-removal for `system`, `vanduo-font-preference` persistence). A
-**`show-palette` prop (default `false`)** SHALL additionally render the
-`PALETTE_OPTIONS` section wired to `setPalette` when true. The panel MUST
-close on Escape, on overlay click, and on outside pointerdown via
-`useClickOutside` (trigger excluded); it SHALL open on the
-`vd:open-customizer` window event and expose `open`/`close`/`toggle`. The
-reset control MUST restore the singleton defaults. All window listeners
-are removed on unmount.
-A **`variant` prop (`panel` | `swatches`, default `panel`)** SHALL select the
-presentation. `panel` is the behavior described above and MUST be unchanged.
-`swatches` SHALL render a body-teleported `.vd-theme-customizer-fan`
-(`role="listbox"`, labelled) of `.tc-fan-item` blades (`role="option"`,
-`aria-selected`, `aria-label` from the color name, `data-color`) in place of
-the overlay and panel, and the trigger SHALL use the `ph-swatches` icon
-instead of `ph-paint-roller`. The trigger element, its classes, and
-`data-theme-customizer-trigger` MUST be identical across variants. Each blade
-MUST carry a `.tc-fan-label` and a `.tc-fan-swatch` whose
-`--vd-swatch-color` is the color value. The swatches variant owns **primary
-only** — it MUST NOT render palette, neutral, radius, font, or reset controls.
-The fan MUST be hinged at the trigger center: the fan root is positioned in
-fixed coordinates at that point and each blade is rotated to its own fan angle
-and pushed out along its own axis, so all blades pivot around one origin. The
-fan MUST fit itself inside the viewport by shrinking the arc (from 120° down to
-a 30° floor) and tilting the base angle so every blade tip stays on screen, and
-MUST re-fit on resize, on scroll, and when `direction` changes.
-A **`swatches` prop (`readonly string[]`)** SHALL restrict the offered blades to
-those `PRIMARY_COLORS` keys, preserving `PRIMARY_COLORS` order; unset offers all
-of `PRIMARY_COLORS`, and unknown keys MUST be ignored.
-A **`direction` prop (`auto` | `up` | `down` | `left` | `right`, default
-`auto`)** SHALL set the fan axis and apply `.fan-{direction}` to the fan root.
-`auto` MUST resolve from the trigger rect by fanning away from the nearest
-viewport edge, and MUST re-resolve on reposition.
-A **`preview` prop (default true)** SHALL apply a blade's hue on pointer enter
-and restore the value captured at open time when the pointer leaves the fan or
-the fan closes without a selection. With `preview` false, only an explicit
-selection SHALL change the hue.
-An optional **`primary` prop** SHALL switch the component into controlled mode.
-When bound, the active value MUST be read from the prop, every change
-(preview, restore, and commit) MUST be emitted as `update:primary`, and the
-component MUST NOT call the singleton's `setPrimary`. When unbound, the
-component MUST read `prefs.primary` and write `setPrimary` as before. Controlled
-mode MUST apply to both variants.
+In menu mode it renders `.vd-theme-switcher[data-theme-ui="menu"]` with `<VdIcon>` mode icons, `menuitemradio` options, Arrow/Escape navigation, and outside-click close. With `menu=false` it cycles `system -> light -> dark -> system`.
 
 ### Requirement: vd-doc-search-component
 
@@ -776,15 +601,7 @@ active star as they change the value.
 
 ### Requirement: vd-modal-component
 
-`VdModal` SHALL render its dialog panel with a base `vd-modal-panel` class plus a
-size modifier `vd-modal-panel-<size>` derived from a `size` prop whose type is
-`"sm" | "md" | "lg" | "xl" | "2xl"` (default `"md"`). Each size modifier SHALL resolve the
-panel's max width from the corresponding `--vd-modal-width-*` token (`sm: 377px`,
-`md: 610px`, `lg: 987px`, `xl: 1280px`, `2xl: min(95dvw, 95dvh * 1.618)`), and every
-size modifier the component can render MUST have a matching selector in the
-shipped CSS (enforced by the class-coverage gate). `VdModal` SHALL default
-`golden` and `stableHeight` to `true` (opt out via `:golden="false"` /
-`:stable-height="false"`).
+`VdModal` SHALL render `.vd-modal-panel` plus `vd-modal-panel-<size>` for `size` `"sm" | "md" | "lg" | "xl" | "2xl"` (default `"md"`), resolving `--vd-modal-width-*` (`377px`..`1280px` and `2xl: min(95dvw, 95dvh * 1.618)`). Every size class MUST pass `check:classes`. `golden` and `stableHeight` MUST default to `true`.
 
 #### Scenario: size maps to a panel width class
 
@@ -865,36 +682,32 @@ The composable SHALL accept a `GlobalSearchAdapter` with async `search(query, { 
 
 ### Requirement: vd-dock-tint-mode
 
-`VdDock` MUST accept a **`tintMode` prop (`surface` | `accent`, default
-`surface`)** controlling how `tint` is applied. `surface` MUST keep painting
-the dock background from the tint hue (the 1.6.0 behavior). `accent` MUST add
-`.vd-dock-tint-accent` alongside `.vd-dock-tint-{hue}` so the pill renders as
-constant ink while `--vd-dock-tint` stays set for items and the `#brand` slot
-to consume.
+`VdDock` MUST accept a **`tintMode` prop (`surface` | `accent`, default `surface`)** controlling how `tint` is applied across `DOCK_TINTS` (including vivid hues `crimson`, `vermilion`, `gold`, `forest`, `cobalt`, and `deep-purple`).
 
 #### Scenario: accent tint keeps the hue but not the surface
 
 - **GIVEN** `VdDock` with `tint="blue"` and `tint-mode="accent"`
 - **WHEN** the DOM is inspected
-- **THEN** the root carries both `vd-dock-tint-blue` and
-  `vd-dock-tint-accent`
+- **THEN** the root carries both `vd-dock-tint-blue` and `vd-dock-tint-accent`
 
 #### Scenario: surface is the default tint mode
 
 - **GIVEN** `VdDock` with `tint="blue"` and no `tint-mode`
 - **WHEN** the DOM is inspected
-- **THEN** the root carries `vd-dock-tint-blue` and does not carry
-  `vd-dock-tint-accent`
+- **THEN** the root carries `vd-dock-tint-blue` and does not carry `vd-dock-tint-accent`
+
+#### Scenario: vivid tint applies dock tint class
+
+- **GIVEN** `VdDock` with `tint="crimson"` and `tint-mode="accent"`
+- **WHEN** the DOM is inspected
+- **THEN** the root carries both `vd-dock-tint-crimson` and `vd-dock-tint-accent`
 
 #### Scenario: Extended contract
 
 - **WHEN** the remaining contract for this requirement is applied
 - **THEN** the following behavior holds
 
-An out-of-range `tintMode` MUST fall back to `surface`, and
-`tintMode="accent"` without a `tint` MUST be a no-op.
-The package root MUST export `DOCK_TINT_MODES` and `DockTintMode` alongside
-the other `DOCK_*` constants and types.
+`surface` MUST paint the dock background from the tint hue; `accent` MUST add `.vd-dock-tint-accent` alongside `.vd-dock-tint-{hue}` so the pill renders as constant ink while `--vd-dock-tint` stays set for items and `#brand`. An out-of-range `tintMode` MUST fall back to `surface`, and `tintMode="accent"` without a `tint` MUST be a no-op. The package root MUST export `DOCK_TINT_MODES` and `DockTintMode` alongside the other `DOCK_*` constants and types.
 
 ### Requirement: vd-dock-component
 
@@ -983,77 +796,40 @@ at `0.5`.
 The component MUST NOT bake an oola / ū mark. Brand content is the `#brand`
 slot. The component MUST NOT pad the document.
 
-### Requirement: vd-dock-item-component
-
-The package root MUST export `VdDockItem`: a `button.vd-dock-item` with an
-optional Phosphor `icon` (via `VdIcon`), a `.vd-dock-label`, and `active`.
-When `active` is true the button SHALL have `.is-active` and
-`aria-current="page"`.
-
-#### Scenario: active item
-
-- **GIVEN** `VdDockItem` with `label="Home"`, `icon="house"`, `active`
-- **WHEN** the DOM is inspected
-- **THEN** the button has `.is-active`, `aria-current="page"`, a `.vd-dock-label`
-  whose text is `Home`, and a Phosphor house icon
-
 ### Requirement: vd-code-snippet-chrome-mode
 
-When any of `html`, `css`, `js`, `shell`, `vue`, or `json` is a non-empty
-string, `VdCodeSnippet` MUST render chrome mode: a `div.vd-code-snippet`
-with the docs-widget markup (toggle, header tablist, panes) instead of the
-simple `figure > pre` contract. Tab order SHALL be HTML → Shell → CSS →
-JavaScript → Vue → JSON, omitting empty props. Labels SHALL be `HTML`,
-`Shell`, `CSS`, `JavaScript`, `Vue`, `JSON`.
+When any of `html`, `css`, `js`, `shell`, `vue`, or `json` is a non-empty string, `VdCodeSnippet` MUST render chrome mode (`div.vd-code-snippet`) with tab order HTML -> Shell -> CSS -> JavaScript -> Vue -> JSON, `defaultOpen` (default `false`), `toggleLabel` (default `"Show Code"`), `expandedLabel` (default `"Hide Code"`), `collapsible` (default `true`), and `copyable` (default `true`).
 
 #### Scenario: tab order and labels
 
-- **GIVEN** `VdCodeSnippet` mounted with non-empty `html`, `shell`, `css`,
-  `js`, `vue`, and `json`
+- **GIVEN** `VdCodeSnippet` mounted with all six tab props
 - **WHEN** the tablist is inspected
-- **THEN** the tabs SHALL be HTML, Shell, CSS, JavaScript, Vue, JSON in
-  that order, each with `role="tab"` and matching `data-lang`
+- **THEN** tabs render in order HTML, Shell, CSS, JavaScript, Vue, JSON with `role="tab"` and matching `data-lang`
 
 #### Scenario: collapse and expand
 
-- **GIVEN** chrome mode with `collapsible` (default) and `defaultOpen`
-  false
+- **GIVEN** chrome mode with `collapsible` (default) and `defaultOpen` false
 - **WHEN** the toggle is clicked
-- **THEN** `data-expanded` SHALL become `"true"`, the toggle
-  `aria-expanded` SHALL be true, content SHALL be `data-visible="true"`,
-  and the active pane SHALL have `tabindex="0"`
+- **THEN** `data-expanded` becomes `"true"`, `aria-expanded` becomes `"true"`, toggle label switches from `"Show Code"` to `"Hide Code"`, and the active pane has `tabindex="0"`
 
 #### Scenario: non-collapsible omits the attribute
 
 - **GIVEN** chrome mode with `collapsible` false
 - **WHEN** the DOM is inspected
-- **THEN** the root MUST NOT have `data-collapsible`, the toggle MUST NOT
-  render, and the content SHALL be visible
+- **THEN** `data-collapsible` is absent, the toggle does not render, and content is visible
 
 #### Scenario: tab props win over code
 
 - **GIVEN** `code` and a non-empty `html` prop
-- **WHEN** the component is mounted
-- **THEN** the root SHALL be `div.vd-code-snippet` and MUST NOT be a
-  `figure`
+- **WHEN** mounted
+- **THEN** root is `div.vd-code-snippet` and not `figure`
 
 #### Scenario: Extended contract
 
 - **WHEN** the remaining contract for this requirement is applied
 - **THEN** the following behavior holds
 
-Chrome mode SHALL accept `defaultOpen` (default false), `toggleLabel`
-(default `"View Code"`), `collapsible` (default true), and `copyable`
-(default true). `data-collapsible` MUST be omitted when `collapsible` is
-false so CSS presence selectors hide the toggle and show content. The
-toggle MUST set `aria-expanded`. Tabs MUST use `role="tablist"`,
-`role="tab"`, `aria-selected`, and `aria-controls` pointing at the
-matching pane. Panes MUST use `role="tabpanel"` and `aria-labelledby`.
-Arrow Left/Right and Home/End MUST move the active tab. The active pane MUST have
-`tabindex="0"` when expanded and `tabindex="-1"` otherwise (axe
-`scrollable-region-focusable`). Copy MUST write the **raw** active-tab
-source, never highlighted HTML. Exactly one copy button MAY render.
-When both `code` and a tab prop are set, chrome mode MUST win.
+Tabs use `role="tablist"`, `role="tab"`, `aria-selected`, `aria-controls`, Arrow Left/Right and Home/End keyboard navigation; copy writes the raw active-tab source.
 
 ### Requirement: vd-code-snippet-highlight-hook
 
@@ -1318,3 +1094,451 @@ when `itemLayout` is `auto` on a vertical edge.
 - **WHEN** it rests on the bottom edge and another rests on the left edge
 - **THEN** the bottom dock includes `vd-dock-items-inline` and the left dock
   includes `vd-dock-items-stack`, and both include `vd-dock-items-auto`
+
+### Requirement: vd-color-rosette
+
+vd3 SHALL provide `VdColorRosette`, a controlled color radiogroup that does not read or write theme state. It SHALL accept `options` (`value`, `label`, `color`), `modelValue`, `shape` (`"blade"` default or `"dot"`), `legend`, and `ariaLabel`. Choosing an option SHALL emit `update:modelValue`. Pointer enter on an option SHALL emit `hover`. Leaving the wheel SHALL emit `leave`.
+
+#### Scenario: Blade shape renders the flared paddle
+
+- **GIVEN** `VdColorRosette` mounted with `shape="blade"` and two or more options
+- **WHEN** the wheel is rendered
+- **THEN** the root SHALL be `role="radiogroup"` with class `vd-color-rosette`
+- **AND** each option SHALL be a `role="radio"` button containing an SVG path of the flared paddle
+- **AND** each option SHALL paint its `color` as a solid circle through `--vd-swatch-color`
+- **AND** options on the left hemisphere SHALL carry `is-left` so their labels stay upright
+
+#### Scenario: Dot shape renders a ring of solid circles
+
+- **GIVEN** `VdColorRosette` mounted with `shape="dot"`
+- **WHEN** the wheel is rendered
+- **THEN** the root SHALL also carry `is-dot`
+- **AND** each option SHALL be a solid circular swatch without the paddle SVG
+
+#### Scenario: Selection and keyboard
+
+- **GIVEN** a rosette whose `modelValue` matches one option
+- **WHEN** that option is inspected
+- **THEN** it SHALL be `aria-checked="true"` and tabbable
+- **AND** the other options SHALL be `tabindex="-1"`
+- **AND WHEN** ArrowRight, ArrowDown, ArrowLeft, ArrowUp, Home, or End is pressed on the radiogroup
+- **THEN** `update:modelValue` SHALL emit the newly checked value
+- **AND** focus SHALL move to that option
+
+#### Scenario: Hover is reported and does not commit
+
+- **GIVEN** a mounted rosette
+- **WHEN** the pointer enters an option
+- **THEN** `hover` SHALL emit that option's value
+- **AND** `update:modelValue` SHALL NOT emit until the option is activated
+- **AND WHEN** the pointer leaves the wheel
+- **THEN** `leave` SHALL emit
+
+#### Scenario: Reduced motion drops the hover scale
+
+- **GIVEN** `prefers-reduced-motion: reduce` without `data-motion="full"`, or `data-motion="reduce"`, or `data-motion="off"`
+- **WHEN** a blade or dot is hovered
+- **THEN** the hover magnification SHALL NOT apply
+- **AND** the item transitions SHALL be suppressed
+
+### Requirement: vd-theme-customizer-v2-component
+
+`VdThemeCustomizer` MUST render `.vd-theme-customizer` with `.vd-theme-customizer-trigger` and support `variant` (`panel` | `swatches` | `studio`), `studioSize` (`full` | `compact`), `studioAlign`, `showScheme`, `copyable`, `Unified | Split` primary mode, `:palettes`, `:iconPacks`, `@select:iconPack`, and `:favicon`. Built-in triggers and controls SHALL render via `<VdIcon>`.
+
+#### Scenario: panel and studio variants open and commit choices
+
+- **GIVEN** `VdThemeCustomizer` mounted with `variant="panel"` or `variant="studio"`
+- **WHEN** the trigger is clicked and swatches, palette, or icon packs are selected
+- **THEN** the matching surface opens, writes through the theme/icon-pack singletons when uncontrolled, and emits `select:*` events
+
+#### Scenario: controlled mode emits without mutating storage
+
+- **GIVEN** `variant="swatches"` or `variant="studio"` with `:primary="'blue'"`
+- **WHEN** `teal` is clicked
+- **THEN** `update:primary` and `select:primary` emit `teal` while `localStorage` remains untouched
+
+### Requirement: vd-dock-item-v2-component
+
+The package root MUST export `VdDockItem`: a `button.vd-dock-item` (or anchor with `href`) with an optional `icon` rendered via `<VdIcon>`, a `.vd-dock-label`, `badge`, `activeIconFill`, `tooltip`, and `active` (`.is-active` + `aria-current="page"`).
+
+#### Scenario: active item renders icon and label
+
+- **GIVEN** `VdDockItem` with `label="Home"`, `icon="house"`, `active`
+- **WHEN** the DOM is inspected
+- **THEN** the button has `.is-active`, `aria-current="page"`, `.vd-dock-label` `Home`, and a `<VdIcon>` SVG
+
+### Requirement: vd-icon-component
+
+`VdIcon` MUST render inline SVGs resolved from `BUILTIN_ICON_PACK` via `resolveIcon(name, { filled, bold }, pack)` using `currentColor`, supporting `name`, `filled`, `bold`, `size` (`sm` | `md` | `lg`), and optional `pack` override without requiring bundled third-party icon fonts.
+
+#### Scenario: built-in and pack-overridden icons render
+
+- **GIVEN** `<VdIcon name="check" />`
+- **WHEN** mounted without external icon packs
+- **THEN** an inline `<svg>` from `BUILTIN_ICON_PACK` renders with `currentColor`
+
+### Requirement: vd-button-and-group-v2-upgrades
+
+`VdButton` MUST support `neutral` variant, `outline`, `circle` (paired with `icon` for 1:1 round buttons), `active`, `pressed` (`aria-pressed`), and `value`; `VdButtonGroup` MUST support segmented single-select `v-model` (`modelValue`, propagating `aria-pressed`/`.is-active` via injection) and `toolbar` mode (`role="toolbar"` with roving Arrow/Home/End focus).
+
+#### Scenario: segmented button group updates v-model
+
+- **GIVEN** `VdButtonGroup` with `modelValue="day"` and child `VdButton` items with `value`
+- **WHEN** another child button is clicked
+- **THEN** `update:modelValue` emits its `value` and `aria-pressed` moves accordingly
+
+### Requirement: vd-stepper-component
+
+The package root MUST export `VdStepper` and `StepperStep`: supporting `modelValue` (0-based active step), `steps`, `orientation` (`horizontal` | `vertical`), `clickable`, `animated` (reactive `is-revealed` + `IntersectionObserver`), `variant` (`primary` | `success`), exposed `next`/`prev`/`setStep`, and `update:modelValue` / `change` emits.
+
+#### Scenario: stepper reveals and navigates steps
+
+- **GIVEN** `VdStepper` with `steps` and `animated`
+- **WHEN** mounted and `next()` is invoked
+- **THEN** `is-revealed` is present, completed steps show check icons, and `update:modelValue` / `change` emit
+
+### Requirement: vd-datepicker-and-timepicker-components
+
+The package root MUST export `VdDatepicker` (with `DateRangeValue`) and `VdTimepicker`: `VdDatepicker` supporting single and `range` selection, `inline` mode, `min`/`max`, `format`, `clearable`, `showFooter` (`Today`/`Clear`), and keyboard-focusable header title drill-up; `VdTimepicker` supporting `columns` and `list` modes, `12h`/`24h` `format`, `step`, `inline`, and `Now`/`Clear` footer.
+
+#### Scenario: datepicker and timepicker emit selections
+
+- **GIVEN** `VdDatepicker` in inline/range mode and `VdTimepicker` in columns/list mode
+- **WHEN** dates or times are selected
+- **THEN** `update:modelValue` and `select` emit the formatted values
+
+### Requirement: vd-slider-and-switch-v2-upgrades
+
+`VdSlider` MUST support single number and dual-thumb `[min, max]` range `v-model`, live `--vd-slider-progress` fill, `size` (`sm` | `md` | `lg`), status `variant`, `ticks`, `tooltip`, and `showValue`; `VdSwitch` MUST support golden-ratio pill sizes (`sm` | `md` | `lg`), status `variant`, and preserved contrast on `:disabled:checked`.
+
+#### Scenario: dual-thumb slider emits tuple
+
+- **GIVEN** `VdSlider` with `range` and `modelValue="[20, 80]"`
+- **WHEN** a thumb changes
+- **THEN** `update:modelValue` emits an updated `[min, max]` tuple
+
+### Requirement: vd-flow-v2-upgrades
+
+`VdFlow` MUST support `modelValue`, `total`, `loop`, `fade`, `autoplay`, `interval`, `indicators` (`>=24x24px` targets), `controls` (`inline` | `overlay` | `none`), `size` (`compact` | `md` | `lg`), WCAG Pause/Play autoplay toggle, and ArrowLeft/ArrowRight navigation.
+
+#### Scenario: flow autoplay pause toggle and navigation
+
+- **GIVEN** `VdFlow` with `autoplay` and `indicators`
+- **WHEN** Pause/Play or Next is clicked
+- **THEN** autoplay pauses/resumes and `update:modelValue` emits the next slide index
+
+### Requirement: vd-flex-deck-component
+
+The package root MUST export `VdFlexDeck` and `FlexDeckItem`: supporting `items`, `modelValue`, `#item` and `#icon` slots, `update:modelValue` and `select` emits, and click/keyboard navigation.
+
+#### Scenario: flex deck activates selected card
+
+- **GIVEN** `VdFlexDeck` with three `FlexDeckItem` entries
+- **WHEN** an item is clicked or activated by keyboard
+- **THEN** `update:modelValue` and `select` emit for that item
+
+### Requirement: vd-golden-section-component
+
+The package root MUST export `VdGoldenSection` (with `GoldenSectionVariant`, `GoldenSectionOrientation`, `GoldenSectionAspect`, `GoldenSurfaceName`) supporting `variant` (`"row"` | `"tile"`, default `"row"`), `reversed`, `orientation` (`"landscape"` | `"portrait"`), `aspect` (`"golden"` | `"square"`), `surface`, `surfaceStep` (`3 | 5 | 8`), `glassStep` (`3 | 5 | 8`), `parallax`, `eyebrow`, `title`, `tag`, `as`, and slots `eyebrow`, `title`, `lead`, `default`, `actions`, and `aside`.
+
+#### Scenario: row variant renders 1:1.618 split and wires aria-labelledby
+
+- **GIVEN** `VdGoldenSection` mounted with `title="Spine"` and an `aside` slot
+- **WHEN** rendered in default and `reversed` modes
+- **THEN** the root `<section>` carries `aria-labelledby` pointing to the title id, `.vd-golden-section-row` is applied, and `reversed` adds `.is-reversed`
+
+#### Scenario: tile variant supports golden landscape, portrait, and square
+
+- **GIVEN** `VdGoldenSection` mounted with `variant="tile"`
+- **WHEN** `orientation="portrait"` or `aspect="square"` is set
+- **THEN** `.vd-golden-section-tile` applies `.is-portrait` or `.is-square` respectively without breaking SSR
+
+#### Scenario: parallax disables cleanly when surface is none or parallax is false
+
+- **GIVEN** `VdGoldenSection` with `surface="none"` or `:parallax="false"`
+- **WHEN** rendered
+- **THEN** `.vd-parallax` and `.vd-surface` backdrop classes are omitted when appropriate without runtime errors
+
+### Requirement: vd-golden-bento-component
+
+The package root MUST export `VdGoldenBento` (with `GoldenBentoDirection`) rendering a `.vd-golden-bento` Fibonacci-square spiral container supporting `direction` (`"cw"` | `"ccw"`, default `"cw"`), `as`, `label`, and `data-count` derived from slotted children.
+
+#### Scenario: bento renders clockwise and counter-clockwise spiral grid
+
+- **GIVEN** `VdGoldenBento` wrapping three or six `VdGoldenSection` tiles
+- **WHEN** mounted with default `direction="cw"` vs `direction="ccw"`
+- **THEN** `.vd-golden-bento` sets `data-count` to the child count and applies `.is-ccw` only when `direction="ccw"`
+
+### Requirement: vd-markdown-safe-renderer
+
+vd3 SHALL provide a general-purpose `VdMarkdown` component and an exported `renderMarkdown(source, opts?)` function that convert a Markdown string to HTML using only first-party code.
+
+#### Scenario: raw HTML is escaped
+
+- **GIVEN** `renderMarkdown('<script>alert(1)</script>')`
+- **WHEN** the result is assigned as HTML
+- **THEN** no `<script>` element SHALL exist in the output
+- **AND** the literal text SHALL appear escaped
+
+
+### Requirement: vd-markdown-safe-renderer-2
+
+The renderer MUST escape all raw HTML in the source before adding its own tags, MUST restrict links to `http:`, `https:`, and `mailto:` destinations (rejecting control characters, HTML entities such as `&colon;`, backslashes, `javascript:`-style schemes, and protocol-relative `//…` URLs — rejected links render as plain text), and MUST emit `rel="noopener noreferrer"` on links.
+
+#### Scenario: dangerous link schemes are neutralized
+
+- **GIVEN** `renderMarkdown('[click](javascript:alert(1))')` and
+  `renderMarkdown('[x](//evil.example)')`
+- **WHEN** the result is inspected
+- **THEN** no `<a>` tag with a non-http(s)/mailto href SHALL exist
+- **AND** the link label SHALL render as plain text
+
+
+### Requirement: vd-markdown-safe-renderer-3
+
+Fenced code blocks MUST be highlighted through the existing `highlightCode` (`vd-tk-*` spans). The renderer MUST support ATX headings, paragraphs, fenced and inline code, bold, italic, strikethrough, links, ordered/unordered lists with 2-space nesting, blockquotes, horizontal rules, and single-newline line breaks (unless `breaks: false`). The renderer MUST NOT throw on partial (mid-stream) input.
+
+#### Scenario: code fences use the first-party highlighter
+
+- **GIVEN** a fenced block with a known language
+- **WHEN** rendered
+- **THEN** the `<pre><code>` content SHALL contain `vd-tk-*` spans
+
+#### Scenario: VdMarkdown renders the safe HTML
+
+- **GIVEN** `VdMarkdown` mounted with `source` containing Markdown
+- **WHEN** the DOM is inspected
+- **THEN** the root SHALL be `.vd-markdown` and contain the rendered elements
+
+
+### Requirement: vd-chat-data-model
+
+vd3 SHALL export the chat data model from the package root: `ChatRole`
+(`"system" | "user" | "assistant"`), `ChatStatus` (`"ready" | "submitted" |
+"streaming" | "error"`), `ChatPart` (union of `text`, `reasoning`, `tool`,
+`file`, `source` parts), `ChatMessage` (`{ id, role, parts, createdAt?,
+metadata? }`), `ChatTransport`, plus helpers `chatText(message)` and
+`createTextMessage(role, text, id?)`.
+
+#### Scenario: text helper concatenates text parts
+
+- **GIVEN** a message with two `text` parts
+- **WHEN** `chatText(message)` is called
+- **THEN** the parts' text SHALL be concatenated in order
+
+### Requirement: vd-chat-layout
+
+`VdChat` SHALL render a `.vd-chat` layout with a `header` slot, a default slot
+for the messages region, and a `prompt` slot for the composer.
+
+#### Scenario: slots land in regions
+
+- **GIVEN** `VdChat` with all three slots filled
+- **WHEN** the DOM is inspected
+- **THEN** `.vd-chat-header`, `.vd-chat-body`, and `.vd-chat-footer` SHALL each
+  contain the respective slot content
+
+### Requirement: vd-chat-messages
+
+`VdChatMessages` SHALL render a scrollable `.vd-chat-messages` region with `role="log"` and `aria-live="polite"`, one `VdChatMessage` per entry of `messages` (overridable via the `message` slot, per-part via the `part` slot), per-role prop overrides via `user` and `assistant`.
+
+#### Scenario: messages render with role defaults
+
+- **GIVEN** one user and one assistant message
+- **WHEN** rendered with default props
+- **THEN** the user message SHALL have `data-side="right"` and the assistant
+  `data-side="left"`
+
+
+### Requirement: vd-chat-messages-2
+
+It SHALL scroll to the bottom on mount, and while `autoScroll` is true it SHALL keep following new content while the user is within `scrollThreshold` (default 80px) of the bottom; otherwise it SHALL show a scroll-to-bottom button that scrolls smoothly to the bottom on click. When `status` is `"submitted"` it SHALL render a `VdChatTyping` indicator (overridable via the `indicator` slot). When `messages` is empty the `empty` slot SHALL render.
+
+#### Scenario: streaming follow vs. user scroll
+
+- **GIVEN** `autoScroll: true` and the container scrolled to the bottom
+- **WHEN** a new part streams in
+- **THEN** the container SHALL remain scrolled to the bottom
+- **AND WHEN** the user scrolls up beyond the threshold
+- **THEN** the scroll-to-bottom button SHALL appear and auto-scroll SHALL pause
+
+
+### Requirement: vd-chat-message
+
+`VdChatMessage` SHALL render an `<article class="vd-chat-message">` for a `message` (`ChatMessage`) with `data-side` (default by role: user `right`, assistant `left`), `data-variant` (`naked | soft | outline | solid`; default user `soft`, assistant `naked`), optional `avatar` (`{ src?, icon?, alt? }`), `compact`, and `actions` (`{ label, icon?, onClick? }[]`) rendered as labelled icon buttons that also emit `action`.
+
+#### Scenario: role defaults and overrides
+
+- **GIVEN** a user message with `side="left"` passed
+- **WHEN** rendered
+- **THEN** `data-side` SHALL be `"left"`
+
+
+### Requirement: vd-chat-message-2
+
+It SHALL render `file` parts as `VdChatAttachment`, `text` parts as `VdMarkdown`, `reasoning` parts as `VdChatReasoning`, `tool` parts as `VdChatTool`, and `source` parts as link chips by default; the `content` slot SHALL override the whole body and the `part` slot individual parts. Slots `leading`, `header`, `files`, `actions` SHALL be supported. `createdAt` SHALL render as a `<time>` in the header area.
+
+#### Scenario: action buttons announce and emit
+
+- **GIVEN** `actions=[{ label: "Copy", icon: "copy" }]`
+- **WHEN** the button is clicked
+- **THEN** the `action` event SHALL fire with `{ action, message }`
+- **AND** the button SHALL carry `aria-label="Copy"`
+
+
+### Requirement: vd-chat-prompt
+
+`VdChatPrompt` SHALL render a `<form class="vd-chat-prompt">` with an autogrowing `<textarea>` bound to `modelValue` (`update:modelValue`), growing up to `maxRows` (default 8). Enter without Shift SHALL submit; Shift+Enter SHALL insert a newline.
+
+#### Scenario: Enter submits, Shift+Enter does not
+
+- **GIVEN** a mounted `VdChatPrompt` with text
+- **WHEN** Enter is pressed without Shift
+- **THEN** `submit` SHALL emit with the current text
+- **AND WHEN** Enter is pressed with Shift
+- **THEN** `submit` SHALL NOT emit
+
+
+### Requirement: vd-chat-prompt-2
+
+It SHALL emit `submit` with `{ text, files }` and reset the draft via `update:modelValue("")` on submit, re-emit `stop` / `reload` from its default submit button, and support `v-model:files` (`File[]`) with attachment chips in the `header` slot and an attach button (hidden `<input type="file">`) when `allowAttachments`. Slots `header`, `tools`, `footer` SHALL be supported; with no `footer` slot a default footer with `VdChatPromptSubmit` SHALL render.
+
+#### Scenario: autogrow respects maxRows
+
+- **GIVEN** `maxRows: 3`
+- **WHEN** the value grows beyond three rows
+- **THEN** the textarea height SHALL stop growing and scroll internally
+
+
+### Requirement: vd-chat-prompt-submit
+
+`VdChatPromptSubmit` SHALL render a button whose behavior follows `status`:
+`ready` → send icon + emits `submit`; `submitted` or `streaming` → stop icon +
+emits `stop`; `error` → retry icon + emits `reload`. It SHALL accept `disabled`,
+`variant`, `color`, `size` forwarded to the underlying `VdButton`.
+
+#### Scenario: status drives the button
+
+- **GIVEN** `status="streaming"`
+- **WHEN** the button is clicked
+- **THEN** `stop` SHALL emit
+- **AND WHEN** `status="error"`
+- **THEN** clicking SHALL emit `reload`
+
+### Requirement: vd-chat-typing
+
+`VdChatTyping` SHALL render `.vd-chat-typing` with `role="status"`, three
+animated dots, and a screen-reader-only `label` (default "Assistant is
+typing"). The dot animation SHALL be disabled under `prefers-reduced-motion` /
+`data-motion="reduce|off"`.
+
+#### Scenario: accessible announcement
+
+- **GIVEN** a mounted `VdChatTyping`
+- **WHEN** the DOM is inspected
+- **THEN** `role="status"` SHALL be present with the label text
+
+### Requirement: vd-chat-shimmer
+
+`VdChatShimmer` SHALL render `.vd-chat-shimmer` showing `text` (default
+"Loading") with a CSS gradient shimmer animation, disabled under reduced
+motion.
+
+#### Scenario: renders text with shimmer class
+
+- **GIVEN** `text="Thinking"`
+- **WHEN** rendered
+- **THEN** the element SHALL contain "Thinking" and the shimmer class
+
+### Requirement: vd-chat-reasoning
+
+`VdChatReasoning` SHALL render a collapsible `.vd-chat-reasoning` block with a
+toggle button (`aria-expanded`, chevron) labelled "Thinking…" (or `label`),
+whose body renders `text` through `VdMarkdown`. While `state` is `"streaming"`
+the block SHALL be open; when `state` becomes `"done"` the user's toggle
+choice SHALL persist. It SHALL support `open` / `update:open` and an optional
+`duration` display.
+
+#### Scenario: streaming auto-opens
+
+- **GIVEN** `state="streaming"`
+- **WHEN** rendered
+- **THEN** the toggle SHALL have `aria-expanded="true"`
+- **AND WHEN** the component updates to `state="done"`
+- **THEN** the block SHALL close unless the user opened it
+
+### Requirement: vd-chat-tool
+
+`VdChatTool` SHALL render a collapsible `.vd-chat-tool` row for a tool
+invocation: state icon (spinner while running, check when `output-available`,
+error icon on `output-error`), title `tool` plus a status caption, and an
+expandable body with the pretty-printed JSON of `args` / `result` / `error`
+highlighted as JSON. It SHALL auto-open while the state is not terminal.
+
+#### Scenario: terminal states collapse by default
+
+- **GIVEN** `state="output-available"`
+- **WHEN** rendered
+- **THEN** `aria-expanded` SHALL be `"false"`
+- **AND WHEN** `state="input-available"`
+- **THEN** `aria-expanded` SHALL be `"true"`
+
+### Requirement: vd-chat-attachment
+
+`VdChatAttachment` SHALL render a `.vd-chat-attachment` chip with a media icon
+(image vs generic file by `mediaType`), `name`, an optional upload progress bar
+when `progress < 1`, and a remove button (`aria-label="Remove attachment"`)
+when `removable` that emits `remove`. It SHALL accept either a `file`
+(`ChatFilePart`) or flat `name` / `mediaType` / `url` / `progress` props.
+
+#### Scenario: remove emits
+
+- **GIVEN** a mounted attachment with `removable: true`
+- **WHEN** the remove button is clicked
+- **THEN** `remove` SHALL emit
+
+### Requirement: vd-chat-palette
+
+`VdChatPalette` SHALL embed chat content in a surface chosen by `variant`: `modal` (default, via `VdModal`), `drawer` (via `VdOffcanvas`, `side` → `placement`), or `floating` (a fixed-position panel). `open` SHALL be controlled via `v-model:open`; `close` SHALL emit on dismissal. The `header` slot (default: title + close button) SHALL be the drag handle for `floating`.
+
+#### Scenario: floating window drags and clamps
+
+- **GIVEN** `variant="floating"` with `pos={x:100,y:100}`
+- **WHEN** the header is dragged left by 500px in a 1280px viewport
+- **THEN** `update:pos` SHALL emit an x clamped to the viewport margin (≥ 8)
+
+
+### Requirement: vd-chat-palette-2
+
+For `floating`, `pos` / `windowSize` SHALL be controlled via `v-model:pos` / `v-model:windowSize`; the panel SHALL be draggable by the header and resizable from 8 edges plus a keyboard-accessible `se` handle (arrow keys, Shift for a larger step, `aria-label="Resize chat"`), with all geometry clamped to the viewport (8px margin, min 280×320, max 2400×2000) through the pure helpers in `src/chat/window.ts`.
+
+#### Scenario: resize respects minimum size
+
+- **GIVEN** a floating palette at size 400×500
+- **WHEN** the `se` edge is dragged by (-500, -500)
+- **THEN** `update:windowSize` SHALL emit at least the minimum 280×320
+
+
+### Requirement: vd-chat-palette-3
+
+When `persist` is set, `{ pos, size }` SHALL be stored under the `vanduo-chat-<persist>` localStorage key and restored on mount (client-only, SSR-safe). `compact` SHALL propagate to descendant `VdChatMessages` / `VdChatMessage` via provide/inject.
+
+#### Scenario: keyboard resize on the handle
+
+- **GIVEN** focus on the resize handle
+- **WHEN** ArrowRight is pressed
+- **THEN** `update:windowSize` width SHALL grow by the step (24px; 48px with Shift)
+
+#### Scenario: modal and drawer reuse vd3 primitives
+
+- **GIVEN** `variant="modal" open` and `variant="drawer" open`
+- **WHEN** rendered
+- **THEN** the content SHALL appear inside `VdModal` / `VdOffcanvas` markup
+
+#### Scenario: compact propagates
+
+- **GIVEN** `VdChatPalette` with `compact` wrapping a `VdChatMessages`
+- **WHEN** a message renders
+- **THEN** the message SHALL carry `is-compact`
+
+

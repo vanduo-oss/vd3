@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import VdColorRosette from "./VdColorRosette.vue";
+import VdIcon from "./VdIcon.vue";
 import { useClickOutside } from "../composables/useClickOutside";
+import {
+  getIconPackOptions,
+  useIconPack,
+  type IconPackDef,
+} from "../composables/useIconPack";
 import {
   motionMode,
   setMotion,
@@ -11,16 +17,17 @@ import {
 import {
   useThemePreference,
   getFontOptions,
+  getPaletteOptions,
   getStoragePrefix,
   getThemeDefaults,
   setFontOptions,
   NEUTRAL_COLORS,
-  PALETTE_OPTIONS,
   PRIMARY_COLORS,
   PRIMARY_COLOR_MODES,
   RADIUS_OPTIONS,
   type FontDef,
   type Palette,
+  type PaletteDef,
   type PrimaryColorMode,
   type RadiusOption,
   type ThemeMode,
@@ -53,16 +60,22 @@ import type {
 interface Props {
   /** Header title and accessible dialog label in `variant="studio"` (default `"Theme Customizer"`). */
   title?: string;
-  /** Render the palette-selection switch (Open Color / Fibonacci). */
+  /** Render the palette-selection switch when multiple palettes are available. */
   showPalette?: boolean;
   /** Render the font-family selector. */
   showFont?: boolean;
+  /** Render the icon-pack selector when multiple icon packs are available. */
+  showIconPack?: boolean;
   /** Render the motion mode control (auto/full/reduce/off). */
   showMotion?: boolean;
   /** Render the Unified | Split primary color scope toggle (`panel` & `studio`). */
   showPrimaryMode?: boolean;
+  /** Custom palette catalog. */
+  palettes?: readonly PaletteDef[];
   /** Custom font catalog. */
   fonts?: readonly FontDef[];
+  /** Custom icon-pack catalog. */
+  iconPacks?: readonly IconPackDef[];
   /** Presentation mode: `panel` (default), `swatches`, or `studio`. */
   variant?: ThemeCustomizerVariant;
   /** Initial / controlled size mode for `variant="studio"` (`full` default, or `compact`). */
@@ -109,6 +122,7 @@ const props = withDefaults(defineProps<Props>(), {
   title: "Theme Customizer",
   showPalette: true,
   showFont: true,
+  showIconPack: true,
   showMotion: true,
   showPrimaryMode: true,
   variant: "panel",
@@ -130,7 +144,9 @@ const props = withDefaults(defineProps<Props>(), {
   primaryMode: undefined,
   primaryLight: undefined,
   primaryDark: undefined,
+  palettes: undefined,
   fonts: undefined,
+  iconPacks: undefined,
   favicon: false,
 });
 
@@ -145,6 +161,7 @@ const emit = defineEmits<{
   "select:primaryMode": [value: PrimaryColorMode];
   "select:neutral": [value: string];
   "select:font": [value: string];
+  "select:iconPack": [value: string];
   "select:radius": [value: RadiusOption];
   "select:motion": [value: MotionMode];
   "select:palette": [value: Palette];
@@ -158,6 +175,10 @@ const prefs = themeEngine.state;
 const scopeState = themeEngine.primaryScope;
 const { reduced: reducedMotion, off: motionOff } = useReducedMotion();
 const fontList = computed(() => props.fonts ?? getFontOptions());
+const paletteList = computed(() => props.palettes ?? getPaletteOptions());
+const iconPackEngine = useIconPack();
+const iconPackList = computed(() => props.iconPacks ?? getIconPackOptions());
+const activeIconPackKey = computed(() => iconPackEngine.activePackKey.value);
 
 const resolvedStudioSizeKey = computed(
   () => props.studioSizeStorageKey || `${getStoragePrefix()}studio-size`,
@@ -360,13 +381,13 @@ const STUDIO_SCHEME_OPTIONS: readonly {
   ariaLabel: string;
   icon: string;
 }[] = [
-  { key: "light", label: "Light", ariaLabel: "Light theme", icon: "ph-sun" },
-  { key: "dark", label: "Dark", ariaLabel: "Dark theme", icon: "ph-moon" },
+  { key: "light", label: "Light", ariaLabel: "Light theme", icon: "sun" },
+  { key: "dark", label: "Dark", ariaLabel: "Dark theme", icon: "moon" },
   {
     key: "system",
     label: "System",
     ariaLabel: "System theme",
-    icon: "ph-desktop",
+    icon: "monitor",
   },
 ];
 
@@ -451,12 +472,17 @@ const setFont = (font: string): void => {
   themeEngine.setFont(font);
   emit("select:font", font);
 };
+const setIconPackChoice = (packKey: string): void => {
+  iconPackEngine.setIconPack(packKey);
+  emit("select:iconPack", packKey);
+};
 const setMotionMode = (mode: MotionMode): void => {
   setMotion(mode);
   emit("select:motion", mode);
 };
 const reset = (): void => {
   themeEngine.reset();
+  iconPackEngine.resetIconPack();
   setMotion("auto");
   if (isStudio.value) {
     snapshotPrimary.value = activePrimary.value;
@@ -588,7 +614,7 @@ const positionPanel = (): void => {
 const FAN_SPREAD = 120;
 const FAN_SPREAD_MIN = 30;
 const HINGE_GAP = 26;
-const VIEWPORT_GAP = 14;
+const VIEWPORT_GAP = 8;
 const FAN_BLADE_FALLBACK = 96;
 
 const FAN_BASE_ANGLES: Record<SwatchFanDirection, number> = {
@@ -1565,16 +1591,10 @@ defineExpose({ open, close, toggle });
         class="tc-trigger-icon-stack"
         aria-hidden="true"
       >
-        <i
-          class="ph ph-swatches tc-trigger-icon-outline"
-          aria-hidden="true"
-        ></i>
-        <i
-          class="ph-fill ph-swatches tc-trigger-icon-fill"
-          aria-hidden="true"
-        ></i>
+        <VdIcon name="swatches" class="tc-trigger-icon-outline" />
+        <VdIcon name="swatches" filled class="tc-trigger-icon-fill" />
       </span>
-      <i v-else class="ph ph-paint-roller" aria-hidden="true"></i>
+      <VdIcon v-else name="palette" />
     </button>
 
     <Teleport v-if="isSwatches" to="body">
@@ -1642,10 +1662,7 @@ defineExpose({ open, close, toggle });
           <div class="tc-studio-inner">
             <div class="tc-studio-header">
               <div class="tc-studio-title-wrap">
-                <i
-                  class="ph ph-swatches tc-studio-title-icon"
-                  aria-hidden="true"
-                ></i>
+                <VdIcon name="swatches" class="tc-studio-title-icon" />
                 <div>
                   <h3 class="tc-studio-title">{{ title }}</h3>
                   <p v-if="isFullStudio" class="tc-studio-subtitle">
@@ -1686,7 +1703,7 @@ defineExpose({ open, close, toggle });
                     :tabindex="activeThemeMode === s.key ? 0 : -1"
                     @click="setSchemeChoice(s.key)"
                   >
-                    <i :class="`ph ${s.icon}`" aria-hidden="true"></i>
+                    <VdIcon :name="s.icon" size="sm" />
                     <span v-if="isFullStudio">{{ s.label }}</span>
                   </button>
                 </div>
@@ -1730,10 +1747,7 @@ defineExpose({ open, close, toggle });
                   title="Copy setThemeDefaults(...) snippet"
                   @click="copyThemeConfig"
                 >
-                  <i
-                    :class="isCopied ? 'ph ph-check' : 'ph ph-copy'"
-                    aria-hidden="true"
-                  ></i>
+                  <VdIcon :name="isCopied ? 'check' : 'copy'" size="sm" />
                   <span v-if="isFullStudio">{{
                     isCopied ? "Copied" : "Copy"
                   }}</span>
@@ -1750,10 +1764,7 @@ defineExpose({ open, close, toggle });
                   title="Reset to defaults"
                   @click="reset"
                 >
-                  <i
-                    class="ph ph-arrow-counter-clockwise"
-                    aria-hidden="true"
-                  ></i>
+                  <VdIcon name="reset" size="sm" />
                   <span v-if="isFullStudio">Reset</span>
                 </button>
 
@@ -1764,7 +1775,7 @@ defineExpose({ open, close, toggle });
                   aria-label="Close theme customizer"
                   @click="close"
                 >
-                  <i class="ph ph-x" aria-hidden="true"></i>
+                  <VdIcon name="close" size="sm" />
                 </button>
               </div>
             </div>
@@ -1784,7 +1795,7 @@ defineExpose({ open, close, toggle });
                         class="tc-studio-split-chip"
                         title="Light theme primary"
                       >
-                        <i class="ph ph-sun" aria-hidden="true"></i>
+                        <VdIcon name="sun" size="sm" />
                         <i
                           class="tc-studio-mini-dot"
                           :style="{ '--vd-swatch-color': splitLightDef.color }"
@@ -1799,7 +1810,7 @@ defineExpose({ open, close, toggle });
                         class="tc-studio-split-chip"
                         title="Dark theme primary"
                       >
-                        <i class="ph ph-moon" aria-hidden="true"></i>
+                        <VdIcon name="moon" size="sm" />
                         <i
                           class="tc-studio-mini-dot"
                           :style="{ '--vd-swatch-color': splitDarkDef.color }"
@@ -1846,13 +1857,13 @@ defineExpose({ open, close, toggle });
                     </div>
 
                     <div
-                      v-if="showPalette"
+                      v-if="showPalette && paletteList.length > 1"
                       class="tc-studio-seg"
                       role="radiogroup"
                       aria-label="Color palette"
                     >
                       <button
-                        v-for="p in PALETTE_OPTIONS"
+                        v-for="p in paletteList"
                         :key="p.key"
                         type="button"
                         role="radio"
@@ -1988,6 +1999,68 @@ defineExpose({ open, close, toggle });
                         >Sphinx · 0128</span
                       >
                       <span class="tc-studio-card-caption">{{ f.name }}</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- 3b. Icon Pack Selector -->
+                <div
+                  v-if="showIconPack && iconPackList.length > 1"
+                  class="tc-studio-section"
+                >
+                  <div class="tc-studio-section-head">
+                    <span class="tc-studio-label">Icon Pack</span>
+                    <span class="tc-studio-active-readout">{{
+                      iconPackList.find((p) => p.key === activeIconPackKey)
+                        ?.name ?? activeIconPackKey
+                    }}</span>
+                  </div>
+                  <div
+                    class="tc-studio-cards tc-studio-cards-icons"
+                    role="radiogroup"
+                    aria-label="Icon pack"
+                    @keydown="
+                      onRadioGroupKeydown(
+                        $event,
+                        iconPackList,
+                        iconPackList.findIndex(
+                          (p) => p.key === activeIconPackKey,
+                        ),
+                        (p) => setIconPackChoice(p.key),
+                      )
+                    "
+                  >
+                    <button
+                      v-for="(pack, i) in iconPackList"
+                      :key="pack.key"
+                      type="button"
+                      role="radio"
+                      class="vd-tc-studio-card"
+                      :class="{ 'is-active': activeIconPackKey === pack.key }"
+                      :data-icon-pack-option="pack.key"
+                      :aria-checked="activeIconPackKey === pack.key"
+                      :aria-label="pack.name"
+                      :tabindex="
+                        activeIconPackKey === pack.key ||
+                        (i === 0 &&
+                          !iconPackList.some(
+                            (x) => x.key === activeIconPackKey,
+                          ))
+                          ? 0
+                          : -1
+                      "
+                      @click="setIconPackChoice(pack.key)"
+                    >
+                      <span class="tc-studio-icon-preview" aria-hidden="true">
+                        <VdIcon
+                          :name="pack.previewIcon ?? 'sparkles'"
+                          :pack="pack.key"
+                          size="sm"
+                        />
+                      </span>
+                      <span class="tc-studio-card-caption">{{
+                        pack.name
+                      }}</span>
                     </button>
                   </div>
                 </div>
@@ -2176,15 +2249,18 @@ defineExpose({ open, close, toggle });
               aria-label="Close"
               @click="close"
             >
-              <i class="ph ph-x"></i>
+              <VdIcon name="close" />
             </button>
           </div>
           <div class="tc-body">
-            <div v-if="showPalette" class="tc-section">
+            <div
+              v-if="showPalette && paletteList.length > 1"
+              class="tc-section"
+            >
               <label class="tc-label">Palette</label>
               <div class="tc-palette-group">
                 <button
-                  v-for="p in PALETTE_OPTIONS"
+                  v-for="p in paletteList"
                   :key="p.key"
                   type="button"
                   class="tc-palette-btn"
@@ -2236,12 +2312,12 @@ defineExpose({ open, close, toggle });
                 class="tc-panel-split-hint"
               >
                 <span>
-                  <i class="ph ph-sun" aria-hidden="true"></i>
+                  <VdIcon name="sun" size="sm" />
                   {{ splitLightDef.name }}
                 </span>
                 <span>·</span>
                 <span>
-                  <i class="ph ph-moon" aria-hidden="true"></i>
+                  <VdIcon name="moon" size="sm" />
                   {{ splitDarkDef.name }}
                 </span>
               </div>
@@ -2309,6 +2385,32 @@ defineExpose({ open, close, toggle });
                   {{ f.name }}
                 </option>
               </select>
+            </div>
+
+            <div
+              v-if="showIconPack && iconPackList.length > 1"
+              class="tc-section"
+            >
+              <label class="tc-label">Icon Pack</label>
+              <div class="tc-icon-pack-group">
+                <button
+                  v-for="pack in iconPackList"
+                  :key="pack.key"
+                  type="button"
+                  class="tc-icon-pack-btn"
+                  :class="{ 'is-active': activeIconPackKey === pack.key }"
+                  :data-icon-pack="pack.key"
+                  :title="pack.description ?? pack.name"
+                  @click="setIconPackChoice(pack.key)"
+                >
+                  <VdIcon
+                    :name="pack.previewIcon ?? 'sparkles'"
+                    :pack="pack.key"
+                    size="sm"
+                  />
+                  <span>{{ pack.name }}</span>
+                </button>
+              </div>
             </div>
 
             <div v-if="showMotion" class="tc-section">

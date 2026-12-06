@@ -52,7 +52,7 @@ function cleanRoot(): void {
 
 /** A full, valid preference using non-default values so nothing auto-re-derives. */
 const basePrefs = (over: Partial<ThemePreference> = {}): ThemePreference => ({
-  palette: "open-color",
+  palette: "fibonacci",
   theme: "light",
   primary: "blue",
   neutral: "slate",
@@ -160,7 +160,7 @@ describe("useTheme applyPreference DOM side effects", () => {
   it("writes every data-* attribute and the --vd-radius-scale custom property", () => {
     applyPreference(basePrefs());
     const root = document.documentElement;
-    expect(root.getAttribute("data-palette")).toBe("open-color");
+    expect(root.getAttribute("data-palette")).toBe("fibonacci");
     expect(root.getAttribute("data-primary")).toBe("blue");
     expect(root.getAttribute("data-neutral")).toBe("slate");
     expect(root.getAttribute("data-radius")).toBe("0.25");
@@ -274,7 +274,7 @@ describe("useTheme loadPreference", () => {
 describe("useTheme persistPreference", () => {
   it("writes all six vanduo-* keys", () => {
     persistPreference(basePrefs());
-    expect(window.localStorage.getItem("vanduo-palette")).toBe("open-color");
+    expect(window.localStorage.getItem("vanduo-palette")).toBe("fibonacci");
     expect(window.localStorage.getItem("vanduo-theme-preference")).toBe(
       "light",
     );
@@ -312,7 +312,7 @@ describe("useTheme storagePrefix", () => {
 
     persistPreference(basePrefs({ theme: "dark", primary: "teal" }));
 
-    expect(window.localStorage.getItem("ts-school-palette")).toBe("open-color");
+    expect(window.localStorage.getItem("ts-school-palette")).toBe("fibonacci");
     expect(window.localStorage.getItem("ts-school-theme-preference")).toBe(
       "dark",
     );

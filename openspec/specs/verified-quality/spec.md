@@ -55,3 +55,23 @@ The library and documentation SHALL preserve existing public imports while corre
 - **WHEN** CI runs the dependency audit
 - **THEN** it MAY exclude only that CVE while retaining the moderate+ threshold and development dependency scan
 - **AND** the repository MUST document its scope, residual risk and removal criteria
+
+### Requirement: Spec drift guard
+
+The package MUST include `scripts/check-specs.mjs` exposed as `pnpm run test:specs` and executed in CI. It SHALL verify that `openspec/specs/` contains zero retired v1 terms, that every `Vd*` component and `use*` composable module exported by `dist/index.d.ts` is documented in `openspec/specs/`, and that `openspec validate --specs --strict` passes whenever the `openspec` CLI is available.
+
+#### Scenario: Spec drift guard passes on aligned specs and built dist
+
+- **GIVEN** a completed `pnpm build` and aligned `openspec/specs/`
+- **WHEN** `pnpm run test:specs` runs
+- **THEN** it exits 0 with zero missing exports or forbidden stale terms
+
+### Requirement: Granular skill coverage and API freshness
+
+`scripts/check-skills.mjs` (`pnpm run test:skills`) MUST verify 1:1 parity between `dist/index.d.ts` exports and `skills/{components,composables}/*.md`, validate YAML frontmatter and non-empty `## Usage & gotchas` sections, and fail if any `<!-- api:begin --> ... <!-- api:end -->` block diverges from `scripts/generate-skills.mjs --check`.
+
+#### Scenario: Skill check fails on missing file or stale API block
+
+- **GIVEN** a built `dist/` and `skills/` directory
+- **WHEN** `pnpm run test:skills` runs
+- **THEN** it exits 0 only when every export has a matching skill file with fresh generated API blocks and valid links

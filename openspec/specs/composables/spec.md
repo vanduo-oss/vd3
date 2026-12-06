@@ -1,7 +1,7 @@
 # composables Specification
 
 ## Purpose
-The 41 exported Vue composables: carryover surface, pure rewrites, motion (`useMotion`), and later additions (dock, table state, glass, liquid gradient, global search).
+The 47 exported Vue composable modules: carryover surface, pure rewrites, motion (`useMotion`), later additions (dock, table state, glass, water field, slider, icon pack, global search), and the v2 chat composables (`useChat`, `useChatWindow`).
 
 ## Requirements
 
@@ -109,54 +109,38 @@ composable's observable effects and its cleanup on unmount.
 
 ### Requirement: pure-rewrite-surface
 
-The package root MUST export the 12 rewritten composables — `useDropdown`,
-`useDraggable`, `useImageBox`, `useRipple`, `useSpotlight`, `useTimeline`,
-`useExpandingCards`, `useFlow`, `useTabs`, `useValidate`, `useSearch`,
-`usePopover` — each preserving its old shim's public call signature
-(`useX(root: Ref<HTMLElement | null>)` remains a valid call). Extensions
-(an optional `options` argument, a returned controller) MUST be optional
-and documented.
+The package root MUST export the rewritten composables — `useDropdown`, `useDraggable`, `useImageBox`, `useRipple`, `useSpotlight`, `useTimeline`, `useFlexDeck`, `useFlow`, `useTabs`, `useValidate`, `useSearch`, `usePopover` — each preserving `useX(root: Ref<HTMLElement | null>)` compatibility, SSR safety, and per-instance teardown with zero `window.Vanduo*` globals.
 
 #### Scenario: rewritten composables are exported
 
 - **GIVEN** the built package
 - **WHEN** the root module's named exports are enumerated
-- **THEN** all 12 rewritten composables are present
+- **THEN** all 12 rewritten composables (with `useFlexDeck` replacing the legacy rewrite) are present
 
 #### Scenario: shim call sites compile unchanged
 
-- **GIVEN** old code calling `useDropdown(root)` with
-  `root: Ref<HTMLElement | null>` and discarding the result
+- **GIVEN** old code calling `useDropdown(root)` with `root: Ref<HTMLElement | null>` and discarding the result
 - **WHEN** it is compiled against the vd3 types
 - **THEN** it typechecks and behaves without modification
 
 #### Scenario: no framework globals or delegation
 
 - **GIVEN** the `src/` tree
-- **WHEN** it is searched for `window.Vanduo`, `Vanduo*` global casts, or
-  `@vanduo-oss/framework` imports
+- **WHEN** it is searched for `window.Vanduo`, `Vanduo*` global casts, or `@vanduo-oss/framework` imports
 - **THEN** no match exists
 
 #### Scenario: per-instance teardown does not affect siblings
 
-- **GIVEN** two mounted harnesses each wiring its own root with the same
-  composable
+- **GIVEN** two mounted harnesses each wiring its own root with the same composable
 - **WHEN** one harness unmounts
-- **THEN** the other harness's wiring keeps working (its listeners and
-  state classes still respond)
+- **THEN** the other harness's wiring keeps working
 
 #### Scenario: Extended contract
 
 - **WHEN** the remaining contract for this requirement is applied
 - **THEN** the following behavior holds
 
-No file under `src/` SHALL reference a `window.Vanduo*`
-global, cast to a `Vanduo*` type, or import `@vanduo-oss/framework`; no
-composable SHALL install document-wide auto-init. All browser access MUST
-occur inside `onMounted`/`onScopeDispose`-style lifecycle hooks or behind
-client guards (SSR-safe under vite-ssg), and teardown MUST remove exactly
-the calling instance's listeners, observers, and generated DOM — never
-other instances' wiring.
+All browser access MUST occur inside lifecycle hooks or behind client guards (SSR-safe under vite-ssg), and teardown MUST remove only the calling instance's listeners, observers, and generated DOM.
 
 ### Requirement: use-ripple-rewrite
 
@@ -246,48 +230,6 @@ non-array results to `[]`, captures per-source errors as
 survive component unmount (process-global by design, SSR caveat
 documented). The shim signature `useSearch(root)` MUST keep working; the
 composable SHALL return the registry API.
-
-### Requirement: use-expanding-cards-rewrite
-
-`useExpandingCards` MUST reproduce
-`framework/js/components/expanding-cards.js` (148 lines) within the root's
-`.vd-expanding-cards` containers (skipping
-`data-vd-expanding-cards="manual"`).
-
-#### Scenario: click activates exactly one card
-
-- **GIVEN** a container with three cards, the first active
-- **WHEN** the third card is clicked
-- **THEN** only the third card has `is-active` and `aria-pressed="true"`
-
-#### Scenario: arrow keys move activation
-
-- **GIVEN** focus on the active second card in a row-direction container
-- **WHEN** ArrowRight then End are pressed
-- **THEN** activation moves to the third card, then to the last card, with
-  focus following
-
-#### Scenario: manual containers are skipped
-
-- **GIVEN** a container with `data-vd-expanding-cards="manual"`
-- **WHEN** the composable mounts and a card is clicked
-- **THEN** no wiring occurred and no `is-active` toggling happens
-
-#### Scenario: Full contract
-
-- **WHEN** the remaining contract for this requirement is applied
-- **THEN** the following behavior holds
-
-`useExpandingCards` MUST reproduce
-`framework/js/components/expanding-cards.js` (148 lines) within the root's
-`.vd-expanding-cards` containers (skipping
-`data-vd-expanding-cards="manual"`): clicking a `.vd-expanding-card` makes
-it the single `is-active` card and focuses it; every card gets
-`tabindex="0"` (unless authored), `role="button"`, and `aria-pressed`
-mirroring `is-active` (kept in sync via a MutationObserver); ArrowLeft/
-ArrowRight (plus ArrowUp/ArrowDown only when the container is
-column-direction), Home, and End move activation among visible cards.
-Teardown MUST disconnect the observer and remove all handlers.
 
 ### Requirement: use-validate-rewrite
 
@@ -474,53 +416,32 @@ detach all document/window listeners this instance installed.
 
 ### Requirement: use-flow-rewrite
 
-`useFlow` MUST reproduce `framework/js/components/flow.js` (264 lines) for
-`.vd-flow` / `.vd-carousel` elements in the root.
+`useFlow` MUST drive `.vd-flow` / `.vd-carousel` elements with slide transforms or `.vd-flow-fade`, looping (`data-vd-loop`), ARIA carousel/slide roles, `aria-live="polite"` announcements, auto-injected SVG chevrons when prev/next controls lack children, optional Pause/Play autoplay toggle, pointer/touch swipe (`50px` threshold), and keyboard ArrowLeft/ArrowRight navigation.
 
 #### Scenario: navigation updates slides, indicators, and ARIA
 
 - **GIVEN** a three-slide flow with indicators
 - **WHEN** `next` is triggered from slide 0
-- **THEN** slide 1 is active (transform or `is-active`), indicator 1 has
-  `is-active` + `aria-selected="true"`, other slides are
-  `aria-hidden="true"`, the live region reads "Slide 2 of 3", and
-  `flow:change` fired with `{ current: 1, previous: 0, total: 3 }`
+- **THEN** slide 1 is active, indicator 1 has `is-active` + `aria-selected="true"`, other slides have `aria-hidden="true"`, and `flow:change` fires with `{ current: 1, previous: 0, total: 3 }`
 
 #### Scenario: swipe past the threshold advances
 
 - **GIVEN** a mounted flow
 - **WHEN** a pointer drag of more than 50 px leftward completes
-- **THEN** the carousel advances one slide and `is-dragging` was applied
-  during the drag
+- **THEN** the carousel advances one slide and `is-dragging` was applied during the drag
 
 #### Scenario: autoplay pauses on hover
 
 - **GIVEN** a flow with `data-vd-autoplay` and `data-vd-interval="100"`
-- **WHEN** the pointer enters the carousel
-- **THEN** no further slide changes occur until the pointer leaves
+- **WHEN** the pointer enters or focus moves inside
+- **THEN** no further slide changes occur until leave/blur
 
 #### Scenario: Full contract
 
 - **WHEN** the remaining contract for this requirement is applied
 - **THEN** the following behavior holds
 
-`useFlow` MUST reproduce `framework/js/components/flow.js` (264 lines) for
-`.vd-flow` / `.vd-carousel` elements in the root: slide transforms on
-`.vd-flow-track` (or `is-active` fading for `.vd-flow-fade`), looping per
-`data-vd-loop` (default true) with modulo wrap, region/carousel ARIA
-(`role="region"`, `aria-roledescription="carousel"`, default
-`aria-label`), per-slide group roles with "Slide i of n" labels and
-`aria-hidden` bookkeeping, a visually-hidden `aria-live="polite"` region
-announcing changes, prev/next controls, indicator dots (`role="tab"`,
-`aria-selected`, generated labels; bare `.vd-flow-indicators` buttons are
-upgraded with `.vd-flow-indicator` per the shim's bridge), ArrowLeft/
-ArrowRight keyboard on the focusable container, pointer/touch swipe with
-the 50 px threshold and `is-dragging` class, autoplay from
-`data-vd-autoplay` with `data-vd-interval` (default 5000 ms) pausing on
-mouseenter/focusin and resuming on mouseleave/focusout, and `flow:change`
-with `{ current, previous, total }`. A returned controller
-(`goTo`/`next`/`prev`) SHALL be documented as an optional extension.
-Teardown MUST stop autoplay and remove all listeners.
+`useFlow` MUST drive `.vd-flow` / `.vd-carousel` elements with looping, ARIA roles, `aria-live="polite"`, auto SVG chevrons, Pause/Play toggle, pointer/touch swipe, keyboard ArrowLeft/ArrowRight, and `{ goTo, next, prev }` controller return. Teardown MUST stop autoplay and remove all listeners.
 
 ### Requirement: use-tabs-rewrite
 
@@ -1460,63 +1381,185 @@ reveal effect.
 - **THEN** `.is-glass-active` is applied without requiring backdrop-filter
   transitions
 
-### Requirement: liquid-gradient-composable
+### Requirement: use-surface-focal-drift
 
-The package root MUST export `useLiquidGradient` and
-`createLiquidGradient`. `useLiquidGradient(root: Ref<HTMLElement | null>,
-options?: UseLiquidGradientOptions)` MUST scan descendants with
-`.vd-liquid-gradient`, locate or create a
-`.vd-liquid-gradient-canvas` child, and drive each with
-`createLiquidGradient`. Browser APIs SHALL only run inside
-`onMounted`/`onUnmounted` (or equivalent) so SSR import is safe.
+The package root MUST export `useSurface`. It MUST observe `[data-surface-drift]` and `[data-surface-parallax]` under the root ref, and it MUST NOT touch browser APIs at import time.
 
-#### Scenario: exported from package root
-
-- **GIVEN** the built package
-- **WHEN** the root module's named exports are enumerated
-- **THEN** `useLiquidGradient` and `createLiquidGradient` are present
-
-#### Scenario: SSR-safe module evaluation
-
-- **GIVEN** a non-browser environment
-- **WHEN** the package root module is imported
-- **THEN** no WebGL or DOM API is touched during evaluation
-
-#### Scenario: teardown on unmount
-
-- **GIVEN** a harness using `useLiquidGradient` over a
-  `.vd-liquid-gradient` host
-- **WHEN** the harness unmounts
-- **THEN** pointer/resize listeners and theme observers are disconnected
-  and engines are destroyed
-
-#### Scenario: graceful WebGL absence
-
-- **GIVEN** `canvas.getContext('webgl')` returns null
-- **WHEN** `createLiquidGradient` is called
-- **THEN** it returns `null` and `useLiquidGradient` does not throw
-
-#### Scenario: reduced motion
+#### Scenario: reduced motion skips enhancement
 
 - **GIVEN** `prefers-reduced-motion: reduce`
-- **WHEN** an engine starts
-- **THEN** it draws a static frame with zero speed/distort and ignores
-  pointer trails
+- **WHEN** a component calls `useSurface` on a root that contains `[data-surface-drift]`
+- **THEN** no intersection observer is created and focal custom properties are not written
 
-#### Scenario: theme token binding
+#### Scenario: visible drift updates focal tokens
 
-- **GIVEN** document theme tokens (`--vd-color-primary-rgb`,
-  `--vd-neutral-*`, `--vd-bg-primary`, `data-theme`)
-- **WHEN** `syncThemeColors` runs
-- **THEN** shader colors update from those tokens (primary + neutral mix
-  differs for light vs dark)
+- **GIVEN** a mounted `useSurface` root and a visible `[data-surface-drift]` element
+- **WHEN** an animation frame runs
+- **THEN** `--vd-surface-focal-x` and `--vd-surface-focal-y` match `61.8 + sin(t) * amplitude` and `38.2 + cos(t / φ) * amplitude`
+- **AND** the alt properties are `100` minus those values
 
-#### Scenario: Extended contract
+#### Scenario: parallax offset clears on leave
 
-- **WHEN** the remaining contract for this requirement is applied
-- **THEN** the following behavior holds
+- **GIVEN** a visible `[data-surface-parallax]` element without drift
+- **WHEN** the pointer is at the right edge and then leaves
+- **THEN** focal x is `65.80%` at the edge and `61.80%` after leave
 
-Every
-listener, observer, and rAF the composable installs MUST be removed on
-unmount, and each engine MUST be `destroy()`ed.
+#### Scenario: unmount tears down
+
+- **GIVEN** a mounted `useSurface` that started an observer and a frame
+- **WHEN** the component unmounts
+- **THEN** the observer is disconnected and the animation frame is cancelled
+
+### Requirement: use-flex-deck
+
+The package root MUST export `useFlexDeck(root: Ref<HTMLElement | null>)`, scanning `.vd-flex-deck` containers (skipping `[data-vd-flex-deck="manual"]`) and wiring `.vd-flex-deck-item` click and keyboard (`Enter`, `Space`, `ArrowLeft`/`ArrowRight`, `ArrowUp`/`ArrowDown`, `Home`, `End`) activation with `role="button"` and `aria-pressed`.
+
+#### Scenario: click activates one deck item
+
+- **GIVEN** a `.vd-flex-deck` with three `.vd-flex-deck-item` children
+- **WHEN** the third item is clicked
+- **THEN** only the third item has `.is-active` and `aria-pressed="true"`
+
+### Requirement: use-water-field
+
+The package root MUST export `useWaterField(root: Ref<HTMLElement | null>, options?: UseWaterFieldOptions)` and `createWaterField`, driving `.vd-water-field` hosts with golden-angle harmonic WebGL rendering, graceful fallback when WebGL is unavailable, `prefers-reduced-motion` static frame support, and full teardown on unmount.
+
+#### Scenario: graceful WebGL absence and unmount teardown
+
+- **GIVEN** a `.vd-water-field` host where WebGL context creation returns `null`
+- **WHEN** `useWaterField` mounts and unmounts
+- **THEN** `createWaterField` returns `null`, `useWaterField` does not throw, and listeners/observers are removed on unmount
+
+### Requirement: use-slider
+
+The package root MUST export `useSlider(root: Ref<HTMLElement | null>)` and `syncSliderElement(el: HTMLInputElement)` to keep `--vd-slider-progress` synchronized on `input[type="range"].vd-slider` elements on mount, `input`, `change`, and `refresh()`, cleaning up listeners on unmount.
+
+#### Scenario: progress variable syncs with range value
+
+- **GIVEN** a mounted `useSlider` root with an `input[type="range"].vd-slider` at value `70`
+- **WHEN** mounted and updated to `40`
+- **THEN** `--vd-slider-progress` updates from `70%` to `40%`
+
+### Requirement: use-icon-pack
+
+The package root MUST export `useIconPack()` alongside `BUILTIN_ICON_PACK`, `getIconPackOptions`, `setIconPackOptions`, `getDefaultIconPack`, `setDefaultIconPack`, `setIconPack`, `resetIconPack`, and `resolveIcon` for reactive SSR-safe icon pack switching.
+
+#### Scenario: icon pack switches reactively
+
+- **GIVEN** a registered pack option
+- **WHEN** `setIconPack` and `resetIconPack` are called
+- **THEN** `useIconPack().activeIconPack` updates and resets cleanly
+
+### Requirement: use-global-search-module
+
+The package root MUST export `useGlobalSearch` for global command-palette search state, debounce, keyboard focus navigation, and optional adapter injection.
+
+#### Scenario: useGlobalSearch filters items and cleans up
+
+- **GIVEN** `useGlobalSearch` initialized with searchable entries
+- **WHEN** a query is set
+- **THEN** matching results update reactively and dispose cleanly on unmount
+
+### Requirement: upgraded-stepper-datepicker-timepicker-composables
+
+`useStepper` MUST support directional `circle -> rail -> circle` progression with automatic number-to-check icon swapping on completion and reversible rewind; `useDatepicker` MUST support `« [ ‹ ] Month Year [ › ] »` header drill-up, range mode (`DateRangeValue`), and `Today`/`Clear` footers; `useTimepicker` MUST support `columns` and `list` modes, `12h`/`24h` formatting, and `Now`/`Clear` footers.
+
+#### Scenario: upgraded composables preserve DOM parity
+
+- **GIVEN** mounted `useStepper`, `useDatepicker`, and `useTimepicker` harnesses
+- **WHEN** step advance/rewind, date range selection, and time slot picking are exercised
+- **THEN** ARIA attributes, completion states, and formatted values update cleanly
+
+### Requirement: use-chat
+
+vd3 SHALL provide `useChat(options)`, a headless, transport-agnostic chat state machine. `options.transport` SHALL be a function `(messages: ChatMessage[], ctx: ChatTransportContext) => void | Promise<void>` where `ctx` exposes `signal: AbortSignal`, `onDelta(text: string)`, `onPart(part: ChatPart)`, and `onFinish()`.
+
+#### Scenario: full send lifecycle
+
+- **GIVEN** `useChat` with a transport that calls `onDelta("Hello")` then
+  `onDelta(" world")` and returns
+- **WHEN** `await send("Hi")` runs
+- **THEN** `messages` SHALL contain the user message and one assistant message
+  whose text part reads "Hello world"
+- **AND** the final `status` SHALL be `"ready"`
+
+
+### Requirement: use-chat-2
+
+The returned object SHALL expose `messages` (ref of `ChatMessage[]`), `status` (ref of `ChatStatus`), `error` (ref of `Error | null`), `send(input: string | { parts: ChatPart[] })`, `stop()`, `regenerate()`, `setMessages(messages)`, `clear()`, and `remove(id)`.
+
+#### Scenario: status transitions
+
+- **GIVEN** a transport that records `status` whenever `onDelta` fires
+- **WHEN** `send("Hi")` is in flight
+- **THEN** the status at transport start SHALL be `"streaming"`
+
+
+### Requirement: use-chat-3
+
+`send()` SHALL append a user message, set status `submitted`, append an empty assistant message, set status `streaming`, and invoke the transport with the message list; `ctx.onDelta` SHALL append text to the assistant message's last text part (creating one if needed), `ctx.onPart` SHALL append parts, and transport completion SHALL set status `ready`.
+
+#### Scenario: stop aborts cleanly
+
+- **GIVEN** a transport that never resolves unless its signal aborts
+- **WHEN** `stop()` is called mid-flight
+- **THEN** the transport SHALL observe `signal.aborted === true`
+- **AND** the final status SHALL be `"ready"` with `error` null
+
+
+### Requirement: use-chat-4
+
+A rejected transport or thrown error SHALL set status `error`, store the error in `error`, and call `options.onError`. `stop()` SHALL abort the transport via the `AbortSignal`; aborts SHALL settle to status `ready` without setting `error`. `regenerate()` SHALL remove trailing assistant messages back to the last user message and resend that user turn.
+
+#### Scenario: transport failure sets error status
+
+- **GIVEN** a transport that throws
+- **WHEN** `send("Hi")` runs
+- **THEN** `status` SHALL be `"error"`, `error` SHALL hold the thrown error, and
+  `onError` SHALL have been called
+
+
+### Requirement: use-chat-5
+
+The transport and abort controller SHALL be held in plain closure variables, never inside Vue reactive proxies.
+
+#### Scenario: regenerate resends the last user turn
+
+- **GIVEN** a completed conversation of user/assistant messages
+- **WHEN** `regenerate()` runs
+- **THEN** the trailing assistant message SHALL be replaced by a new assistant
+  message from a fresh transport call containing the same last user text
+
+
+### Requirement: use-chat-window
+
+vd3 SHALL provide `useChatWindow(options)` driving a draggable, resizable floating chat window. `options` SHALL accept `getBox()` returning the current `ChatWindowBox`, `onPos(pos)`, `onSize(size)`, and an optional `viewport()` (default `window.innerWidth/innerHeight`). It SHALL return `startDrag(event)`, `startResize(dir, event)`, and `handleKeydown(event)` (arrows resize by 24px, Shift by 48px).
+
+#### Scenario: drag emits clamped positions
+
+- **GIVEN** `getBox()` returning `{ x: 100, y: 100, width: 420, height: 580 }`
+  in a 1280×800 viewport
+- **WHEN** `startDrag` begins and a `pointermove` of dx=-500, dy=-500 occurs
+- **THEN** `onPos` SHALL have been called with x=8, y=8 (viewport margin)
+
+
+### Requirement: use-chat-window-2
+
+Pointer handlers SHALL listen on `window` for `pointermove` / `pointerup` / `pointercancel` and remove them on release; all emitted geometry SHALL pass through `clampChatWindowPoint` / `clampChatWindowSize` / `resizeChatWindowBox` from `src/chat/window.ts`.
+
+#### Scenario: east resize grows width within bounds
+
+- **GIVEN** the same box
+- **WHEN** `startResize("se", …)` moves by dx=200, dy=100
+- **THEN** `onSize` SHALL emit `{ width: 620, height: 680 }`
+- **AND WHEN** dragged beyond the viewport
+- **THEN** the size SHALL be clamped to viewport minus margin
+
+#### Scenario: keyboard step sizes
+
+- **GIVEN** `handleKeydown` with ArrowRight
+- **THEN** width SHALL grow by 24
+- **AND WHEN** ArrowRight with Shift
+- **THEN** width SHALL grow by 48
+
 

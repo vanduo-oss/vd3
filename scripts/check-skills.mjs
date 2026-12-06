@@ -19,24 +19,44 @@ const checker = program.getTypeChecker();
 const entry = program.getSourceFile("dist/index.d.ts");
 if (!entry)
   throw new Error("Build the package before checking its published skill");
-const names = new Set(
-  checker
-    .getExportsOfModule(checker.getSymbolAtLocation(entry))
+const symbols = checker.getExportsOfModule(checker.getSymbolAtLocation(entry));
+const names = new Set(symbols.map((symbol) => symbol.name));
+const componentNames = new Set(
+  symbols
+    .filter((symbol) => {
+      if (!/^Vd[A-Z]/.test(symbol.name)) return false;
+      const resolved =
+        symbol.flags & ts.SymbolFlags.Alias
+          ? checker.getAliasedSymbol(symbol)
+          : symbol;
+      return (
+        (resolved.flags &
+          (ts.SymbolFlags.Value |
+            ts.SymbolFlags.BlockScopedVariable |
+            ts.SymbolFlags.FunctionScopedVariable |
+            ts.SymbolFlags.Function |
+            ts.SymbolFlags.Class)) !==
+        0
+      );
+    })
     .map((symbol) => symbol.name),
 );
 for (const match of skill.matchAll(/`(Vd\w+|use[A-Z]\w*)(?:\(\))?`/g)) {
   if (!names.has(match[1]))
     throw new Error(`Unknown skill export: ${match[1]}`);
 }
-for (const name of names) {
-  if (/^Vd[A-Z]/.test(name) && !skill.includes(`\`${name}\``))
+for (const name of componentNames) {
+  if (!skill.includes(`\`${name}\``))
     throw new Error(`Missing skill component: ${name}`);
+}
+if (!manifest.files.includes("skills")) {
+  throw new Error('package.json "files" must include "skills"');
 }
 for (const match of readFileSync("dist/index.d.ts", "utf8").matchAll(
   /composables\/(use\w+)/g,
 )) {
   if (!skill.includes(`\`${match[1]}.ts\``))
-    throw new Error(`Missing skill module: ${match[1]}`);
+    throw new Error(`Missing skill module in SKILL.md: ${match[1]}.ts`);
 }
 for (const match of skill.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {
   const file = match[1].split("#")[0];
@@ -50,6 +70,67 @@ for (const match of skill.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {
   ) {
     throw new Error(`Skill link is not published: ${file}`);
   }
+}
+const toKebab = (name) =>
+  name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+const expectedComponents = new Set([...componentNames].map(toKebab));
+const expectedComposables = new Set(
+  [
+    ...readFileSync("dist/index.d.ts", "utf8").matchAll(
+      /composables\/(use\w+)/g,
+    ),
+  ].map((m) => toKebab(m[1])),
+);
+const verifySkillDir = (dir, expectedSet) => {
+  const fullDir = resolve("skills", dir);
+  if (!existsSync(fullDir))
+    throw new Error(`Missing skills directory: skills/${dir}`);
+  const actual = readdirSync(fullDir)
+    .filter((f) => f.endsWith(".md"))
+    .map((f) => f.replace(/\.md$/, ""));
+  const actualSet = new Set(actual);
+  for (const slug of expectedSet) {
+    if (!actualSet.has(slug)) {
+      throw new Error(`Missing granular skill file: skills/${dir}/${slug}.md`);
+    }
+  }
+  for (const slug of actualSet) {
+    if (!expectedSet.has(slug)) {
+      throw new Error(`Orphan granular skill file: skills/${dir}/${slug}.md`);
+    }
+    const path = resolve(fullDir, `${slug}.md`);
+    const body = readFileSync(path, "utf8");
+    if (
+      !/^---\nname: [^\n]+\nexport: [^\n]+\ndocs: https:\/\/[^\n]+\n---/.test(
+        body,
+      )
+    ) {
+      throw new Error(`Invalid frontmatter in skills/${dir}/${slug}.md`);
+    }
+    if (/\bTODO\b/.test(body)) {
+      throw new Error(`Remaining TODO marker in skills/${dir}/${slug}.md`);
+    }
+    if (!/## Usage & gotchas\n+[^\n#]/.test(body)) {
+      throw new Error(
+        `Missing or empty "## Usage & gotchas" in skills/${dir}/${slug}.md`,
+      );
+    }
+    if (!/## Minimal example\n+```/.test(body)) {
+      throw new Error(
+        `Missing or empty "## Minimal example" in skills/${dir}/${slug}.md`,
+      );
+    }
+  }
+};
+verifySkillDir("components", expectedComponents);
+verifySkillDir("composables", expectedComposables);
+const genCheck = spawnSync(
+  process.execPath,
+  [resolve("scripts/generate-skills.mjs"), "--check"],
+  { stdio: "inherit" },
+);
+if (genCheck.status !== 0) {
+  throw new Error("Granular skill API blocks are out of date");
 }
 for (const filename of readdirSync("recipes").filter((name) =>
   name.endsWith(".vue"),

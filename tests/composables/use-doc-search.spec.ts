@@ -373,7 +373,7 @@ describe("useDocSearch result metadata", () => {
     const [result] = api.search("button") as DocSearchResult[];
     expect(result!.categorySlug).toBe("components");
     expect(result!.href).toBe("#btn");
-    expect(result!.icon).toBe("ph-puzzle-piece");
+    expect(result!.icon).toBe("puzzle");
   });
 
   it("prefers an explicit icon over the category default", () => {

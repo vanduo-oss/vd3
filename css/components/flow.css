@@ -13,16 +13,18 @@
   --vd-flow-padding: 0;
   --vd-flow-gap: 0;
   --vd-flow-indicator-size: 0.5rem;     /* 8px - fib */
-  --vd-flow-indicator-gap: 0.5rem;      /* 8px - fib */
+  --vd-flow-indicator-gap: 0.125rem;    /* 2px - fib */
   --vd-flow-control-size: 2.5rem;       /* 40px */
   --vd-flow-control-offset: 0.8125rem;  /* 13px - fib */
 
-  /* Flow Colors */
+  /* Flow Colors — frosted high-contrast glass works over bright and dark
+     slides alike, in both Light and Dark mode (WCAG 1.4.11 >= 3:1). */
   --vd-flow-bg: var(--vd-bg-primary, #fff);
-  --vd-flow-indicator-bg: rgba(255, 255, 255, 0.5);
+  --vd-flow-indicator-bg: rgba(255, 255, 255, 0.55);
   --vd-flow-indicator-active-bg: #fff;
-  --vd-flow-control-bg: rgba(0, 0, 0, 0.3);
-  --vd-flow-control-hover-bg: rgba(0, 0, 0, 0.5);
+  --vd-flow-control-bg: rgb(15 23 42 / 55%);
+  --vd-flow-control-hover-bg: rgb(15 23 42 / 75%);
+  --vd-flow-control-border: rgb(255 255 255 / 26%);
   --vd-flow-control-color: #fff;
 
   /* Flow Transitions */
@@ -37,18 +39,14 @@
   --vd-flow-z-indicators: 10;
 }
 
-/* Dark Theme */
+/* Dark Theme (controls keep the same frosted glass as Light mode) */
 [data-theme="dark"] {
   --vd-flow-bg: var(--vd-bg-primary, #1a1a2e);
-  --vd-flow-control-bg: rgba(255, 255, 255, 0.2);
-  --vd-flow-control-hover-bg: rgba(255, 255, 255, 0.35);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     --vd-flow-bg: var(--vd-bg-primary, #1a1a2e);
-    --vd-flow-control-bg: rgba(255, 255, 255, 0.2);
-    --vd-flow-control-hover-bg: rgba(255, 255, 255, 0.35);
   }
 }
 
@@ -63,6 +61,8 @@
   height: var(--vd-flow-height);
   background-color: var(--vd-flow-bg);
   border-radius: var(--vd-flow-border-radius);
+  overscroll-behavior-x: contain;
+  touch-action: pan-y pinch-zoom;
 }
 
 /* ========== Track ========== */
@@ -73,6 +73,8 @@
   height: 100%;
   transition: transform var(--vd-flow-transition-duration) var(--vd-flow-transition-timing);
   will-change: transform;
+  overscroll-behavior-x: contain;
+  touch-action: pan-y pinch-zoom;
 }
 
 .vd-flow.is-dragging .vd-flow-track {
@@ -84,16 +86,26 @@
 
 .vd-flow-slide {
   position: relative;
+  display: flex;
   flex: 0 0 100%;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
   width: 100%;
   min-height: var(--vd-flow-min-height);
   overflow: hidden;
 }
 
-.vd-flow-slide img {
+.vd-flow-slide > img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* Slide headings inherit the slide's own color (e.g. #fff over gradients)
+   instead of being recolored by global typography rules. */
+.vd-flow-slide :is(h1, h2, h3, h4, h5, h6) {
+  color: inherit;
 }
 
 /* Fade transition variant */
@@ -119,41 +131,61 @@
 /* ========== Controls ========== */
 
 .vd-flow-prev,
-.vd-flow-next {
+.vd-flow-next,
+.vd-flow-pause {
   position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
   z-index: var(--vd-flow-z-controls);
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--vd-flow-control-size);
-  height: var(--vd-flow-control-size);
   padding: 0;
-  border: none;
+  border: 1px solid var(--vd-flow-control-border);
   border-radius: 50%;
   background: var(--vd-flow-control-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   color: var(--vd-flow-control-color);
-  font-size: 1.125rem;
   cursor: pointer;
   transition: background var(--vd-duration-233) var(--vd-ease-out), opacity var(--vd-duration-233) var(--vd-ease-out);
+}
+
+.vd-flow-prev,
+.vd-flow-next {
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--vd-flow-control-size);
+  height: var(--vd-flow-control-size);
+  font-size: 1.125rem;
+  opacity: 0;
+}
+
+.vd-flow-pause {
+  top: var(--vd-flow-control-offset);
+  right: var(--vd-flow-control-offset);
+  width: 2rem;
+  height: 2rem;
+  font-size: 1rem;
   opacity: 0;
 }
 
 .vd-flow:hover .vd-flow-prev,
 .vd-flow:hover .vd-flow-next,
+.vd-flow:hover .vd-flow-pause,
 .vd-flow:focus-within .vd-flow-prev,
-.vd-flow:focus-within .vd-flow-next {
+.vd-flow:focus-within .vd-flow-next,
+.vd-flow:focus-within .vd-flow-pause {
   opacity: 1;
 }
 
 .vd-flow-prev:hover,
-.vd-flow-next:hover {
+.vd-flow-next:hover,
+.vd-flow-pause:hover {
   background: var(--vd-flow-control-hover-bg);
 }
 
 .vd-flow-prev:focus-visible,
-.vd-flow-next:focus-visible {
+.vd-flow-next:focus-visible,
+.vd-flow-pause:focus-visible {
   outline: 2px solid var(--vd-flow-control-color);
   outline-offset: 2px;
 }
@@ -166,6 +198,15 @@
   right: var(--vd-flow-control-offset);
 }
 
+/* Touch devices have no hover — controls must always be visible. */
+@media (hover: none) {
+  .vd-flow-prev,
+  .vd-flow-next,
+  .vd-flow-pause {
+    opacity: 1;
+  }
+}
+
 /* ========== Indicators ========== */
 
 .vd-flow-indicators {
@@ -175,31 +216,49 @@
   transform: translateX(-50%);
   z-index: var(--vd-flow-z-indicators);
   display: flex;
+  align-items: center;
   gap: var(--vd-flow-indicator-gap);
-  padding: 0.3125rem 0.5rem; /* 5px 8px - fib */
+  padding: 0.125rem 0.375rem;
   margin: 0;
   list-style: none;
-  border-radius: 1rem;
+  background: rgb(15 23 42 / 42%);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-radius: 9999px;
 }
 
+/* 24x24px hit box (WCAG 2.5.8); the visible dot lives on ::before so the
+   active state can morph shape AND brightness (WCAG 1.4.1). */
 .vd-flow-indicator {
-  width: var(--vd-flow-indicator-size);
-  height: var(--vd-flow-indicator-size);
+  width: 1.5rem;
+  height: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 0;
   border: none;
-  border-radius: 50%;
-  background: var(--vd-flow-indicator-bg);
+  border-radius: 9999px;
+  background: transparent;
   cursor: pointer;
-  transition: background var(--vd-duration-233) var(--vd-ease-out), transform var(--vd-duration-233) var(--vd-ease-out);
 }
 
-.vd-flow-indicator:hover {
+.vd-flow-indicator::before {
+  content: "";
+  width: var(--vd-flow-indicator-size);
+  height: var(--vd-flow-indicator-size);
+  border-radius: 9999px;
+  background: var(--vd-flow-indicator-bg);
+  transition: width var(--vd-duration-233) var(--vd-ease-out), background-color var(--vd-duration-233) var(--vd-ease-out);
+}
+
+.vd-flow-indicator:hover::before {
   background: rgba(255, 255, 255, 0.75);
 }
 
-.vd-flow-indicator.is-active {
+.vd-flow-indicator.is-active::before,
+.vd-flow-indicator[aria-current="true"]::before {
+  width: 1.125rem;
   background: var(--vd-flow-indicator-active-bg);
-  transform: scale(1.3);
 }
 
 .vd-flow-indicator:focus-visible {
@@ -254,13 +313,36 @@
 
 @media (max-width: 768px) {
   .vd-flow-prev,
-  .vd-flow-next {
+  .vd-flow-next,
+  .vd-flow-pause {
     opacity: 1;
+  }
+
+  .vd-flow-prev,
+  .vd-flow-next {
     --vd-flow-control-size: 2rem;
   }
 
   .vd-flow-caption {
     padding: 0.8125rem 0.8125rem 2rem;
+  }
+}
+
+/* ========== Reduced Motion ========== */
+
+@media (prefers-reduced-motion: reduce) {
+  .vd-flow,
+  .vd-carousel {
+    --vd-flow-transition-duration: 0ms;
+  }
+
+  .vd-flow-track,
+  .vd-flow-fade .vd-flow-slide,
+  .vd-flow-prev,
+  .vd-flow-next,
+  .vd-flow-pause,
+  .vd-flow-indicator::before {
+    transition: none;
   }
 }
 

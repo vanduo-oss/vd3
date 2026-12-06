@@ -2,57 +2,8 @@
 
 ## Purpose
 Package metadata, quality gates, CI, and consumer-facing docs for `@vanduo-oss/vd3`.
+
 ## Requirements
-### Requirement: package-metadata
-
-The vd3 repo MUST provide a `package.json` declaring the `@vanduo-oss/vd3`
-package (version tracked in `package.json` / `VD3_VERSION`), MIT-licensed, `type: "module"`, managed via
-`packageManager: "pnpm@10.28.2"`. Its `engines` MUST declare `pnpm >=10` and a
-**consumer-friendly** node floor (`node >=20.19.0`) — the development/CI
-toolchain node (24) is pinned by `packageManager` and
-`.github/workflows/ci.yml`, not by an `engines` constraint imposed on installers
-of the compiled library.
-
-#### Scenario: documented scripts are listed
-
-- **GIVEN** a fresh clone with dependencies installed
-- **WHEN** `pnpm run` is invoked without arguments
-- **THEN** it lists build, typecheck, lint, format, format:check, stylelint,
-  test, prepack, and release
-
-#### Scenario: vue is the only peer
-
-- **GIVEN** the published package manifest
-- **WHEN** a consumer inspects `peerDependencies`
-- **THEN** exactly one entry exists: `vue: ">=3.3.0"` (no pinia, no
-  `@vanduo-oss/*` packages)
-
-#### Scenario: manifest is publishable
-
-- **GIVEN** the release-ready `package.json`
-- **WHEN** its publish-relevant fields are inspected
-- **THEN** `publishConfig.access` is `"public"`, and
-  `engines.node` (`>=20.19.0`) does not exclude Node 20.19+/22/24/26 consumers
-
-#### Scenario: version constant is synced
-
-- **GIVEN** `src/index.ts` exporting `VD3_VERSION`
-- **WHEN** `tests/smoke.spec.ts` runs
-- **THEN** `VD3_VERSION` equals the `version` field of `package.json`
-
-#### Scenario: Extended contract
-
-- **WHEN** the remaining contract for this requirement is applied
-- **THEN** the following behavior holds
-
-It MUST set `publishConfig: { "access": "public" }` so
-the scoped package publishes public. It SHALL declare `vue >=3.3.0` as the only
-peer dependency (pinia is deliberately dropped in the vd3 line) and SHALL expose
-the exports map `"."` (types/import/require from `dist/`), `"./css"`,
-`"./css/core"`, `"./highlight"` (types/import/require), `"./tokens.json"`, and `"./package.json"`. It MUST include the
-scripts `build`, `typecheck`, `lint`, `format`, `format:check`, `stylelint`,
-`test`, `prepack` (runs `build`), and `release` (builds then publishes). The
-exported `VD3_VERSION` constant in `src/index.ts` MUST equal the `version` field.
 
 ### Requirement: hardened-install-policy
 
@@ -136,212 +87,117 @@ imports.
 
 ### Requirement: continuous-integration
 
-The repo MUST include `.github/workflows/ci.yml` with SHA-pinned actions, a
-least-privilege token (`permissions: contents: read`), markdown
-paths-ignore, pnpm 10.28.2 and node 26 (with `cache: pnpm` on the node setup),
-running in order: install (`--frozen-lockfile`), `pnpm audit
---audit-level=moderate` (security `overrides` live in
-`pnpm-workspace.yaml`), build:tokens (bootstraps the generated theme-data
-module the gates need), lint, format.
+`.github/workflows/ci.yml` MUST use SHA-pinned actions, `permissions: contents: read`, pnpm 10.28.2, and Node 26, running install (`--frozen-lockfile`), `pnpm audit --audit-level=moderate`, `build:tokens`, `lint`, `format:check`, `stylelint`, `typecheck`, `test:coverage`, `build`, `test:size`, `test:skills`, `test:specs`, and `check:classes`.
 
 #### Scenario: CI runs every gate
 
 - **GIVEN** a push or pull request touching non-markdown files on main
 - **WHEN** the ci workflow executes
-- **THEN** it installs with the frozen lockfile, runs `pnpm audit
-  --audit-level=moderate`, then build:tokens, then lint, format:check,
-  stylelint, typecheck, test:coverage, build, test:size, test:skills, and
-  check:classes, each required to pass
+- **THEN** it installs with the frozen lockfile, runs `pnpm audit --audit-level=moderate`, then build:tokens, lint, format:check, stylelint, typecheck, test:coverage, build, test:size, test:skills, test:specs, and check:classes, each required to pass
 
 #### Scenario: class coverage gates CI after build
 
 - **GIVEN** the ci workflow's step order
 - **WHEN** the build step completes
-- **THEN** `pnpm run check:classes` runs against the freshly built
-  `dist/vd3.min.css` and fails the workflow on any `vd-*` drift
+- **THEN** `pnpm run check:classes` runs against the freshly built `dist/vd3.min.css` and fails the workflow on any `vd-*` drift
 
 #### Scenario: dependency audit gates CI
 
 - **GIVEN** the ci workflow after `pnpm install --frozen-lockfile`
 - **WHEN** `pnpm audit --audit-level=moderate` runs
-- **THEN** any unresolved moderate+ advisory fails the workflow; overrides
-  may select patched versions, but unavailable patches MUST NOT be described
-  as a clean audit
+- **THEN** any unresolved moderate+ advisory fails the workflow
 
 #### Scenario: Full contract
 
 - **WHEN** the remaining contract for this requirement is applied
 - **THEN** the following behavior holds
 
-The repo MUST include `.github/workflows/ci.yml` with SHA-pinned actions, a
-least-privilege token (`permissions: contents: read`), markdown
-paths-ignore, pnpm 10.28.2 and node 26 (with `cache: pnpm` on the node setup),
-running in order: install (`--frozen-lockfile`), `pnpm audit
---audit-level=moderate` (security `overrides` live in
-`pnpm-workspace.yaml`), build:tokens (bootstraps the generated theme-data
-module the gates need), lint, format:check, stylelint, typecheck, test:coverage,
-build, test:size, test:skills, check:classes. Dependabot SHALL manage only the pinned GitHub Actions
-(weekly, grouped).
+The repo MUST include `.github/workflows/ci.yml` with SHA-pinned actions, `permissions: contents: read`, markdown paths-ignore, pnpm 10.28.2 and node 26, running all quality gates including `test:skills`, `test:specs`, and `check:classes`.
 
 ### Requirement: release-ready-documentation
 
-The repo MUST ship a `README.md` that documents the actually-exported surface
-of `@vanduo-oss/vd3` for a consuming developer, accurate against `package.json`
-and `src/index.ts`.
+`README.md` MUST accurately document `@vanduo-oss/vd3` installation (`pnpm add @vanduo-oss/vd3`), CSS import (`@vanduo-oss/vd3/css`), plugin setup (`app.use(VanduoVue)`), exported component/composable counts matching `src/index.ts`, built-in Fibonacci palette + pluggable palette/icon-pack APIs, SSR shared-state behavior, zero third-party licenses, and subpath exports (`.`, `./highlight`, `./css`, `./tokens.json`).
 
 #### Scenario: install and usage are accurate and complete
 
 - **GIVEN** the release-ready `README.md`
 - **WHEN** a developer reads the install/usage sections
-- **THEN** they find `pnpm add @vanduo-oss/vd3`, `import "@vanduo-oss/vd3/css"`,
-  and `app.use(VanduoVue)`, and each import specifier resolves against the
-  `package.json` exports map (`.`, `./css`, `./css/core`, `./highlight`, `./tokens.json`)
+- **THEN** they find `pnpm add @vanduo-oss/vd3`, `import "@vanduo-oss/vd3/css"`, and `app.use(VanduoVue)`, and each import specifier resolves against `package.json`
 
 #### Scenario: documented inventory matches the exports
 
 - **GIVEN** the README component/composable overview and `src/index.ts`
 - **WHEN** the documented names and counts are compared against the exports
-- **THEN** the 66 components (59 `Vd*` + 7 layout primitives) and the theme
-  layer / `useThemePreference` / `useMotion` are all real exports, and no documented symbol
-  is absent from `src/index.ts`
+- **THEN** all documented components and composables are real exports and match `src/index.ts`
 
 #### Scenario: theming, SSR, and security posture are stated
 
 - **GIVEN** the release-ready `README.md`
 - **WHEN** its theming, SSR, and security sections are read
-- **THEN** the `data-*` / `--vd-*` / `vanduo-*` contract and the CSS/token
-  exports are documented, the SSR note explains client-guarded browser access
-  and the absence of request/app isolation for module state, and the security note states the `vue >=3.3`
-  sole peer (no pinia), the hardened `.npmrc` posture, MIT license, and the
-  bundled third-party licenses — each traceable to `package.json`, `.npmrc`,
-  or `THIRD-PARTY-LICENSES`
+- **THEN** the `data-*` / `--vd-*` / `vanduo-*` contract, SSR client-guarding and shared-state caveats, `vue >=3.3` sole peer, hardened `.npmrc`, and MIT zero-third-party license posture are documented
 
 #### Scenario: status line is not stale
 
 - **GIVEN** the README status/intro text
-- **WHEN** it is checked against the archived changes
-- **THEN** it does not describe already-archived work (e.g. `vd3-rewrites`) as
-  upcoming, and any pre-release note does not contradict the install steps
+- **WHEN** it is checked against the current release
+- **THEN** it accurately reflects the current release without stale pre-release contradictions
 
 #### Scenario: Extended contract
 
 - **WHEN** the remaining contract for this requirement is applied
 - **THEN** the following behavior holds
 
-It SHALL contain an install step (`pnpm add @vanduo-oss/vd3`),
-a usage step showing the three real integration points — importing the
-stylesheet with `import "@vanduo-oss/vd3/css"`, registering the plugin with
-`app.use(VanduoVue)` (optionally `app.use(VanduoVue, { themeDefaults })`), and
-rendering a `Vd*` component — and an overview of the shipped inventory (the 66
-exported components: 59 `Vd*` components plus the 7 layout primitives `VdBox`,
-`VdCenter`, `VdCover`, `VdFrame`, `VdInline`, `VdStack`, `VdSwitcher`; and the
-41 composable modules including the theme layer, `useMotion`, and the `useThemePreference`
-singleton). It MUST document the theming contract (the `data-palette` /
-`-primary` / `-neutral` / `-radius` / `-theme` / `-font` / `-motion` attributes, `--vd-*`
-custom properties, the seven `vanduo-*` localStorage keys, and the `./css` / `./css/core`
-/ `./tokens.json` subpath exports), an SSR note distinguishing client-guarded static rendering from shared module
-state (theme, toast and defaults are not isolated between requests/apps), and a security
-note stating zero runtime dependencies beyond the `vue >=3.3` peer (no pinia),
-the hardened `.npmrc` posture, MIT licensing, and the bundled
-`THIRD-PARTY-LICENSES`. Every documented name, count, import specifier, and
-export subpath MUST match what the package actually exports; no unexported or
-non-existent API may be documented as available.
+Every documented name, count, import specifier, and export subpath MUST match what the package actually exports; no unexported or non-existent API may be documented as available.
 
 ### Requirement: agent-skill-reference
 
-The repo MUST ship a `SKILL.md` in Agent-Skills format — a YAML frontmatter
-block with a `name` key and a single-line `description` key ("Use when …"),
-followed by the reference body — that gives an LLM/agent enough to build a UI
-with the package without reading source. The `description` MUST describe the
-shipped, installable package (it MUST NOT frame the package as an unbuilt
-"pre-release scaffold" whose API is still "upcoming").
+`SKILL.md` MUST ship as a lean Agent-Skills index (YAML frontmatter `name` and single-line `description` starting with `Use when`), linking every `Vd*` component and `use*` composable module to its granular `skills/` guide and live `.md` docs, and staying synchronized with `src/index.ts`, `recipes/`, and `test:skills` (`scripts/check-skills.mjs`).
 
 #### Scenario: frontmatter is valid Agent-Skills format
 
 - **GIVEN** the release-ready `SKILL.md`
 - **WHEN** its leading YAML frontmatter is parsed
-- **THEN** it has a `name` key and a single-line `description` key, and the
-  `description` describes the installable package rather than an unbuilt
-  scaffold with an upcoming API
+- **THEN** it has a `name` key and a single-line `description` key starting with `Use when`
 
 #### Scenario: body carries an actionable install + inventory
 
 - **GIVEN** the `SKILL.md` body
 - **WHEN** an agent reads it
-- **THEN** it finds the `pnpm add` install, the `@vanduo-oss/vd3/css` import,
-  the `app.use(VanduoVue)` registration, the grouped component/composable
-  inventory (matching `src/index.ts`), the theming contract, and the SSR note
-  — with no reference to `window.Vanduo*`, IIFE loading, or `loadVanduoRuntime`
+- **THEN** it finds install, `@vanduo-oss/vd3/css`, `app.use(VanduoVue)`, component/composable index tables linking to `skills/` and docs `.md`, theming contract, SSR note, and zero legacy runtime globals
 
 #### Scenario: Extended contract
 
 - **WHEN** the remaining contract for this requirement is applied
 - **THEN** the following behavior holds
 
-The body SHALL document
-the same real install (`pnpm add @vanduo-oss/vd3`, `import "@vanduo-oss/vd3/css"`,
-`app.use(VanduoVue)`), the component/composable inventory grouped for
-scanability (the 64 components incl. the 7 named layout primitives, and the
-40 composable modules incl. the theme API and the `useThemePreference`
-singleton), the theming contract (`data-*` attributes, `--vd-*` custom
-properties, `vanduo-*` storage keys, and the `./css` / `./css/core` /
-`./tokens.json` exports), and the SSR posture (client-guarded browser access,
-static rendering support, shared module state limitations,
-`useThemePreference` lazy client init). It MUST NOT reference
-`window.Vanduo*` globals, IIFE loading, or a `loadVanduoRuntime` runtime — the
-package is pure Vue.
+Every `Vd*` component, every composable module, and every recipe linked from `SKILL.md` MUST pass `pnpm run test:skills`.
 
-### Requirement: release-publish-configuration
+### Requirement: v2-package-metadata
 
-The package MUST be publishable to npm as a public scoped package with a
-guaranteed-built `dist/`. `publishConfig.access` MUST be `"public"`.
+The `vd3` `package.json` MUST declare `@vanduo-oss/vd3` (`version` synced with `VD3_VERSION` in `src/index.ts`), MIT-licensed, `type: "module"`, `publishConfig.access: "public"`, `vue >=3.3.0` as sole peer dependency, `"skills"` in `files`, exports map `.`, `./highlight`, `./css`, `./tokens.json`, `./package.json`, and scripts `build`, `typecheck`, `lint`, `format`, `stylelint`, `test`, `skills:generate`, `test:skills`, `test:size`, `test:specs`, `prepack`, `release`.
 
-#### Scenario: scoped package publishes public
+#### Scenario: documented scripts and exports match
 
-- **GIVEN** the `package.json`
-- **WHEN** `npm publish` / `pnpm publish` runs
-- **THEN** `publishConfig.access: "public"` makes the scoped `@vanduo-oss/vd3`
-  package public without a manual `--access public` flag
+- **GIVEN** `package.json` and `src/index.ts`
+- **WHEN** `tests/smoke.spec.ts` runs
+- **THEN** `VD3_VERSION` equals `package.json`'s `version`, `vue` is the sole peer dependency, `"skills"` is published in `files`, and exports map exposes `.`, `./highlight`, `./css`, `./tokens.json`, and `./package.json`
 
-#### Scenario: release always ships a built dist
+### Requirement: clean-release-publish
 
-- **GIVEN** `.npmrc` sets `ignore-scripts=true` and `dist/` is gitignored
-- **WHEN** the maintainer runs `pnpm run release`
-- **THEN** the full `build` runs before `pnpm publish --provenance`, so the
-  tarball's `dist/` is freshly built (never empty) even though `prepack` is
-  skipped by the ignore-scripts policy, and the publish requests npm provenance
+`package.json` MUST set `publishConfig.access: "public"`, `release` MUST run `pnpm run build && pnpm publish --provenance`, `CHANGELOG.md` MUST carry dated release entries for published versions, and the built tarball MUST ship zero third-party font or attribution files.
 
-#### Scenario: no legacy SVG webfont in the tarball
+#### Scenario: release ships clean built dist
 
-- **GIVEN** `npm pack --dry-run` and the built `dist/`
-- **WHEN** the file list and `dist/vd3.min.css` are inspected
-- **THEN** no `Phosphor.svg` / `Phosphor-Fill.svg` is present and no
-  `format("svg")` `src:` remains, while the woff2/woff/ttf icon fonts and their
-  `@font-face` entries are intact
+- **GIVEN** `package.json`, `CHANGELOG.md`, and `dist/`
+- **WHEN** release readiness is inspected
+- **THEN** `CHANGELOG.md` starts with dated release notes and `dist/` contains zero vendored icon fonts or third-party license files
 
-#### Scenario: first release is dated
+### Requirement: granular-skills-directory
 
-- **GIVEN** `CHANGELOG.md` at publish time
-- **WHEN** its top release entry is read
-- **THEN** it is a dated `## 1.0.0 — 2026-07-13` heading, not `## Unreleased`
+The package MUST ship `skills/components/*.md` (one per exported `Vd*` component), `skills/composables/*.md` (one per `composables/use*.ts` module), and `skills/recipes/*.md`, each carrying YAML frontmatter (`name`, `export`, `docs`), a deterministic generated API block (`<!-- api:begin --> ... <!-- api:end -->`) built by `scripts/generate-skills.mjs`, and non-empty `## Usage & gotchas` and `## Minimal example` sections.
 
-#### Scenario: Extended contract
+#### Scenario: every export has a fresh skill file
 
-- **WHEN** the remaining contract for this requirement is applied
-- **THEN** the following behavior holds
-
-Because the
-hardened `.npmrc` sets `ignore-scripts=true` (which skips lifecycle scripts —
-including `prepack`/`prepublishOnly` — during `pnpm publish`), the release flow
-MUST NOT rely on an implicit pack-time build alone: a `release` script MUST
-explicitly run the full `build` before `pnpm publish --provenance`, and a `prepack` build MUST
-also be declared for environments where lifecycle scripts run. The published
-tarball MUST contain a freshly built `dist/` (never an empty `dist/` produced
-from a clean checkout where `dist/` is gitignored). The tarball MUST NOT ship the
-legacy Phosphor SVG webfont fallbacks (`Phosphor.svg`, `Phosphor-Fill.svg`): they
-are the last entry in each `@font-face` `src:` chain after woff2/woff/ttf and are
-fetched by no supported browser, so the `src:` chains MUST NOT reference
-`format("svg")` and the woff2/woff/ttf formats MUST remain. The `CHANGELOG.md`
-MUST carry a dated release entry for the published version (the first public
-release MUST NOT ship as `## Unreleased` only).
-
+- **GIVEN** a completed `pnpm run build`
+- **WHEN** `node scripts/generate-skills.mjs --check` and `pnpm run test:skills` run
+- **THEN** every component and composable export has an up-to-date skill file with zero orphan files and zero missing usage sections

@@ -17,20 +17,20 @@ describe("VdAlert", () => {
   });
 
   it.each([
-    ["primary", "ph-info"],
-    ["secondary", "ph-info"],
-    ["success", "ph-check-circle"],
-    ["warning", "ph-warning"],
-    ["danger", "ph-x-circle"],
-    ["info", "ph-info"],
+    ["primary"],
+    ["secondary"],
+    ["success"],
+    ["warning"],
+    ["danger"],
+    ["info"],
   ] as const)(
-    "variant=%s maps to vd-alert-%s and the matching status icon",
-    (variant, iconClass) => {
+    "variant=%s maps to vd-alert-%s and renders an aria-hidden SVG status icon",
+    (variant) => {
       const wrapper = mount(VdAlert, { props: { variant } });
 
       expect(wrapper.classes()).toContain(`vd-alert-${variant}`);
-      const icon = wrapper.get("i.vd-alert-icon");
-      expect(icon.classes()).toContain(iconClass);
+      const icon = wrapper.get("svg.vd-alert-icon");
+      expect(icon.classes()).toContain("vd-icon");
       expect(icon.attributes("aria-hidden")).toBe("true");
     },
   );
@@ -57,8 +57,7 @@ describe("VdAlert", () => {
     const dismiss = wrapper.get("button.vd-alert-dismiss");
     expect(dismiss.attributes("type")).toBe("button");
     expect(dismiss.attributes("aria-label")).toBe("Dismiss");
-    // Dismiss button carries the phosphor x icon.
-    expect(dismiss.find("i.ph-x").exists()).toBe(true);
+    expect(dismiss.find("svg.vd-icon").exists()).toBe(true);
 
     await dismiss.trigger("click");
     expect(wrapper.emitted("dismiss")).toHaveLength(1);

@@ -93,7 +93,7 @@ describe("VdThemeCustomizer structure + a11y", () => {
     expect(trigger.attributes("type")).toBe("button");
     expect(trigger.attributes("aria-label")).toBe("Open theme customizer");
     expect(trigger.attributes("aria-expanded")).toBe("false");
-    expect(trigger.find("i.ph-paint-roller").exists()).toBe(true);
+    expect(trigger.find("svg.vd-icon").exists()).toBe(true);
 
     // Teleported to <body> — not inside the wrapper element.
     expect(q(".vd-theme-customizer-overlay")).not.toBeNull();
@@ -272,8 +272,18 @@ describe("VdThemeCustomizer controls write through the theme layer", () => {
 });
 
 describe("VdThemeCustomizer show-palette prop", () => {
-  it("renders the palette section by default (show-palette true)", async () => {
+  it("omits the palette section when only one built-in palette is registered", () => {
     mountCustomizer();
+    expect(q(".tc-palette-group")).toBeNull();
+  });
+
+  it("renders the palette section when multiple palettes are provided and hides when show-palette is false", async () => {
+    mountCustomizer({
+      palettes: [
+        { key: "fibonacci", name: "Fibonacci", description: "Default" },
+        { key: "custom", name: "Custom", description: "External" },
+      ],
+    });
     expect(q(".tc-palette-group")).not.toBeNull();
     expect(document.querySelectorAll(".tc-palette-btn").length).toBe(2);
 
@@ -288,7 +298,13 @@ describe("VdThemeCustomizer show-palette prop", () => {
   });
 
   it("omits the palette section when show-palette is false", () => {
-    mountCustomizer({ showPalette: false });
+    mountCustomizer({
+      showPalette: false,
+      palettes: [
+        { key: "fibonacci", name: "Fibonacci", description: "Default" },
+        { key: "custom", name: "Custom", description: "External" },
+      ],
+    });
     expect(q(".tc-palette-group")).toBeNull();
     // Other sections still render.
     expect(q(".tc-color-grid")).not.toBeNull();
@@ -387,8 +403,8 @@ describe("VdThemeCustomizer swatches variant", () => {
   it("uses the swatches trigger icon and offers every hue when unrestricted", () => {
     const w = mountCustomizer({ variant: "swatches" });
 
-    expect(w.get(".vd-theme-customizer-trigger i").classes()).toContain(
-      "ph-swatches",
+    expect(w.find(".vd-theme-customizer-trigger svg.vd-icon").exists()).toBe(
+      true,
     );
     expect(w.get(".vd-theme-customizer-trigger").attributes("aria-label")).toBe(
       "Choose theme color",
@@ -672,10 +688,14 @@ describe("VdThemeCustomizer studio variant (Full & Compact + Unified/Split)", ()
       variant: "studio",
       direction: "down",
       favicon: true,
+      palettes: [
+        { key: "fibonacci", name: "Fibonacci", description: "Default" },
+        { key: "custom", name: "Custom", description: "External" },
+      ],
     });
 
-    expect(w.get(".vd-theme-customizer-trigger i").classes()).toContain(
-      "ph-swatches",
+    expect(w.find(".vd-theme-customizer-trigger svg.vd-icon").exists()).toBe(
+      true,
     );
     expect(w.get(".vd-theme-customizer-trigger").attributes("aria-label")).toBe(
       "Open theme customizer",
@@ -748,7 +768,13 @@ describe("VdThemeCustomizer studio variant (Full & Compact + Unified/Split)", ()
   });
 
   it("writes all 5 controls, Unified | Split scope, and palette without auto-closing and emits select:* hooks", async () => {
-    const w = mountCustomizer({ variant: "studio" });
+    const w = mountCustomizer({
+      variant: "studio",
+      palettes: [
+        { key: "fibonacci", name: "Fibonacci", description: "Default" },
+        { key: "custom", name: "Custom", description: "External" },
+      ],
+    });
     await openViaTrigger(w);
     const root = document.documentElement;
 
@@ -1409,10 +1435,12 @@ describe("VdThemeCustomizer studio variant (Full & Compact + Unified/Split)", ()
     expect(q(".tc-studio-title")!.textContent).toBe("Brand Customizer");
     expect(studioEl.classList.contains("glass-oola-smoke")).toBe(true);
     expect(
-      w1.find(".vd-theme-customizer-trigger i.ph.ph-swatches").exists(),
+      w1
+        .find(".vd-theme-customizer-trigger svg.tc-trigger-icon-outline")
+        .exists(),
     ).toBe(true);
     expect(
-      w1.find(".vd-theme-customizer-trigger i.ph-fill.ph-swatches").exists(),
+      w1.find(".vd-theme-customizer-trigger svg.tc-trigger-icon-fill").exists(),
     ).toBe(true);
 
     const css = readFileSync(

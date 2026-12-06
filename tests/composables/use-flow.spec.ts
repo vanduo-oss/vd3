@@ -384,4 +384,87 @@ describe("useFlow", () => {
     expect(c.events).toHaveLength(0);
     c.stop();
   });
+
+  it("injects builtin chevron SVGs into bare prev/next buttons", () => {
+    const { wrapper } = mountHost(threeSlides());
+    const el = flowEl(wrapper);
+    const prevBtn = el.querySelector<HTMLElement>(".vd-flow-prev")!;
+    const nextBtn = el.querySelector<HTMLElement>(".vd-flow-next")!;
+
+    const prevSvg = prevBtn.querySelector("svg.vd-icon");
+    const nextSvg = nextBtn.querySelector("svg.vd-icon");
+    expect(prevSvg).not.toBeNull();
+    expect(nextSvg).not.toBeNull();
+    expect(prevBtn.textContent?.trim()).toBe("");
+    expect(prevSvg!.innerHTML).toContain("m15 18-6-6 6-6");
+    expect(nextSvg!.innerHTML).toContain("m9 18 6-6-6-6");
+  });
+
+  it("leaves author-provided prev/next content untouched", () => {
+    const html = threeSlides().replace(
+      '<button type="button" class="vd-flow-prev">&lsaquo;</button>',
+      '<button type="button" class="vd-flow-prev"><span class="custom">back</span></button>',
+    );
+    const { wrapper } = mountHost(html);
+    const prevBtn =
+      flowEl(wrapper).querySelector<HTMLElement>(".vd-flow-prev")!;
+
+    expect(prevBtn.querySelector("span.custom")?.textContent).toBe("back");
+    expect(prevBtn.querySelector("svg")).toBeNull();
+  });
+
+  it("injects an accessible pause button when data-vd-autoplay is set", () => {
+    vi.useFakeTimers();
+    const { wrapper } = mountHost(
+      threeSlides('data-vd-autoplay data-vd-interval="100"'),
+    );
+    const pause =
+      flowEl(wrapper).querySelector<HTMLButtonElement>(".vd-flow-pause");
+
+    expect(pause).not.toBeNull();
+    expect(pause!.getAttribute("type")).toBe("button");
+    expect(pause!.getAttribute("aria-label")).toBe("Pause slide rotation");
+    // Label toggles between Pause/Play, so aria-pressed must NOT be used.
+    expect(pause!.getAttribute("aria-pressed")).toBeNull();
+    expect(pause!.querySelector("svg.vd-icon")).not.toBeNull();
+    expect(pause!.querySelector("svg")!.innerHTML).toContain("rect");
+  });
+
+  it("toggles pause/play and never resumes on mouseleave while user-paused", () => {
+    vi.useFakeTimers();
+    const { wrapper } = mountHost(
+      threeSlides('data-vd-autoplay data-vd-interval="100"'),
+    );
+    const el = flowEl(wrapper);
+    const pause = el.querySelector<HTMLButtonElement>(".vd-flow-pause")!;
+
+    pause.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    expect(pause.getAttribute("aria-label")).toBe("Start slide rotation");
+    expect(pause.querySelector("svg")!.innerHTML).toContain("polygon");
+
+    // mouseleave/focusout must NOT resume while the user paused.
+    el.dispatchEvent(new MouseEvent("mouseleave"));
+    el.dispatchEvent(new FocusEvent("focusout"));
+    vi.advanceTimersByTime(1000);
+    expect(trackEl(wrapper).style.transform).toBe("translateX(-0%)");
+
+    // Toggling back resumes autoplay.
+    pause.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    expect(pause.getAttribute("aria-label")).toBe("Pause slide rotation");
+    el.dispatchEvent(new MouseEvent("mouseleave"));
+    vi.advanceTimersByTime(100);
+    expect(trackEl(wrapper).style.transform).toBe("translateX(-100%)");
+  });
+
+  it("treats data-vd-autoplay='false' as disabled and injects no pause button", () => {
+    vi.useFakeTimers();
+    const { wrapper } = mountHost(
+      threeSlides('data-vd-autoplay="false" data-vd-interval="100"'),
+    );
+    const el = flowEl(wrapper);
+
+    expect(el.querySelector(".vd-flow-pause")).toBeNull();
+    vi.advanceTimersByTime(1000);
+    expect(trackEl(wrapper).style.transform).toBe("translateX(-0%)");
+  });
 });
