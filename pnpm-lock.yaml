@@ -13,7 +13,8 @@ overrides:
   postcss: '>=8.5.18'
   postcss-selector-parser@<7.1.6: ^7.1.6
   source-map-js@<1.2.2: ^1.2.2
-  undici@>=7.0.0 <7.30.2: 7.30.2
+  undici@>=7.0.0 <7.30.5: 7.30.5
+  undici@>=8.0.0 <8.14.1: 8.14.1
   glob@>=9.0.0 <14.0.2: '>=14.0.2'
   minimatch@<11.0.1: '>=11.0.1'
 
@@ -1217,8 +1218,8 @@ packages:
   undici-types@8.9.0:
     resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
 
-  undici@7.30.2:
-    resolution: {integrity: sha512-mLyPQnHwUxaM/rideoK/+KL8DaAJLRl4aBCfmX444aCSLnIaomqPLtNRe2jdCYcsk5wZzXrDIQC8ZeYNRAYyIA==}
+  undici@7.30.5:
+    resolution: {integrity: sha512-i3Q7zyqV+qOwVSWUtILr0mXTQt0oUevFobbyCKiQ2MZKgYufbel4+RtdTcfvFt89g0kIaLkTzuYsNZNrUNnwHA==}
     engines: {node: '>=20.18.1'}
 
   uri-js@4.4.1:
@@ -2163,7 +2164,7 @@ snapshots:
       saxes: 6.0.0
       symbol-tree: 3.2.4
       tough-cookie: 6.1.0
-      undici: 7.30.2
+      undici: 7.30.5
       w3c-xmlserializer: 5.0.0
       webidl-conversions: 8.0.1
       whatwg-mimetype: 5.0.0
@@ -2472,7 +2473,7 @@ snapshots:
 
   undici-types@8.9.0: {}
 
-  undici@7.30.2: {}
+  undici@7.30.5: {}
 
   uri-js@4.4.1:
     dependencies:
