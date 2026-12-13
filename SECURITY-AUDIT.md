@@ -1,5 +1,7 @@
 # Development audit exceptions
 
+> **Reported vulnerabilities are accepted only until 2027-01-15; after 2027-01-31 the library is unsupported.** See the [pinned announcement issue](https://github.com/vanduo-oss/vd3/issues/44).
+
 Approved by the maintainer on 2026-10-08 for the vd3 ecosystem security pass.
 Owner: vanduo-oss. Review at the next dependency update or release and no later
 than 2026-12-31, or sooner if a patched path ships.

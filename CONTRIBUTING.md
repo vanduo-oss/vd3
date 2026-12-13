@@ -1,5 +1,7 @@
 # Contributing to vd3
 
+> **Not accepting feature contributions.** Critical/security fixes only until 2027-01-31, then archived. See the [pinned announcement issue](https://github.com/vanduo-oss/vd3/issues/44).
+
 ## Branch and remote actions
 
 Start a `dev-vXXX` branch from freshly fetched `origin/main`. Keep work and

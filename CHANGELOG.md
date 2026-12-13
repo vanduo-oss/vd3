@@ -3,6 +3,10 @@
 All notable changes to `@vanduo-oss/vd3` are documented here. This file
 tracks the package only — never docs-site content.
 
+## Unreleased
+
+- **Maintenance mode**: no new features; critical/security fixes only until the 2027-01-15 patch freeze. The repository will be archived on **2027-01-31** and the npm package is deprecated. See the [pinned announcement issue](https://github.com/vanduo-oss/vd3/issues/44).
+
 ## 2.0.0 — 2026-12-05
 
 ### Breaking Changes
